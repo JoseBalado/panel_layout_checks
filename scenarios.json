@@ -1,5 +1,9 @@
 {
     "panelUrl": "http://localhost:4200",
+    "mqtt": {
+        "host": "localhost",
+        "port": 1883
+    },
     "viewport": {
         "width": 1024,
         "height": 600

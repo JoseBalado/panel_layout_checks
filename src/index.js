@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatPublishCommand, publishMessage } from './mqtt.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -8,22 +9,45 @@ const projectDirectory = path.resolve(scriptDirectory, '..');
 
 function parseArguments(arguments_) {
     const configIndex = arguments_.indexOf('--config');
+    const topicIndex = arguments_.indexOf('--mqtt-topic');
+    const messageIndex = arguments_.indexOf('--mqtt-message');
     const configPath =
         configIndex === -1 ? path.join(projectDirectory, 'scenarios.json') : path.resolve(arguments_[configIndex + 1]);
 
     if (configIndex !== -1 && !arguments_[configIndex + 1]) {
         throw new Error('--config requires a file path');
     }
+    if ((topicIndex === -1) !== (messageIndex === -1)) {
+        throw new Error('--mqtt-topic and --mqtt-message must be used together');
+    }
+    if (topicIndex !== -1 && (!arguments_[topicIndex + 1] || !arguments_[messageIndex + 1])) {
+        throw new Error('--mqtt-topic and --mqtt-message require values');
+    }
 
     return {
         configPath,
         list: arguments_.includes('--list'),
+        mqttMessage:
+            topicIndex === -1
+                ? undefined
+                : {
+                      topic: arguments_[topicIndex + 1],
+                      message: arguments_[messageIndex + 1],
+                      retain: arguments_.includes('--retain'),
+                  },
+        publish: arguments_.includes('--publish'),
     };
 }
 
 function validateConfiguration(configuration) {
     if (!configuration.panelUrl || typeof configuration.panelUrl !== 'string') {
         throw new Error('panelUrl must be a non-empty string');
+    }
+    if (!configuration.mqtt?.host || typeof configuration.mqtt.host !== 'string') {
+        throw new Error('mqtt.host must be a non-empty string');
+    }
+    if (!Number.isInteger(configuration.mqtt.port)) {
+        throw new Error('mqtt.port must be an integer');
     }
     if (!Number.isInteger(configuration.viewport?.width) || !Number.isInteger(configuration.viewport?.height)) {
         throw new Error('viewport width and height must be integers');
@@ -62,12 +86,32 @@ async function main() {
     console.log(`Configuration: ${options.configPath}`);
     console.log(`Charger repository: ${repositoryRoot}`);
     console.log(`Panel: ${configuration.panelUrl} (${configuration.viewport.width}x${configuration.viewport.height})`);
+    console.log(`MQTT: ${configuration.mqtt.host}:${configuration.mqtt.port}`);
     console.log(`Languages: ${configuration.languages.join(', ')}`);
     console.log(`Scenarios: ${configuration.scenarios.length}`);
 
     if (options.list) {
         for (const scenario of configuration.scenarios) {
             console.log(`- ${scenario.name}: ${scenario.connectors} connector(s), ${scenario.state}`);
+        }
+    }
+
+    if (options.publish && !options.mqttMessage) {
+        throw new Error('--publish requires --mqtt-topic and --mqtt-message');
+    }
+
+    if (options.mqttMessage) {
+        const publication = {
+            ...configuration.mqtt,
+            ...options.mqttMessage,
+        };
+
+        if (options.publish) {
+            publishMessage(publication);
+            console.log(`Published MQTT message to ${publication.topic}`);
+        } else {
+            console.log('Dry run. Add --publish to execute:');
+            console.log(formatPublishCommand(publication));
         }
     }
 }
