@@ -5,8 +5,9 @@ Local tooling for reviewing translated Kempower panel layouts. This folder is in
 
 ## Current step
 
-The CLI validates and lists declarative scenarios. It can also publish individual MQTT messages through the
-locally installed `mosquitto_pub` command. It does not generate complete scenario payloads or open a browser yet.
+The CLI validates and lists declarative scenarios. It can publish individual MQTT messages and generate the
+complete `single-ready` MQTT publication plan through the locally installed `mosquitto_pub` command. It does not
+open a browser yet.
 
 ```bash
 npm run check
@@ -46,10 +47,24 @@ node src/index.js \
 Add `--retain` only for configuration or state that intentionally needs to remain in the broker. The broker host
 and port are configured in `scenarios.json`.
 
+Preview the complete `single-ready` publication plan in Hungarian:
+
+```bash
+node src/index.js --scenario single-ready --language hu
+```
+
+Publish it to the configured broker:
+
+```bash
+node src/index.js --scenario single-ready --language hu --publish
+```
+
+The scenario is derived from the repository's recorded dual-ready panel fixture and reduced to its single CCS
+connector. Scenario execution is a dry run unless `--publish` is provided.
+
 ## Planned steps
 
-1. Generate and publish one scenario's complete structure and panel state through MQTT.
-2. Open the panel at 1024 x 600 and capture a screenshot.
-3. Run each scenario in the configured languages.
-4. Detect overflow and suspicious text/icon intersections.
-5. Generate a screenshot gallery and JSON report.
+1. Open the panel at 1024 x 600 and capture a screenshot.
+2. Run each scenario in the configured languages.
+3. Detect overflow and suspicious text/icon intersections.
+4. Generate a screenshot gallery and JSON report.

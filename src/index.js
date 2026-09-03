@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
+import { createScenarioPublications } from './scenario.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -11,6 +12,8 @@ function parseArguments(arguments_) {
     const configIndex = arguments_.indexOf('--config');
     const topicIndex = arguments_.indexOf('--mqtt-topic');
     const messageIndex = arguments_.indexOf('--mqtt-message');
+    const scenarioIndex = arguments_.indexOf('--scenario');
+    const languageIndex = arguments_.indexOf('--language');
     const configPath =
         configIndex === -1 ? path.join(projectDirectory, 'scenarios.json') : path.resolve(arguments_[configIndex + 1]);
 
@@ -23,9 +26,16 @@ function parseArguments(arguments_) {
     if (topicIndex !== -1 && (!arguments_[topicIndex + 1] || !arguments_[messageIndex + 1])) {
         throw new Error('--mqtt-topic and --mqtt-message require values');
     }
+    if (scenarioIndex !== -1 && !arguments_[scenarioIndex + 1]) {
+        throw new Error('--scenario requires a scenario name');
+    }
+    if (languageIndex !== -1 && !arguments_[languageIndex + 1]) {
+        throw new Error('--language requires a language code');
+    }
 
     return {
         configPath,
+        language: languageIndex === -1 ? 'en' : arguments_[languageIndex + 1],
         list: arguments_.includes('--list'),
         mqttMessage:
             topicIndex === -1
@@ -36,6 +46,7 @@ function parseArguments(arguments_) {
                       retain: arguments_.includes('--retain'),
                   },
         publish: arguments_.includes('--publish'),
+        scenarioName: scenarioIndex === -1 ? undefined : arguments_[scenarioIndex + 1],
     };
 }
 
@@ -96,8 +107,11 @@ async function main() {
         }
     }
 
-    if (options.publish && !options.mqttMessage) {
-        throw new Error('--publish requires --mqtt-topic and --mqtt-message');
+    if (options.mqttMessage && options.scenarioName) {
+        throw new Error('--scenario cannot be combined with --mqtt-topic');
+    }
+    if (options.publish && !options.mqttMessage && !options.scenarioName) {
+        throw new Error('--publish requires --scenario or --mqtt-topic and --mqtt-message');
     }
 
     if (options.mqttMessage) {
@@ -112,6 +126,39 @@ async function main() {
         } else {
             console.log('Dry run. Add --publish to execute:');
             console.log(formatPublishCommand(publication));
+        }
+    }
+
+    if (options.scenarioName) {
+        if (!configuration.languages.includes(options.language)) {
+            throw new Error(`language is not configured: ${options.language}`);
+        }
+
+        const scenario = configuration.scenarios.find(({ name }) => name === options.scenarioName);
+        if (!scenario) {
+            throw new Error(`scenario not found: ${options.scenarioName}`);
+        }
+
+        const publications = await createScenarioPublications({
+            language: options.language,
+            repositoryRoot,
+            scenario,
+        });
+
+        console.log(`${options.publish ? 'Publishing' : 'Dry run for'} ${scenario.name} (${options.language}):`);
+        for (const publication of publications) {
+            const mqttPublication = { ...configuration.mqtt, ...publication };
+            if (options.publish) {
+                publishMessage(mqttPublication);
+            }
+            console.log(
+                `- ${publication.topic} (${Buffer.byteLength(publication.message)} bytes, ${
+                    publication.retain ? 'retained' : 'not retained'
+                })`
+            );
+        }
+        if (!options.publish) {
+            console.log('No MQTT messages were published. Add --publish to execute this plan.');
         }
     }
 }
