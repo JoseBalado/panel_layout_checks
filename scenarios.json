@@ -1,0 +1,34 @@
+{
+    "panelUrl": "http://localhost:4200",
+    "viewport": {
+        "width": 1024,
+        "height": 600
+    },
+    "languages": ["en", "hu", "fi", "fr", "de"],
+    "scenarios": [
+        {
+            "name": "single-ready",
+            "connectors": 1,
+            "state": "ready",
+            "authorizationMethods": [],
+            "mobileQrCode": false,
+            "plugTypeIcon": true
+        },
+        {
+            "name": "dual-charging-rfid-qr",
+            "connectors": 2,
+            "state": "charging",
+            "authorizationMethods": ["rfid", "mobile"],
+            "mobileQrCode": true,
+            "plugTypeIcon": true
+        },
+        {
+            "name": "triple-charging",
+            "connectors": 3,
+            "state": "charging",
+            "authorizationMethods": ["rfid"],
+            "mobileQrCode": false,
+            "plugTypeIcon": true
+        }
+    ]
+}
