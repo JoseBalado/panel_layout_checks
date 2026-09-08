@@ -23,7 +23,51 @@ This starts no charger applications. The minimum test stack is:
 2. The real panel frontend from `charger-node-mono/projects/services/panel`.
 3. This tool, acting as the panel's MQTT data source.
 
-The default output is `output/screenshots/minimal-single-ready-hu.png`. After starting the full charger stack, configuring Hungarian, and placing it in the same ready state, capture the comparison image with:
+### Start the panel
+
+From the `charger-node-mono` repository root, start the Angular development server:
+
+```bash
+cd /home/jose/development/kempower/charger-node-mono
+npx nx run panel:start
+```
+
+The panel is ready when the terminal shows:
+
+```text
+Watch mode enabled. Watching for file changes...
+Local: http://localhost:4200/
+```
+
+This terminal is not waiting for input. Leave it running and open a second terminal in this repository to capture
+the minimal-stack screenshot:
+
+```bash
+cd /home/jose/development/kempower/panel_layout_checks
+npm run screenshot:minimal
+```
+
+If `npx` asks to install Nx, cancel it and verify that the first command was run from the `charger-node-mono`
+repository root. Stop the panel with Ctrl+C when all screenshots are finished.
+
+The default output is `output/screenshots/minimal-single-ready-hu.png`.
+
+### Start the full single-connector stack
+
+Stop the standalone panel first so that the full-stack panel can use port 4200. Then run the maintained startup
+script:
+
+```bash
+/home/jose/Documents/Documentation/Kempower/charger_applications/general_start_scripts/start_all_apps_single_2.0.sh
+```
+
+Enter the sudo password when prompted. The script configures the single CCS connector, creates tmux session
+`session1`, starts SECCV3, EVSim, the OCPP simulator, session manager, NCM, the panel, and both EVSim UI services,
+then attaches to tmux. No EVSim command is needed for the ready state.
+
+Wait until the session-manager pane reports connector 2 as `AVAILABLE` and the panel pane reports
+`Local: http://localhost:4200/`. Leave tmux running, open another terminal in this repository, and capture the
+full-stack image:
 
 ```bash
 npm run screenshot:full
@@ -40,25 +84,25 @@ Proven with the lightweight stack:
 - The real Hungarian translation and `single-ready` view render at 1024 x 600.
 - `npm run screenshot:minimal` publishes the fixture and captures it.
 - `npm run screenshot:full` captures the existing panel state without publishing MQTT messages.
+- The minimal-stack and full-stack PNG files are byte-for-byte identical at 1024 x 600.
 
 Not proven yet:
 
-- A minimal-stack screenshot has not been compared with the equivalent full-stack screenshot.
 - Only `single-ready` has an implemented scenario generator.
 - Menus, dialogs, time-dependent values, and all other panel states are not covered yet.
 
-## Next session: basic ready-screen proof
+## Ready-screen proof
 
-The immediate next task is to validate the simplest screen already implemented. Do not add another scenario yet.
+Completed on 2026-09-08:
 
-1. Start Mosquitto and the real Angular panel only.
-2. Run `npm run screenshot:minimal` to create `minimal-single-ready-hu.png` from synthetic MQTT input.
-3. Start the full charger stack with one ready connector and configure the panel language as Hungarian.
-4. Run `npm run screenshot:full` to create `full-single-ready-hu.png` without publishing MQTT data.
-5. Compare the images and explain every meaningful difference.
+1. Captured `minimal-single-ready-hu.png` from synthetic MQTT input.
+2. Started the single-connector OCPP 2.0 full stack and confirmed connector 2 was available.
+3. Captured `full-single-ready-hu.png` without synthetic MQTT publication.
+4. Compared the files visually and by SHA-256.
 
-This proves whether the lightweight approach can reproduce one real full-stack screen. Do not proceed until the
-comparison is understood.
+Both files have SHA-256 `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`.
+There are no visual, layout, text, or pixel differences. This proves that the lightweight scenario reproduces the
+full-stack single-ready screen exactly under the tested configuration.
 
 ## Roadmap to the reference screen
 
