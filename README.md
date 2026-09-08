@@ -5,7 +5,7 @@ Local tooling for reviewing translated Kempower panel layouts. This folder is in
 
 ## Current step
 
-The CLI validates and lists declarative scenarios. It can publish individual MQTT messages and generate the complete `single-ready` MQTT publication plan through the locally installed `mosquitto_pub` command.
+The CLI validates and lists the declarative scenario. It can publish individual MQTT messages and generate the complete `single-ready` MQTT publication plan through the locally installed `mosquitto_pub` command.
 
 ```bash
 npm run check
@@ -14,7 +14,7 @@ npm run check
 With the real Angular panel running at the configured `panelUrl`, generate a Hungarian `single-ready` screenshot at the configured 1024 x 600 viewport:
 
 ```bash
-npm run screenshot
+npm run screenshot:minimal
 ```
 
 This starts no charger applications. The minimum test stack is:
@@ -44,7 +44,7 @@ Proven with the lightweight stack:
 Not proven yet:
 
 - A minimal-stack screenshot has not been compared with the equivalent full-stack screenshot.
-- Only `single-ready` has an implemented scenario generator. The other entries in `scenarios.json` are placeholders.
+- Only `single-ready` has an implemented scenario generator.
 - Menus, dialogs, time-dependent values, and all other panel states are not covered yet.
 
 ## Next session: basic ready-screen proof

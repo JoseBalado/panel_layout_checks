@@ -75,12 +75,6 @@ function validateConfiguration(configuration) {
         if (!scenario.name || scenarioNames.has(scenario.name)) {
             throw new Error(`scenario names must be non-empty and unique: ${scenario.name}`);
         }
-        if (![1, 2, 3].includes(scenario.connectors)) {
-            throw new Error(`${scenario.name}: connectors must be 1, 2, or 3`);
-        }
-        if (!['ready', 'charging'].includes(scenario.state)) {
-            throw new Error(`${scenario.name}: unsupported state ${scenario.state}`);
-        }
         if (!Array.isArray(scenario.authorizationMethods)) {
             throw new Error(`${scenario.name}: authorizationMethods must be an array`);
         }
@@ -103,7 +97,7 @@ async function main() {
 
     if (options.list) {
         for (const scenario of configuration.scenarios) {
-            console.log(`- ${scenario.name}: ${scenario.connectors} connector(s), ${scenario.state}`);
+            console.log(`- ${scenario.name}`);
         }
     }
 

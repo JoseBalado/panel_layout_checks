@@ -17,11 +17,13 @@ if (!scenario) {
 }
 
 const language = 'hu';
-const publications = await createScenarioPublications({
-    language,
-    repositoryRoot: process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot,
-    scenario,
-});
+const publications = captureOnly
+    ? []
+    : await createScenarioPublications({
+          language,
+          repositoryRoot: process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot,
+          scenario,
+      });
 const retainedPublications = publications.filter(({ retain }) => retain);
 const transientPublications = publications.filter(({ retain }) => !retain);
 
