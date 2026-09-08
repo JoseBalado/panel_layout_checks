@@ -5,6 +5,7 @@ const READY_FIXTURE_PATH = 'projects/tools/panel-screenshot/recordedStates/dual_
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
 const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
+const DISPLAY_CONTROLLER_TOPIC = 'kempower/config/DisplayCtrlr';
 
 function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
@@ -61,6 +62,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(fixture.playlist || {}), retain: true },
         { topic: SYSTEM_STRUCTURE_TOPIC, message: JSON.stringify(systemStructure), retain: true },
         { topic: PRODUCT_CODE_TOPIC, message: fixture.productCode || '', retain: true },
+        {
+            topic: DISPLAY_CONTROLLER_TOPIC,
+            message: JSON.stringify(state.settings.DisplayCtrlr),
+            retain: true,
+        },
         { topic: panelStateTopic(state), message: JSON.stringify(state), retain: false },
     ];
 }
