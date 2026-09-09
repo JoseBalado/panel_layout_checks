@@ -111,6 +111,15 @@ Not proven yet:
 - Only `single-ready` has an implemented scenario generator.
 - Menus, dialogs, time-dependent values, and all other panel states are not covered yet.
 
+## Implementation map
+
+- `scenarios.json` defines the broker, panel URL, viewport, configured languages, and implemented scenario entries.
+- `src/index.js` is the CLI for configuration validation, dry runs, and MQTT publication.
+- `src/scenario.js` loads recorded fixtures and builds MQTT publications. It currently accepts only `single-ready`, reads `dual_ready.json`, and reduces it to connector `1/2`.
+- `src/screenshot.js` drives the real panel with Puppeteer. It currently hard-codes `single-ready`, Hungarian, and the ready-view selector, so Phase 1 must make those choices scenario-aware.
+- `src/mqtt.js` invokes the locally installed `mosquitto_pub` command.
+- `output/` contains ignored generated screenshots. `references/` contains tracked source images that define visual targets.
+
 ## Scenario catalog
 
 The long-term catalog should cover the following user-visible states. These are possible scenarios, not claims that the generators and screenshot commands already implement them.
@@ -151,6 +160,8 @@ Each scenario must eventually be exercised across relevant languages, connector 
 
 ### Recorded fixture starting points
 
+In this project, a fixture is a saved snapshot of known panel input data. It contains the configuration, station structure, and connector states needed to reproduce a particular screen through MQTT. Replaying the same fixture makes the result repeatable; changing selected fields creates a derived scenario for a specific test.
+
 The monorepo currently provides these snapshots under `projects/tools/panel-screenshot/recordedStates`:
 
 - `dual_ready.json`
@@ -158,6 +169,14 @@ The monorepo currently provides these snapshots under `projects/tools/panel-scre
 - `triple_ready.json`
 
 They are source material for deterministic scenarios, not the final scenario catalog. A generated scenario may replay a fixture unchanged first, then reduce or override it in small verified steps.
+
+### Language strategy
+
+English is the panel's default language and remains part of the required coverage. Because it is the default and is exercised most often during development, English layout problems are also more likely to be noticed and corrected early through normal development work.
+
+Hungarian is the initial reference and layout stress-test language, not the panel default. Its relatively long words put pressure on constrained labels, the motivating text-over-icon problem was observed in Hungarian, and the tracked charging reference is Hungarian. These factors make it the best initial candidate for developing and proving the overlap checks.
+
+The project is not limited to Hungarian. Its goal is to detect overlapping or clipped text in common panel scenarios across all supported languages, including English. After the initial Hungarian scenarios establish the workflow, each applicable scenario should be exercised in every configured language.
 
 ## Station configurations
 
@@ -213,18 +232,6 @@ The reference is a 720 x 422 capture with effectively the same aspect ratio as t
 
 Compared with the proven `single-ready` screenshot, the reference replaces the ready-state power and connector instructions with live charging values, a battery, charging limitations, a session QR code, and a stop control. Because the images represent different states and resolutions, they are compared structurally and semantically at this stage. Pixel comparison becomes meaningful after the reference scenario is reproduced at 1024 x 600.
 
-## Roadmap to the reference screen
-
-With the ready-screen proof complete, progress in small steps:
-
-1. Replay the existing `dual_charging.json` fixture unchanged and confirm that the real charging view renders.
-2. Compare that unchanged charging fixture with a corresponding full-stack charging screen.
-3. Reduce the fixture to one charging CCS connector and compare again.
-4. Make charging values deterministic and confirm that each value appears in the expected component.
-5. Reproduce `references/reference-charging-hu.png` at 1024 x 600 with Hungarian, 21 percent state of charge, 7.2 kW power, 0.73 kWh delivered energy, vehicle power limitation, mobile QR code, and a simulated session.
-
-Only after these comparisons should the tool expand to the full screen catalog. Later coverage must include main states, menus and dialogs, connector layouts, and configuration variants; menus and dialogs may require real Puppeteer interactions in addition to MQTT input.
-
 Use another configuration file:
 
 ```bash
@@ -273,11 +280,80 @@ node src/index.js --scenario single-ready --language hu --publish
 
 The scenario is derived from the repository's recorded dual-ready panel fixture and reduced to its single CCS connector. Scenario execution is a dry run unless `--publish` is provided.
 
-## Planned automation
+## Full roadmap
 
-1. Replay and verify `dual_charging.json` as the next scenario.
-2. Add scenario and language selection to the screenshot command.
-3. Add the remaining main-state scenarios, followed by authorization flows and interactive dialogs.
-4. Exercise applicable scenarios against the station configurations above.
-5. Detect overflow and suspicious text/icon intersections.
-6. Generate a screenshot gallery and JSON report.
+Work through these phases in order. Each phase should end with a reproducible screenshot, an explanation of meaningful differences, updated documentation, and a commit before the next phase begins.
+
+### Phase 0: validate the test approach - complete
+
+- Reproduce the single-ready screen with synthetic MQTT data.
+- Compare it with the single-connector full stack.
+- Keep the byte-identical screenshots and SHA-256 result as proof that the lightweight approach uses the real panel correctly.
+
+### Phase 1: establish the charging baseline - next session
+
+- Replay the system structure and connector data from `dual_charging.json` unchanged, overriding only the UI language to Hungarian for the initial layout test.
+- Render and inspect the real dual-charging view.
+- Trace every visible value back to the fixture.
+- Preserve the existing single-ready behavior as a regression check.
+
+### Phase 2: compare charging with the full stack
+
+- Start the matching dual-connector OCPP 2.0 stack with `/home/jose/Documents/Documentation/Kempower/charger_applications/general_start_scripts/start_all_apps_dual_2.0.sh`. Review the script first because it publishes retained configuration and enables configured cloud connections.
+- Put the connectors into the same charging state represented by the fixture.
+- Capture the full-stack screen without synthetic publication.
+- Compare the minimal and full-stack images and explain every meaningful difference before changing the fixture.
+
+### Phase 3: reduce to one charging connector
+
+- Derive a single-CCS charging scenario from the verified dual fixture.
+- Reduce the system structure, routing, and connector states together.
+- Compare the reduced synthetic screen with an equivalent single-connector full-stack screen.
+
+### Phase 4: make the target values deterministic
+
+- Set Hungarian, 21 percent state of charge, 7.2 kW charging power, 0.73 kWh delivered energy, and 400 V.
+- Enable vehicle power limitation, mobile follow-up QR, simulation mode, and the stop action.
+- Confirm which MQTT fields control each visible component and document them.
+
+### Phase 5: reproduce the reference screen
+
+- Capture the deterministic scenario at 1024 x 600.
+- Compare it structurally with `references/reference-charging-hu.png`, accounting for the reference's 720 x 422 resolution.
+- Resolve all unexplained text, layout, icon, and state differences.
+- Establish the resulting 1024 x 600 image as the reproducible charging baseline.
+
+### Phase 6: generalize the tooling
+
+- Add scenario and language selection to the screenshot command.
+- Add state-specific readiness checks instead of hard-coding the ready view.
+- Produce consistent filenames, comparison output, and machine-readable results.
+- Keep every previously verified scenario as a regression check.
+
+### Phase 7: expand the scenario catalog
+
+- Add the remaining ready and charging layouts first.
+- Add authorization, connector failure, and charging-ended states next.
+- Add menus, dialogs, and maintenance views with Puppeteer interactions where MQTT alone is insufficient.
+
+### Phase 8: exercise configuration and language coverage
+
+- Run applicable scenarios across the station configurations documented above.
+- Run each scenario in its relevant configured languages.
+- Detect overflow and suspicious text/icon intersections.
+- Generate a screenshot gallery and JSON report.
+
+## Next session: replay dual charging unchanged
+
+The next objective is to prove that the real panel can render the existing `dual_charging.json` fixture through this tool. Preserve its system structure and connector data unchanged; the only intended payload override is `DisplayCtrlr.DefaultUiLanguage = "hu"`, using Hungarian as the initial layout stress-test language. Do not reduce the fixture, tune values to match the reference image, or add other scenarios yet.
+
+1. Start Mosquitto and the standalone real panel using the instructions above. The full charger stack is not needed for this first step.
+2. Inspect `/home/jose/development/kempower/charger-node-mono/projects/tools/panel-screenshot/recordedStates/dual_charging.json`. It contains `playlist`, `systemStructure`, `productCode`, and two panel-state messages: connector `1/1` is ready and connector `1/2` is charging.
+3. Use the recorded charging values as initial assertions: connector `1/2` has 19 percent SoC, 36 kW, 423 V, 12 Wh, vehicle power limitation, a simulated session, mobile QR enabled, and RFID/mobile/EMV authorization settings. Do not change these values in this phase.
+4. Add one `dual-charging` scenario that publishes both connector states and preserves the fixture's system structure. Apply only the Hungarian language override described above.
+5. Extend the screenshot command just enough to select `dual-charging` and wait for a visible `app-dual-charging` view instead of the ready-screen class. Keep `single-ready` working unchanged.
+6. Publish the scenario through MQTT and capture `output/screenshots/minimal-dual-charging-hu.png` at 1024 x 600.
+7. Compare the rendered screen with the fixture data and explain where every visible charging value comes from.
+8. Run `npm run check`, reproduce `minimal-single-ready-hu.png` as a regression check, update this README with the result, and commit the verified checkpoint.
+
+The session is complete when the dual-charging screenshot is reproducible from Mosquitto, the real panel, and this tool; the screenshot command still reproduces `single-ready`; and all visible values in the new screen are understood. A full-stack charging comparison belongs to the following phase, not this session.
