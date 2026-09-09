@@ -43,7 +43,9 @@ This starts no charger applications. Using the real panel and MQTT is intentiona
 2. The real panel frontend from `charger-node-mono/projects/services/panel`.
 3. This tool, acting as the panel's MQTT data source.
 
-### Start the panel
+This is the normal workflow for this project. Run the standalone panel and this tool; do not start the full charger stack as well. The full-stack procedure below is a temporary confidence-building measure for each synthetic scenario. Use it exceptionally when accepting a new or materially changed scenario, or when a synthetic result looks suspect. Once a scenario has been shown to reproduce the relevant full-stack panel state, routine layout checks for that scenario should use only the standalone panel and this tool.
+
+### Normal workflow: start the panel
 
 From the `charger-node-mono` repository root, start the Angular development server:
 
@@ -70,9 +72,11 @@ If `npx` asks to install Nx, cancel it and verify that the first command was run
 
 The default output is `output/screenshots/minimal-single-ready-hu.png`.
 
-### Start the full single-connector stack
+### Optional verification: compare with the full single-connector stack
 
-Stop the standalone panel first so that the full-stack panel can use port 4200. Then run the maintained startup script. It expects no existing tmux session named `session1`:
+This procedure is not required for normal layout checks. Use it as an exceptional acceptance or diagnostic check, not on every run. A scenario can move to the normal lightweight workflow after its output has been compared successfully with the same state produced by the full charger stack. Repeat the comparison only after material changes to the scenario or panel input contract, or when a result gives reason for doubt.
+
+Do not run both stacks at the same time. Stop the standalone panel first so that the full-stack panel can use port 4200. Then run the maintained startup script. It expects no existing tmux session named `session1`:
 
 ```bash
 /home/jose/Documents/Documentation/Kempower/charger_applications/general_start_scripts/start_all_apps_single_2.0.sh
