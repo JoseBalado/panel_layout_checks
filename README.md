@@ -284,6 +284,96 @@ node src/index.js --scenario single-ready --language hu --publish
 
 The scenario is derived from the repository's recorded dual-ready panel fixture and reduced to its single CCS connector. Scenario execution is a dry run unless `--publish` is provided.
 
+## Automatic layout checks
+
+Because the tool opens the real Angular panel with Puppeteer, it can inspect the rendered DOM automatically. No image recognition is required for most cases.
+
+The planned flow is:
+
+1. Publish a scenario in one language.
+2. Wait until the panel finishes rendering.
+3. Find every visible text element and icon.
+4. Measure their rendered rectangles with `getBoundingClientRect()`.
+5. Detect intersections, clipping, and overflow.
+6. Repeat for every configured language.
+7. Save failures to JSON and capture evidence screenshots.
+
+For two rectangles, overlap exists when:
+
+```javascript
+function rectanglesOverlap(text, icon) {
+	return (
+		text.left < icon.right &&
+		text.right > icon.left &&
+		text.top < icon.bottom &&
+		text.bottom > icon.top
+	);
+}
+```
+
+Puppeteer could execute something like:
+
+```javascript
+const problems = await page.evaluate(() => {
+	const textElements = [...document.querySelectorAll('[data-layout-text]')];
+	const iconElements = [...document.querySelectorAll('[data-layout-icon]')];
+
+	return textElements.flatMap((textElement) => {
+		const text = textElement.getBoundingClientRect();
+
+		return iconElements
+			.filter((iconElement) => {
+				const icon = iconElement.getBoundingClientRect();
+
+				return (
+					text.left < icon.right &&
+					text.right > icon.left &&
+					text.top < icon.bottom &&
+					text.bottom > icon.top
+				);
+			})
+			.map((iconElement) => ({
+				text: textElement.textContent.trim(),
+				textElement: textElement.outerHTML,
+				iconElement: iconElement.outerHTML,
+			}));
+	});
+});
+```
+
+It can also detect text clipped by its own container:
+
+```javascript
+const isOverflowing =
+	element.scrollWidth > element.clientWidth ||
+	element.scrollHeight > element.clientHeight;
+```
+
+A stronger check uses `Range.getClientRects()` to measure the actual text glyph area rather than the entire containing element. This matters because a button may legitimately contain both an icon and text while their actual painted areas do not overlap.
+
+The main challenge is distinguishing bugs from intentional combinations. For example:
+
+- An icon and label inside the same button are expected.
+- Text rendered over a background image may be expected.
+- Hidden elements must be ignored.
+- SVGs, pseudo-elements, transforms, and animations need special handling.
+
+The reliable approach is to give important panel elements stable markers, for example:
+
+```html
+<span data-layout-text>ELÉRHETŐ</span>
+<mat-icon data-layout-icon>...</mat-icon>
+```
+
+Then the checker can understand which elements are text and icons without depending on fragile CSS class names.
+
+The future implementation belongs in `src/screenshot.js`, after the panel reaches the expected state and before the screenshot is taken. It should produce both:
+
+- A JSON report containing element selectors, text, coordinates, language, and scenario.
+- An annotated screenshot showing each suspicious intersection.
+
+This means the checks can be automated. Human review is still useful when accepting new layouts or tuning allowed combinations, but routine language checks can fail automatically in CI whenever text is clipped or intersects an icon.
+
 ## Full roadmap
 
 Work through these phases in order. Each phase should end with a reproducible screenshot, an explanation of meaningful differences, updated documentation, and a commit before the next phase begins.
