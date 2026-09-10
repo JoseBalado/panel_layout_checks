@@ -347,6 +347,21 @@ Work through these phases in order. Each phase should end with a reproducible sc
 - Detect overflow and suspicious text/icon intersections.
 - Generate a screenshot gallery and JSON report.
 
+### Handoff before the next session (2026-09-10)
+
+Work completed so far:
+
+- Created a portable Node.js tool with declarative broker, panel, viewport, language, and scenario configuration.
+- Added CLI validation, scenario listing, MQTT dry runs, direct MQTT publication, and retained-message support through `mosquitto_pub`.
+- Built `single-ready` from the recorded `dual_ready.json` fixture by selecting connector `1/2`, reducing the system structure to that connector, and applying scenario-specific display and authorization settings.
+- Added Puppeteer capture of the real Angular panel at 1024 x 600, including retained configuration publication, repeated transient state publication, Hungarian rendering detection, and ready-view detection.
+- Added a capture-only mode for recording an already running full-stack panel without modifying MQTT state.
+- Verified that the synthetic minimal-stack and real full-stack `single-ready` captures are byte-for-byte identical. Both files have SHA-256 `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`.
+- Preserved the supplied Hungarian charging image as the target reference and documented its visible values, fixture sources, station configurations, scenario catalog, language strategy, and phased roadmap.
+- Re-ran `npm run check` and the image hash comparison successfully on 2026-09-10. Before this documentation update, `main` was clean at commit `6f1f203` (`docs: clarify lightweight and full-stack verification workflows`).
+
+Resume at Phase 1. Implement only `dual-charging` by replaying `dual_charging.json` unchanged except for the Hungarian language override, make screenshot selection and readiness detection scenario-aware, and retain `single-ready` as the regression check. Do not reduce the charging fixture or tune it toward the reference values yet. The exact procedure and completion criteria are in **Next session: replay dual charging unchanged** below.
+
 ## Next session: replay dual charging unchanged
 
 The next objective is to prove that the real panel can render the existing `dual_charging.json` fixture through this tool. Preserve its system structure and connector data unchanged; the only intended payload override is `DisplayCtrlr.DefaultUiLanguage = "hu"`, using Hungarian as the initial layout stress-test language. Do not reduce the fixture, tune values to match the reference image, or add other scenarios yet.
