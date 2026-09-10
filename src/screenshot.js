@@ -9,11 +9,18 @@ const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
 const outputDirectory = path.join(projectDirectory, 'output', 'screenshots');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-const scenario = configuration.scenarios.find(({ name }) => name === 'single-ready');
+const scenarioIndex = process.argv.indexOf('--scenario');
+const scenarioName = scenarioIndex === -1 ? 'single-ready' : process.argv[scenarioIndex + 1];
+const scenario = configuration.scenarios.find(({ name }) => name === scenarioName);
 const captureOnly = process.argv.includes('--capture-only');
+const panelUrl = new URL(configuration.panelUrl);
+
+if (!captureOnly) {
+    panelUrl.searchParams.set('screenShotMode', 'true');
+}
 
 if (!scenario) {
-    throw new Error('scenario not found: single-ready');
+    throw new Error(`scenario not found: ${scenarioName}`);
 }
 
 const language = 'hu';
@@ -29,27 +36,81 @@ const transientPublications = publications.filter(({ retain }) => !retain);
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-async function waitForHungarianPanel(page) {
+function publishTransientMessages() {
+    for (const publication of transientPublications) {
+        publishMessage({ ...configuration.mqtt, ...publication });
+    }
+}
+
+async function waitForScenario(page) {
     for (let attempt = 0; attempt < 30; attempt += 1) {
         if (!captureOnly) {
-            for (const publication of transientPublications) {
-                publishMessage({ ...configuration.mqtt, ...publication });
-            }
+            publishTransientMessages();
         }
 
         await delay(500);
-        const renderedText = await page.evaluate(() => document.body.innerText);
-        if (documentIsHungarian(renderedText)) {
+        const scenarioIsVisible = await page.evaluate((name) => {
+            if (name === 'single-ready') {
+                return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
+            }
+            return [...document.querySelectorAll('app-dual-charging')].some(
+                (element) => !element.classList.contains('hidden')
+            );
+        }, scenario.name);
+        if (scenarioIsVisible) {
             return;
         }
     }
 
     const renderedText = await page.evaluate(() => document.body.innerText.trim());
-    throw new Error(`Hungarian panel did not render. Current text: ${JSON.stringify(renderedText.slice(0, 500))}`);
+    throw new Error(`${scenario.name} did not render. Current text: ${JSON.stringify(renderedText.slice(0, 500))}`);
 }
 
 function documentIsHungarian(renderedText) {
     return /[áéíóöőúüű]/i.test(renderedText);
+}
+
+function waitForVisibleHungarian(page) {
+    return page.waitForFunction(
+        (name) => {
+            const panel =
+                name === 'single-ready'
+                    ? document.querySelector('app-single-ready')
+                    : document.querySelector('app-dual-panel');
+            return /Töltés folyamatban|Elérhető/i.test(panel?.innerText || '');
+        },
+        { timeout: 15_000 },
+        scenario.name
+    );
+}
+
+async function selectHungarian(page) {
+    const renderedText = await page.evaluate(() => document.body.innerText);
+    if (documentIsHungarian(renderedText)) {
+        return;
+    }
+
+    await delay(1_100);
+    await page.evaluate(() => {
+        const languageIcon = document.querySelector('img[src*="icon_language.png"]');
+        const clickArea = languageIcon?.closest('.button')?.querySelector('.click-area');
+        clickArea?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+    });
+    await page.waitForSelector('app-language-menu.open', { timeout: 5_000 });
+    await delay(300);
+    const languageNames = await page.evaluate(() => {
+        const elements = [...document.querySelectorAll('.language-with-text')];
+        const language = [...document.querySelectorAll('.language-with-text')].find(
+            (element) => element.textContent.trim() === 'Magyar'
+        );
+        language?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+        return elements.map((element) => element.textContent.trim());
+    });
+    if (!languageNames.includes('Magyar')) {
+        throw new Error(`Hungarian language option was not found. Available options: ${languageNames.join(', ')}`);
+    }
+    await page.waitForFunction(() => !document.querySelector('app-language-menu.open'), { timeout: 5_000 });
+    await waitForVisibleHungarian(page);
 }
 
 if (!captureOnly) {
@@ -58,6 +119,8 @@ if (!captureOnly) {
     }
 }
 
+const transientPublicationInterval = captureOnly ? undefined : setInterval(publishTransientMessages, 500);
+
 const browser = await puppeteer.launch({ headless: true });
 const captureLabel = captureOnly ? 'full' : 'minimal';
 const outputPath = path.join(outputDirectory, `${captureLabel}-${scenario.name}-${language}.png`);
@@ -65,14 +128,19 @@ const outputPath = path.join(outputDirectory, `${captureLabel}-${scenario.name}-
 try {
     await mkdir(outputDirectory, { recursive: true });
     const page = await browser.newPage();
+    if (process.env.DEBUG_PANEL) {
+        page.on('console', (message) => console.log(`panel: ${message.text()}`));
+    }
     await page.setViewport({ ...configuration.viewport, deviceScaleFactor: 1 });
-    await page.goto(configuration.panelUrl, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+    await page.goto(panelUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.waitForFunction(() => document.body?.innerText.trim().length > 0, { timeout: 15_000 });
 
-    await waitForHungarianPanel(page);
-    await page.waitForFunction(() => document.querySelector('#kp-logoScreen')?.classList.contains('app-ready'), {
-        timeout: 15_000,
-    });
+    await waitForScenario(page);
+    if (captureOnly) {
+        await waitForVisibleHungarian(page);
+    } else {
+        await selectHungarian(page);
+    }
     await delay(1_100);
     await page.screenshot({
         path: outputPath,
@@ -80,5 +148,6 @@ try {
     });
     console.log(`Screenshot saved: ${outputPath}`);
 } finally {
+    clearInterval(transientPublicationInterval);
     await browser.close();
 }

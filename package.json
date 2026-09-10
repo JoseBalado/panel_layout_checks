@@ -6,6 +6,7 @@
     "scripts": {
         "check": "node src/index.js --list",
         "screenshot:minimal": "node src/screenshot.js",
+        "screenshot:dual-charging": "node src/screenshot.js --scenario dual-charging",
         "screenshot:full": "node src/screenshot.js --capture-only"
     },
     "devDependencies": {

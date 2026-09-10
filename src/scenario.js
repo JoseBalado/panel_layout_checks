@@ -1,7 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const READY_FIXTURE_PATH = 'projects/tools/panel-screenshot/recordedStates/dual_ready.json';
+const FIXTURE_DIRECTORY = 'projects/tools/panel-screenshot/recordedStates';
+const FIXTURE_FILES = {
+    'dual-charging': 'dual_charging.json',
+    'single-ready': 'dual_ready.json',
+};
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
 const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
@@ -43,20 +47,48 @@ function configureState(state, scenario, language) {
     return configuredState;
 }
 
+function configureLanguage(state, language) {
+    const configuredState = structuredClone(state);
+    const displayController = configuredState.settings.DisplayCtrlr;
+    const availableLanguages = displayController.AvailableUiLanguages.split(',').map((value) => value.trim());
+
+    displayController.DefaultUiLanguage = language;
+    if (!availableLanguages.includes(language)) {
+        displayController.AvailableUiLanguages = [...availableLanguages, language].join(',');
+    }
+    if (configuredState.session.session.isCharging && configuredState.session.session.active === undefined) {
+        configuredState.session.session.active = true;
+    }
+    return configuredState;
+}
+
 export async function createScenarioPublications({ language, repositoryRoot, scenario }) {
-    if (scenario.name !== 'single-ready') {
+    const fixtureFile = FIXTURE_FILES[scenario.name];
+    if (!fixtureFile) {
         throw new Error(`scenario payload generation is not implemented yet: ${scenario.name}`);
     }
 
-    const fixturePath = path.join(repositoryRoot, READY_FIXTURE_PATH);
+    const fixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, fixtureFile);
     const fixture = JSON.parse(await readFile(fixturePath, 'utf8'));
-    const sourceState = findSingleCcsState(fixture);
-    if (!sourceState) {
-        throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+    let states;
+    let systemStructure;
+
+    if (scenario.name === 'single-ready') {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configureState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else {
+        states = fixture.states.map((state) => configureLanguage(state, language));
+        systemStructure = fixture.systemStructure;
     }
 
-    const state = configureState(sourceState, scenario, language);
-    const systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    const displayController = states[0]?.settings?.DisplayCtrlr;
+    if (!displayController) {
+        throw new Error(`display controller settings were not found in fixture: ${fixturePath}`);
+    }
 
     return [
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(fixture.playlist || {}), retain: true },
@@ -64,9 +96,13 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         { topic: PRODUCT_CODE_TOPIC, message: fixture.productCode || '', retain: true },
         {
             topic: DISPLAY_CONTROLLER_TOPIC,
-            message: JSON.stringify(state.settings.DisplayCtrlr),
+            message: JSON.stringify(displayController),
             retain: true,
         },
-        { topic: panelStateTopic(state), message: JSON.stringify(state), retain: false },
+        ...states.map((state) => ({
+            topic: panelStateTopic(state),
+            message: JSON.stringify(state),
+            retain: false,
+        })),
     ];
 }

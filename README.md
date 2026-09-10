@@ -103,24 +103,26 @@ tmux kill-session -t session1
 Proven with the lightweight stack:
 
 - The real Angular panel can run with only Mosquitto and synthetic MQTT input from this tool.
-- The panel receives retained configuration and transient connector state through its normal MQTT subscriptions.
+- Minimal captures enable the panel's official `screenShotMode`, which subscribes to the synthetic `kempower/panel/state/<satellite>/<connector>` topics.
+- Transient connector states are republished throughout capture so they survive panel subscription and component lifecycle changes.
 - The panel selects Hungarian and renders the `single-ready` view at 1024 x 600.
+- The panel renders the recorded dual layout with connector A ready and connector B charging at 36 kW and 19 percent SoC.
 - The status text is Hungarian (`ELÉRHETŐ`), while the current instruction text remains English in both captures.
 - `npm run screenshot:minimal` publishes the fixture and captures it.
+- `npm run screenshot:dual-charging` publishes the charging fixture and captures it.
 - `npm run screenshot:full` captures the existing panel state without publishing MQTT messages.
-- The minimal-stack and full-stack PNG files are byte-for-byte identical at 1024 x 600.
 
 Not proven yet:
 
-- Only `single-ready` has an implemented scenario generator.
+- The corrected screenshot-mode captures have not yet been compared with matching full-stack captures.
 - Menus, dialogs, time-dependent values, and all other panel states are not covered yet.
 
 ## Implementation map
 
 - `scenarios.json` defines the broker, panel URL, viewport, configured languages, and implemented scenario entries.
 - `src/index.js` is the CLI for configuration validation, dry runs, and MQTT publication.
-- `src/scenario.js` loads recorded fixtures and builds MQTT publications. It currently accepts only `single-ready`, reads `dual_ready.json`, and reduces it to connector `1/2`.
-- `src/screenshot.js` drives the real panel with Puppeteer. It currently hard-codes `single-ready`, Hungarian, and the ready-view selector, so Phase 1 must make those choices scenario-aware.
+- `src/scenario.js` loads recorded fixtures and builds MQTT publications. It reduces `dual_ready.json` to connector `1/2` for `single-ready` and replays both states and the complete structure from `dual_charging.json` for `dual-charging`.
+- `src/screenshot.js` drives the real panel with Puppeteer. It selects the requested scenario, enables screenshot mode for synthetic captures, keeps transient state alive, waits for the scenario-specific view, and selects Hungarian through the real panel controls.
 - `src/mqtt.js` invokes the locally installed `mosquitto_pub` command.
 - `output/` contains ignored generated screenshots. `references/` contains tracked source images that define visual targets.
 
@@ -204,17 +206,29 @@ The concrete layout scripts include `defaultMovableStructure.sh`, `defaultMovabl
 
 These scripts publish retained station configuration and invoke `update_station_configuration_dev.sh` to synchronize development configuration. `resetSecurityProfile.js` and `update_station_configuration_dev.sh` are helpers rather than panel-layout definitions. Inspect a script before running it because its effects are not limited to this tool.
 
-## Ready-screen proof
+## Ready-screen proof correction
 
-Completed on 2026-09-08:
+On 2026-09-08, `minimal-single-ready-hu.png` and `full-single-ready-hu.png` were captured and found to be byte-for-byte identical with SHA-256 `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`.
 
-1. Captured `minimal-single-ready-hu.png` from synthetic MQTT input.
-2. Started the single-connector OCPP 2.0 full stack and confirmed connector 2 was available.
-3. Captured `full-single-ready-hu.png` without synthetic MQTT publication.
-4. Compared the files visually and by SHA-256.
+Phase 1 investigation found that the minimal capture had opened the panel without `screenShotMode=true`. In normal mode the panel does not subscribe to `kempower/panel/state/<satellite>/<connector>`, so that comparison did not prove that the synthetic connector state produced the ready screen.
 
-Both files have SHA-256 `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`.
-There are no visual, layout, text, or pixel differences. This proves that the lightweight scenario reproduces the full-stack single-ready screen exactly under the tested configuration; it does not assert that every displayed string has a Hungarian translation.
+The tool now enables the official panel screenshot mode for minimal captures. The corrected `minimal-single-ready-hu.png` has SHA-256 `4b847b73e0a8e8e8bf0bc658ff0ee20508b933fa0f9de3ee75be2335d13828b5`, while the previous full-stack image remains `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`. A new controlled full-stack comparison is required before claiming equivalence.
+
+## Dual-charging baseline
+
+Completed on 2026-09-10 with the standalone panel, Mosquitto, and this tool:
+
+- `dual-charging` replays the complete `dual_charging.json` system structure and both connector states.
+- Connector A is ready with the fixture's `DisplayMessageCtrlr.Number = "A"`, `plugType = "ChaDeMo"`, and `MaxPowerDisplay = "40"`.
+- Connector B is charging with `DisplayMessageCtrlr.Number = "B"`, `session.isCharging = true`, `powerkW = 36`, and `SoC = 19`.
+- The 20-40 kW ranges are shown because `DisplayCtrlr.ShowPowerRange` is enabled. The center QR code is shown because `MobileQrCodeEnabled` is enabled.
+- The status labels are Hungarian. The instruction remains English because the recorded playlist contains only the English translation `Use App, Tag or QR-code to start charging`.
+- The resulting `minimal-dual-charging-hu.png` has SHA-256 `3708eea4b39a4e39bd3186721f63c304914a686ac42ab7a73b027c0c1b4dc3a7`.
+
+Two compatibility adjustments are required by the current panel version:
+
+- The 2023 charging fixture has `session.isCharging = true` but no `session.active`. The current panel requires both fields to select its charging component, so the scenario supplies `active = true` only when a charging fixture omits it.
+- Screenshot mode deliberately starts in English and the fixture's available-language list omits Hungarian. The scenario adds the requested language to `AvailableUiLanguages`, and Puppeteer selects `Magyar` through the real language menu after configuration initialization settles.
 
 ## Reference charging screen
 
@@ -378,18 +392,18 @@ This means the checks can be automated. Human review is still useful when accept
 
 Work through these phases in order. Each phase should end with a reproducible screenshot, an explanation of meaningful differences, updated documentation, and a commit before the next phase begins.
 
-### Phase 0: validate the test approach - complete
+### Phase 0: validate the test approach - correction pending
 
 - Reproduce the single-ready screen with synthetic MQTT data.
-- Compare it with the single-connector full stack.
-- Keep the byte-identical screenshots and SHA-256 result as proof that the lightweight approach uses the real panel correctly.
+- Repeat the single-connector full-stack comparison using the corrected screenshot-mode path.
+- Keep the resulting screenshots and comparison result as proof that the lightweight approach uses the real panel correctly.
 
-### Phase 1: establish the charging baseline - next session
+### Phase 1: establish the charging baseline - complete
 
-- Replay the system structure and connector data from `dual_charging.json` unchanged, overriding only the UI language to Hungarian for the initial layout test.
-- Render and inspect the real dual-charging view.
-- Trace every visible value back to the fixture.
-- Preserve the existing single-ready behavior as a regression check.
+- Replayed the system structure and connector data from `dual_charging.json`, with the two current-panel compatibility adjustments documented above.
+- Rendered and inspected the real dual-charging view in Hungarian.
+- Traced the visible connector labels, plug type, power limits, charging power, SoC, QR code, and instruction text to the fixture.
+- Reproduced `single-ready` through the corrected screenshot-mode path as a regression check.
 
 ### Phase 2: compare charging with the full stack
 
@@ -446,23 +460,22 @@ Work completed so far:
 - Built `single-ready` from the recorded `dual_ready.json` fixture by selecting connector `1/2`, reducing the system structure to that connector, and applying scenario-specific display and authorization settings.
 - Added Puppeteer capture of the real Angular panel at 1024 x 600, including retained configuration publication, repeated transient state publication, Hungarian rendering detection, and ready-view detection.
 - Added a capture-only mode for recording an already running full-stack panel without modifying MQTT state.
-- Verified that the synthetic minimal-stack and real full-stack `single-ready` captures are byte-for-byte identical. Both files have SHA-256 `f7dffa5f3aad8c576dc53b9de941ca783564931c781638e64c2d635c907b38e2`.
+- Corrected minimal captures to use the panel's official screenshot mode; this invalidated the previous byte-identical proof and must be followed by a new controlled full-stack comparison.
+- Added and verified the Hungarian `dual-charging` baseline with connector B at 36 kW and 19 percent SoC.
 - Preserved the supplied Hungarian charging image as the target reference and documented its visible values, fixture sources, station configurations, scenario catalog, language strategy, and phased roadmap.
 - Re-ran `npm run check` and the image hash comparison successfully on 2026-09-10. Before this documentation update, `main` was clean at commit `6f1f203` (`docs: clarify lightweight and full-stack verification workflows`).
 
-Resume at Phase 1. Implement only `dual-charging` by replaying `dual_charging.json` unchanged except for the Hungarian language override, make screenshot selection and readiness detection scenario-aware, and retain `single-ready` as the regression check. Do not reduce the charging fixture or tune it toward the reference values yet. The exact procedure and completion criteria are in **Next session: replay dual charging unchanged** below.
+Resume at Phase 2. Compare the corrected synthetic dual-charging capture with a matching full-stack state before reducing the fixture or tuning it toward the reference values. Also repeat the single-ready comparison because the original proof did not use screenshot mode. The exact procedure and completion criteria are in **Next session: compare corrected captures with the full stack** below.
 
-## Next session: replay dual charging unchanged
+## Next session: compare corrected captures with the full stack
 
-The next objective is to prove that the real panel can render the existing `dual_charging.json` fixture through this tool. Preserve its system structure and connector data unchanged; the only intended payload override is `DisplayCtrlr.DefaultUiLanguage = "hu"`, using Hungarian as the initial layout stress-test language. Do not reduce the fixture, tune values to match the reference image, or add other scenarios yet.
+The next objective is to verify that the corrected screenshot-mode scenarios reproduce equivalent full-stack states. Do not reduce the charging fixture or tune it toward the reference image until this comparison is understood.
 
-1. Start Mosquitto and the standalone real panel using the instructions above. The full charger stack is not needed for this first step.
-2. Inspect `/home/jose/development/kempower/charger-node-mono/projects/tools/panel-screenshot/recordedStates/dual_charging.json`. It contains `playlist`, `systemStructure`, `productCode`, and two panel-state messages: connector `1/1` is ready and connector `1/2` is charging.
-3. Use the recorded charging values as initial assertions: connector `1/2` has 19 percent SoC, 36 kW, 423 V, 12 Wh, vehicle power limitation, a simulated session, mobile QR enabled, and RFID/mobile/EMV authorization settings. Do not change these values in this phase.
-4. Add one `dual-charging` scenario that publishes both connector states and preserves the fixture's system structure. Apply only the Hungarian language override described above.
-5. Extend the screenshot command just enough to select `dual-charging` and wait for a visible `app-dual-charging` view instead of the ready-screen class. Keep `single-ready` working unchanged.
-6. Publish the scenario through MQTT and capture `output/screenshots/minimal-dual-charging-hu.png` at 1024 x 600.
-7. Compare the rendered screen with the fixture data and explain where every visible charging value comes from.
-8. Run `npm run check`, reproduce `minimal-single-ready-hu.png` as a regression check, update this README with the result, and commit the verified checkpoint.
+1. Preserve the corrected minimal captures and their hashes before starting the full stack.
+2. Repeat the single-connector full-stack ready capture and explain every difference from `minimal-single-ready-hu.png`.
+3. Start the dual-connector OCPP 2.0 stack with the documented startup script and reproduce connector A ready plus connector B charging as closely as possible to the fixture.
+4. Capture the full-stack dual screen without synthetic MQTT publication.
+5. Compare the minimal and full-stack dual images and trace meaningful differences to state, configuration, timing, or fixture age.
+6. Update the proof status and only then decide whether the compatibility adjustments should remain in the scenario generator.
 
-The session is complete when the dual-charging screenshot is reproducible from Mosquitto, the real panel, and this tool; the screenshot command still reproduces `single-ready`; and all visible values in the new screen are understood. A full-stack charging comparison belongs to the following phase, not this session.
+The session is complete when both corrected minimal scenarios have controlled full-stack comparison results and no unexplained visual differences remain.

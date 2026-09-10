@@ -15,6 +15,10 @@
             "authorizationMethods": [],
             "mobileQrCode": false,
             "plugTypeIcon": true
+        },
+        {
+            "name": "dual-charging",
+            "authorizationMethods": []
         }
     ]
 }
