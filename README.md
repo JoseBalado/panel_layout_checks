@@ -8,6 +8,54 @@ For each synthetic capture, it loads a recorded panel-state fixture, publishes t
 
 The tool currently captures known panel states. Automatic text clipping and text/icon overlap detection is planned but not implemented.
 
+## How Puppeteer is used
+
+Puppeteer is a Node.js module and a direct development dependency of this project. It is not embedded in the Angular panel or required by the deployed panel application. The panel runs normally, while `src/screenshot.js` uses Puppeteer to launch a separate Chromium browser and control it like an automated user.
+
+For each synthetic capture, the tool:
+
+1. Publishes the scenario's retained and transient MQTT messages.
+2. Launches headless Chromium through Puppeteer.
+3. Opens the running panel at `http://localhost:4200?screenShotMode=true`.
+4. Sets the browser viewport to the panel resolution of 1024 x 600.
+5. Waits until the expected Angular component and state are visible.
+6. Uses the real panel controls to select Hungarian when necessary.
+7. Captures the rendered page as a PNG and closes the browser.
+
+Chromium, rather than Puppeteer itself, loads and executes the real Angular application. Puppeteer controls the browser, queries the resulting DOM, dispatches UI events, waits for visible state, and takes the screenshot. The panel does not need to know that Puppeteer is controlling it.
+
+There are two communication mechanisms because they serve different purposes. MQTT supplies the charger state that panel-ui renders. Puppeteer controls the Chromium browser that displays that state. In simplified sequence:
+
+```text
+1. panel_layout_checks --scenario state over MQTT--> panel-ui
+2. panel_layout_checks --Puppeteer commands--------> Chromium
+3. Chromium ----------loads over HTTP--------------> panel-ui
+4. Chromium ----------returns screenshot-----------> panel_layout_checks
+```
+
+The first step prepares what the panel should display. The remaining steps open that prepared panel in a browser and capture the result.
+
+## Relationship to `panel-screenshot`
+
+`charger-node-mono` already contains a separate Puppeteer-based tool at `projects/tools/panel-screenshot`. Puppeteer is a dependency of that tool, not a general runtime dependency of `charger-node-mono` or panel-ui.
+
+The existing `panel-screenshot` tool can:
+
+- Record panel MQTT state into JSON fixtures.
+- Replay recorded state through MQTT.
+- Open panel-ui in `screenShotMode=true` at 1024 x 600.
+- Capture PNG screenshots.
+- Query selected DOM elements and save layout information such as coordinates, dimensions, font family, and font size.
+
+That implementation provides two particularly useful, proven building blocks for this project:
+
+- Its recorded fixtures represent panel states that have already been captured from the real system and can be replayed reproducibly.
+- The panel's existing `screenShotMode=true` path is the established way to feed replayed state into the real UI for screenshot generation.
+
+This project overlaps with `panel-screenshot` in launching Puppeteer, publishing MQTT state, and capturing the panel. It remains separate because its intended scope is broader: scenario transformation, multiple languages and station configurations, synthetic-to-full-stack comparison, generic clipping and overlap detection, annotated screenshots, and machine-readable reports. Extending the existing tool for all of this would require substantial restructuring inside `charger-node-mono`.
+
+For now, the projects are independent Puppeteer consumers. This project should continue to reuse the proven fixtures and `screenShotMode` behavior and should study the existing DOM-measurement logic before implementing automatic layout checks. Once the approach is stable, shared functionality or consolidation can be considered to reduce duplication.
+
 ## What was done
 
 Two scenarios are implemented:
