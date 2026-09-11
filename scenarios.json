@@ -13,12 +13,38 @@
         {
             "name": "single-ready",
             "authorizationMethods": [],
+            "connectorName": "2",
+            "maxPowerKw": 40,
             "mobileQrCode": false,
-            "plugTypeIcon": true
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
         },
         {
             "name": "dual-charging",
-            "authorizationMethods": []
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40CC5CS"
         }
     ]
 }

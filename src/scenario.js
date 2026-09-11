@@ -37,24 +37,55 @@ function createSingleSystemStructure(systemStructure) {
 function configureState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const settings = configuredState.settings;
+    const session = configuredState.session;
 
     settings.DisplayCtrlr.DefaultUiLanguage = language;
     settings.DisplayCtrlr.MobileQrCodeEnabled = scenario.mobileQrCode;
     settings.DisplayCtrlr.ShowPlugTypeIcon = scenario.plugTypeIcon;
     settings.AuthCtrlr.Enabled = scenario.authorizationMethods.length > 0;
     settings.AuthCtrlr.AllowedAuthenticationMethods = scenario.authorizationMethods.join(', ');
+    settings.DisplayMessageCtrlr.Number = scenario.connectorName;
+    settings.DisplayMessageCtrlr.SupplementaryNote = scenario.supplementaryNote;
+
+    session.maxPowerkW = scenario.maxPowerKw;
+    session.maxPowerkWPresent = scenario.maxPowerKw;
+    session.maxPowerKwWithoutDynamicLimit = scenario.maxPowerKw;
 
     return configuredState;
 }
 
-function configureLanguage(state, language) {
+function configureDualChargingState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const displayController = configuredState.settings.DisplayCtrlr;
     const availableLanguages = displayController.AvailableUiLanguages.split(',').map((value) => value.trim());
+    const connector = scenario.connectors.find(({ connectorId }) => connectorId === configuredState.session.connectorId);
 
     displayController.DefaultUiLanguage = language;
     if (!availableLanguages.includes(language)) {
         displayController.AvailableUiLanguages = [...availableLanguages, language].join(',');
+    }
+
+    if (!connector) {
+        throw new Error(`dual-charging connector configuration was not found: ${configuredState.session.connectorId}`);
+    }
+
+    configuredState.settings.DisplayMessageCtrlr.Number = connector.connectorName;
+    configuredState.settings.DisplayMessageCtrlr.SupplementaryNote = connector.supplementaryNote;
+    configuredState.session.actualEVSEId = connector.connectorId;
+    configuredState.session.plugType = connector.plugType;
+    configuredState.session.plugTypeDetail = connector.plugTypeDetail;
+    configuredState.session.maxPowerkW = connector.maxPowerKw;
+    configuredState.session.maxPowerkWPresent = connector.maxPowerKw;
+    configuredState.session.maxPowerKwWithoutDynamicLimit = connector.maxPowerKw;
+
+    if (connector.chargingPowerKw !== undefined) {
+        configuredState.session.session.powerkW = connector.chargingPowerKw;
+        configuredState.session.session.powerW = connector.chargingPowerKw * 1000;
+        configuredState.session.session.maxPowerkW = connector.chargingPowerKw;
+    }
+    if (connector.soc !== undefined) {
+        configuredState.session.session.SoC = connector.soc;
+        configuredState.session.session.startSoC = connector.soc;
     }
     if (configuredState.session.session.isCharging && configuredState.session.session.active === undefined) {
         configuredState.session.session.active = true;
@@ -81,7 +112,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         states = [configureState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else {
-        states = fixture.states.map((state) => configureLanguage(state, language));
+        states = fixture.states.map((state) => configureDualChargingState(state, scenario, language));
         systemStructure = fixture.systemStructure;
     }
 
@@ -93,7 +124,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     return [
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(fixture.playlist || {}), retain: true },
         { topic: SYSTEM_STRUCTURE_TOPIC, message: JSON.stringify(systemStructure), retain: true },
-        { topic: PRODUCT_CODE_TOPIC, message: fixture.productCode || '', retain: true },
+        { topic: PRODUCT_CODE_TOPIC, message: scenario.productCode || fixture.productCode || '', retain: true },
         {
             topic: DISPLAY_CONTROLLER_TOPIC,
             message: JSON.stringify(displayController),

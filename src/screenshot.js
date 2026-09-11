@@ -49,14 +49,15 @@ async function waitForScenario(page) {
         }
 
         await delay(500);
-        const scenarioIsVisible = await page.evaluate((name) => {
+        const scenarioIsVisible = await page.evaluate(({ name, expectedVisibleText = [] }) => {
             if (name === 'single-ready') {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
-            return [...document.querySelectorAll('app-dual-charging')].some(
-                (element) => !element.classList.contains('hidden')
-            );
-        }, scenario.name);
+            return [...document.querySelectorAll('app-dual-charging')].some((element) => {
+                const isVisible = !element.classList.contains('hidden');
+                return isVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
+            });
+        }, scenario);
         if (scenarioIsVisible) {
             return;
         }

@@ -71,15 +71,22 @@ Two scenarios are implemented:
 ### `dual-charging`
 
 - Uses the complete recorded `dual_charging.json` fixture.
-- Renders connector A ready and connector B charging at 36 kW and 19 percent SoC.
+- Normalizes the old fixture to the current dual-stack metadata.
+- Renders unnamed connector 1 ready and connector 2 charging at 38 kW and 19 percent SoC.
 - Renders Hungarian status labels. The instruction remains English because the fixture playlist contains only an English translation.
 - Run with `npm run screenshot:dual-charging`.
 - Writes `output/screenshots/minimal-dual-charging-hu.png`.
 
-The old charging fixture needed two compatibility adjustments for the current panel:
+The old charging fixture needed compatibility adjustments for the current panel and dual-stack configuration:
 
 - The scenario supplies `session.active = true` because the fixture has `session.isCharging = true`, while the current panel requires both values.
 - The scenario adds `hu` to `AvailableUiLanguages`, then Puppeteer selects `Magyar` through the panel language menu.
+- It replaces the old `A` and `B` connector names with the current empty connector 1 name and connector 2 name `2`.
+- It replaces the old CHAdeMO/CCS combination with two CCS2 connectors.
+- It supplies the current 40 kW connector capacities and dual product code `T500P40CC5CS`.
+- It updates the charging value from the old fixture's 36 kW to the current stack's stable 38 kW while preserving 19 percent SoC.
+
+The old ready fixture also contains display metadata from a different station configuration. The live single-connector stack uses connector name `2`, 40 kW power values, product code `T500P40C5CS`, and a `40 kW` screenshot-mode supplementary note. The `single-ready` scenario overrides only these values while preserving the recorded fixture.
 
 The implementation also:
 
@@ -91,10 +98,12 @@ The implementation also:
 
 ## Phases
 
-### Phase 0: validate the lightweight approach - pending
+### Phase 0: validate the lightweight approach - complete
 
 - Compare the synthetic `single-ready` capture with an equivalent full-stack ready state.
 - Explain all meaningful visual differences before treating the scenario as equivalent.
+- The initial comparison found matching geometry but different fixture-driven labels: `B` instead of `2`, and `20 - 40 kW` instead of `40 kW`.
+- After normalizing the old fixture metadata to the live configuration, the synthetic and full-stack PNG files were byte-for-byte identical.
 
 ### Phase 1: establish the charging baseline - complete
 
@@ -103,11 +112,14 @@ The implementation also:
 - Traced the visible charging values and labels to fixture data.
 - Kept both scenarios reproducible through the real panel.
 
-### Phase 2: compare charging with the full stack - next
+### Phase 2: compare charging with the full stack - complete
 
-- Reproduce equivalent single-ready and dual-charging states with the full stack.
-- Capture them without synthetic MQTT publication.
-- Explain every meaningful visual difference.
+- Completed the equivalent single-ready full-stack comparison.
+- Reproduced the dual state with connector 1 ready and connector 2 charging at 19 percent SoC.
+- The current 63 A stack stabilizes at 38 kW while retaining its 40 kW connector capacity; forcing 36 kW by reducing the station input limit also reduced the displayed connector capacity, so 38 kW is the valid current baseline.
+- Added scenario-specific visible-text readiness so a screenshot cannot be taken during charging power ramp-up.
+- Captured the full-stack state without synthetic MQTT publication.
+- After normalizing old fixture metadata, the synthetic and full-stack screenshots have identical decoded RGBA pixels at 1024 x 600. Their PNG file bytes differ only in encoding.
 
 ### Phase 3: reduce to one charging connector
 
@@ -128,15 +140,11 @@ The implementation also:
 
 ## Next session
 
-Validate the two synthetic scenarios against equivalent full-stack states before changing fixture values or reducing the charging layout.
+Proceed to Phase 3 using the now-validated synthetic baselines.
 
-1. Start the standalone panel and regenerate both synthetic screenshots.
-2. Stop the standalone panel.
-3. Start the single-connector full stack with `/home/jose/Documents/Documentation/Kempower/charger_applications/general_start_scripts/start_all_apps_single_2.0.sh`.
-4. Capture its ready state with `npm run screenshot:full` and compare it with `single-ready`.
-5. Stop that stack and start the dual OCPP 2.0 stack with `/home/jose/Documents/Documentation/Kempower/charger_applications/general_start_scripts/start_all_apps_dual_2.0.sh`.
-6. Reproduce connector A ready and connector B charging as closely as possible to the fixture.
-7. Capture with `node src/screenshot.js --scenario dual-charging --capture-only` and compare it with `dual-charging`.
-8. Record every meaningful difference and decide whether the fixture compatibility adjustments should remain.
+1. Derive a single-CCS charging scenario from the validated dual fixture.
+2. Reduce system structure, routing, and connector state together.
+3. Capture the result at 1024 x 600 and verify the expected single-connector charging layout.
+4. Preserve the current fixture normalization so the new scenario remains representative of the current stack.
 
-This phase is complete when both scenarios have controlled full-stack comparison results and no unexplained visual differences remain.
+This phase is complete when the charging state renders correctly with only one CCS connector and no stale dual-connector data affects the layout.
