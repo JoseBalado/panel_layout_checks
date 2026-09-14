@@ -27,13 +27,32 @@ Chromium, rather than Puppeteer itself, loads and executes the real Angular appl
 There are two communication mechanisms because they serve different purposes. MQTT supplies the charger state that panel-ui renders. Puppeteer controls the Chromium browser that displays that state. In simplified sequence:
 
 ```text
-1. panel_layout_checks --scenario state over MQTT--> panel-ui
-2. panel_layout_checks --Puppeteer commands--------> Chromium
-3. Chromium ----------loads over HTTP--------------> panel-ui
-4. Chromium ----------returns screenshot-----------> panel_layout_checks
+1. panel_layout_checks publishes scenario data over MQTT.
+2. panel_layout_checks calls Puppeteer.
+3. Puppeteer launches a new headless Chromium process.
+4. Puppeteer tells Chromium to open
+	http://localhost:4200?screenShotMode=true.
+5. Chromium requests panel-ui from the already-running web server.
+6. Chromium renders panel-ui using the scenario state.
+7. Puppeteer tells Chromium to capture the rendered page.
+8. Puppeteer writes the screenshot to output/screenshots/.
 ```
 
-The first step prepares what the panel should display. The remaining steps open that prepared panel in a browser and capture the result.
+The process relationship is:
+
+```text
+panel_layout_checks
+|
+|-- publishes scenario --MQTT--> panel-ui state
+|
+`-- calls Puppeteer
+		  |
+		  `-- launches and controls Chromium
+						  |
+						  `-- opens already-running panel-ui over HTTP
+```
+
+The first step prepares what the panel should display. The remaining steps open that prepared panel in a browser and capture the result. panel-ui does not launch Chromium; it must already be running and available over HTTP.
 
 ## Relationship to `panel-screenshot`
 
