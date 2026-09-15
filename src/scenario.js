@@ -12,6 +12,7 @@ const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
 const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
 const DISPLAY_CONTROLLER_TOPIC = 'kempower/config/DisplayCtrlr';
+const TARIFFS_TOPIC = 'kempower/config/tariffs';
 
 function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
@@ -73,6 +74,9 @@ function configureChargingState(state, scenario, language) {
 
     configuredState.settings.DisplayMessageCtrlr.Number = connector.connectorName;
     configuredState.settings.DisplayMessageCtrlr.SupplementaryNote = connector.supplementaryNote;
+    if (scenario.showTariffsInPanel !== undefined) {
+        configuredState.settings.TariffCostCtrlr.ShowTariffsInPanel = scenario.showTariffsInPanel;
+    }
     configuredState.session.actualEVSEId = connector.connectorId;
     configuredState.session.plugType = connector.plugType;
     configuredState.session.plugTypeDetail = connector.plugTypeDetail;
@@ -133,7 +137,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         throw new Error(`display controller settings were not found in fixture: ${fixturePath}`);
     }
 
-    return [
+    const publications = [
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(fixture.playlist || {}), retain: true },
         { topic: SYSTEM_STRUCTURE_TOPIC, message: JSON.stringify(systemStructure), retain: true },
         { topic: PRODUCT_CODE_TOPIC, message: scenario.productCode || fixture.productCode || '', retain: true },
@@ -148,4 +152,19 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             retain: false,
         })),
     ];
+
+    if (scenario.tariffCurrency) {
+        const tariff = structuredClone(states[0]?.session?.session?.paymentDetails?.readyTariff);
+        if (!tariff) {
+            throw new Error(`ready tariff was not found in fixture: ${fixturePath}`);
+        }
+        tariff.currency = scenario.tariffCurrency;
+        publications.splice(4, 0, {
+            topic: TARIFFS_TOPIC,
+            message: JSON.stringify({ tariffs: [{ tariff }] }),
+            retain: true,
+        });
+    }
+
+    return publications;
 }

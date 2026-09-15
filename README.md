@@ -20,10 +20,11 @@ This script runs `npm start` in `../charger-node-mono/projects/services/panel`, 
 
 Wait for Angular to report that the development server is ready, or confirm that `http://localhost:4200` loads, before starting a capture. The screenshot command checks this first and exits immediately without publishing MQTT data when panel-ui is unavailable. MQTT publications time out after five seconds instead of waiting indefinitely.
 
-From this project, capture the Phase 3 scenario with:
+From this project, capture the Phase 3 or Phase 4 scenario with:
 
 ```bash
 npm run screenshot:single-charging
+npm run screenshot:reference-charging
 ```
 
 ## How Puppeteer is used
@@ -96,7 +97,7 @@ For now, the projects are independent Puppeteer consumers. This project should c
 
 ## What was done
 
-Three scenarios are implemented:
+Four scenarios are implemented:
 
 ### `single-ready`
 
@@ -122,6 +123,15 @@ Three scenarios are implemented:
 - Run with `npm run screenshot:single-charging`.
 - Writes `output/screenshots/minimal-single-charging-hu.png` after panel-ui is available and the rendered layout is verified.
 
+### `reference-charging`
+
+- Derives the reference state from the verified `single-charging` scenario.
+- Renders 21 percent SoC, 7.2 kW, 0.73 kWh, 400 V, vehicle limitation, mobile QR, simulation mode, and the stop action.
+- Reproduces the reference header with pricing enabled, EUR currency, and the long connector label.
+- Validates that the QR SVG occupies 119 x 119 pixels. Its encoded content and module pattern are intentionally ignored because they do not affect the layout check.
+- Run with `npm run screenshot:reference-charging`.
+- Writes `output/screenshots/minimal-reference-charging-hu.png`.
+
 The old charging fixture needed compatibility adjustments for the current panel and dual-stack configuration:
 
 - The scenario supplies `session.active = true` because the fixture has `session.isCharging = true`, while the current panel requires both values.
@@ -139,7 +149,7 @@ The implementation also:
 - Replays transient connector state while the panel is open so component lifecycle changes do not lose it.
 - Waits for scenario-specific visible content before capturing.
 - Keeps full-stack capture non-invasive: it publishes no synthetic MQTT and does not change the language.
-- Validates all three scenarios through `npm run check`.
+- Validates all four scenarios through `npm run check`.
 
 ## Phases
 
@@ -174,11 +184,12 @@ The implementation also:
 - Captured and verified a 1024 x 600 full-width charging layout showing only connector 2 at 38 kW and 19 percent SoC.
 - Saved the result as `output/screenshots/minimal-single-charging-hu.png`.
 
-### Phase 4: reproduce the reference target
+### Phase 4: reproduce the reference target - complete
 
-- Set 21 percent SoC, 7.2 kW, 0.73 kWh, and 400 V.
-- Enable vehicle limitation, mobile QR, simulation mode, and the stop action.
-- Reproduce `references/reference-charging-hu.png` at 1024 x 600.
+- Set 21 percent SoC, 7.2 kW, 0.73 kWh, and retained the fixture's 400 V value.
+- Reproduced vehicle limitation, mobile QR, simulation mode, the stop action, pricing, and the long connector label.
+- Verified the QR geometry at 119 x 119 pixels while intentionally ignoring its encoded content.
+- Captured the reproduced layout at 1024 x 600 as `output/screenshots/minimal-reference-charging-hu.png`.
 
 ### Phase 5: automate layout checks
 
@@ -188,10 +199,25 @@ The implementation also:
 
 ## Next session
 
-Proceed to Phase 4 using the verified single-charging scenario.
+Proceed to Phase 5 using the verified scenarios.
 
-1. Set 21 percent SoC, 7.2 kW, 0.73 kWh, and 400 V.
-2. Confirm the vehicle-limitation, mobile QR, simulation-mode, and stop-action data against the reference.
-3. Capture at 1024 x 600 and compare with `references/reference-charging-hu.png`.
+The existing measurement reference is `../charger-node-mono/projects/tools/panel-screenshot/src/main.ts`, inside `ScreenShotter.takeScreenshots()`. Its `page.evaluate()` block records element offsets, dimensions, and computed typography for a fixed list of panel elements. Phase 5 should reuse that browser-side measurement pattern while generalizing element discovery and checks for the currently visible panel state.
 
-This phase is complete when the synthetic output reproduces the reference layout and values.
+Start with one vertical slice:
+
+1. Run `reference-charging` in Hungarian at 1024 x 600.
+2. Inspect visible text elements for clipping using `scrollWidth > clientWidth` or `scrollHeight > clientHeight`.
+3. Record visible text and icon bounding boxes with `getBoundingClientRect()` and flag suspicious intersections. Ignore hidden or zero-area elements, ancestor/descendant pairs, and intentional containment.
+4. Write a JSON report containing the scenario, language, viewport, measured elements, and findings.
+5. Draw finding rectangles and labels on a separate annotated screenshot; preserve the unmodified capture.
+
+After the first report is useful, expand the matrix to all configured languages (`en`, `hu`, `fi`, `fr`, `de`) and the four existing scenarios. Treat each scenario's system structure and connector configuration as its initial station configuration. Add further station configurations only when a concrete layout risk requires them.
+
+Suggested output paths:
+
+```text
+output/reports/<scenario>-<language>.json
+output/screenshots/<scenario>-<language>-annotated.png
+```
+
+QR validation remains geometry-only. Do not compare or decode the QR module pattern or payload.

@@ -130,6 +130,24 @@ async function selectHungarian(page) {
     await waitForVisibleHungarian(page);
 }
 
+async function validateScenarioLayout(page) {
+    if (!scenario.expectedQrSize) {
+        return;
+    }
+
+    const qrBounds = await page.evaluate(() => {
+        const bounds = document.querySelector('app-charging app-mobile-link svg')?.getBoundingClientRect();
+        return bounds ? { height: Math.round(bounds.height), width: Math.round(bounds.width) } : undefined;
+    });
+    const expectedSize = scenario.expectedQrSize;
+    if (!qrBounds || qrBounds.width !== expectedSize || qrBounds.height !== expectedSize) {
+        throw new Error(
+            `expected a ${expectedSize}x${expectedSize} QR code, rendered ${qrBounds ? `${qrBounds.width}x${qrBounds.height}` : 'none'}`
+        );
+    }
+    console.log(`QR geometry verified: ${qrBounds.width}x${qrBounds.height}`);
+}
+
 await verifyPanelIsAvailable();
 
 if (!captureOnly) {
@@ -161,6 +179,7 @@ try {
         await selectHungarian(page);
     }
     await delay(1_100);
+    await validateScenarioLayout(page);
     await page.screenshot({
         path: outputPath,
         clip: { x: 0, y: 0, ...configuration.viewport },

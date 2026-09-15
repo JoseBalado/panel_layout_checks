@@ -71,7 +71,7 @@
                 {
                     "chargingPowerKw": 7.2,
                     "connectorId": 2,
-                    "connectorName": "2",
+                    "connectorName": "Connector CCS or something",
                     "energyWh": 730,
                     "maxPowerKw": 40,
                     "plugType": "CCS",
@@ -81,7 +81,10 @@
                 }
             ],
             "expectedVisibleText": ["7.2", "21", "0.73"],
-            "productCode": "T500P40C5CS"
+            "expectedQrSize": 119,
+            "productCode": "T500P40C5CS",
+            "showTariffsInPanel": true,
+            "tariffCurrency": "EUR"
         }
     ]
 }
