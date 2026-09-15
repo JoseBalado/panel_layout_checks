@@ -15,10 +15,14 @@ export function formatPublishCommand(publication) {
 export function publishMessage(publication) {
     const result = spawnSync('mosquitto_pub', publishArguments(publication), {
         encoding: 'utf8',
+        timeout: 5_000,
     });
 
     if (result.error?.code === 'ENOENT') {
         throw new Error('mosquitto_pub was not found in PATH');
+    }
+    if (result.error?.code === 'ETIMEDOUT') {
+        throw new Error(`MQTT publication timed out for ${publication.host}:${publication.port}`);
     }
     if (result.error) {
         throw result.error;

@@ -4,6 +4,8 @@ import path from 'node:path';
 const FIXTURE_DIRECTORY = 'projects/tools/panel-screenshot/recordedStates';
 const FIXTURE_FILES = {
     'dual-charging': 'dual_charging.json',
+    'reference-charging': 'dual_charging.json',
+    'single-charging': 'dual_charging.json',
     'single-ready': 'dual_ready.json',
 };
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
@@ -54,7 +56,7 @@ function configureState(state, scenario, language) {
     return configuredState;
 }
 
-function configureDualChargingState(state, scenario, language) {
+function configureChargingState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const displayController = configuredState.settings.DisplayCtrlr;
     const availableLanguages = displayController.AvailableUiLanguages.split(',').map((value) => value.trim());
@@ -66,7 +68,7 @@ function configureDualChargingState(state, scenario, language) {
     }
 
     if (!connector) {
-        throw new Error(`dual-charging connector configuration was not found: ${configuredState.session.connectorId}`);
+        throw new Error(`charging connector configuration was not found: ${configuredState.session.connectorId}`);
     }
 
     configuredState.settings.DisplayMessageCtrlr.Number = connector.connectorName;
@@ -86,6 +88,9 @@ function configureDualChargingState(state, scenario, language) {
     if (connector.soc !== undefined) {
         configuredState.session.session.SoC = connector.soc;
         configuredState.session.session.startSoC = connector.soc;
+    }
+    if (connector.energyWh !== undefined) {
+        configuredState.session.session.energyWh = connector.energyWh;
     }
     if (configuredState.session.session.isCharging && configuredState.session.session.active === undefined) {
         configuredState.session.session.active = true;
@@ -111,8 +116,15 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configureState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.name === 'single-charging' || scenario.name === 'reference-charging') {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configureChargingState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else {
-        states = fixture.states.map((state) => configureDualChargingState(state, scenario, language));
+        states = fixture.states.map((state) => configureChargingState(state, scenario, language));
         systemStructure = fixture.systemStructure;
     }
 

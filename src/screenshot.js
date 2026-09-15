@@ -14,6 +14,7 @@ const scenarioName = scenarioIndex === -1 ? 'single-ready' : process.argv[scenar
 const scenario = configuration.scenarios.find(({ name }) => name === scenarioName);
 const captureOnly = process.argv.includes('--capture-only');
 const panelUrl = new URL(configuration.panelUrl);
+const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot;
 
 if (!captureOnly) {
     panelUrl.searchParams.set('screenShotMode', 'true');
@@ -28,13 +29,27 @@ const publications = captureOnly
     ? []
     : await createScenarioPublications({
           language,
-          repositoryRoot: process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot,
+          repositoryRoot,
           scenario,
       });
 const retainedPublications = publications.filter(({ retain }) => retain);
 const transientPublications = publications.filter(({ retain }) => !retain);
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function verifyPanelIsAvailable() {
+    try {
+        const response = await fetch(panelUrl, { signal: AbortSignal.timeout(3_000) });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+    } catch (error) {
+        throw new Error(
+            `panel-ui is not available at ${configuration.panelUrl} (${error.message}). ` +
+                `Start it with: cd ${path.join(repositoryRoot, 'projects/services/panel')} && npm start`
+        );
+    }
+}
 
 function publishTransientMessages() {
     for (const publication of transientPublications) {
@@ -53,7 +68,8 @@ async function waitForScenario(page) {
             if (name === 'single-ready') {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
-            return [...document.querySelectorAll('app-dual-charging')].some((element) => {
+            const selector = name === 'dual-charging' ? 'app-dual-charging' : 'app-charging';
+            return [...document.querySelectorAll(selector)].some((element) => {
                 const isVisible = !element.classList.contains('hidden');
                 return isVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
             });
@@ -77,7 +93,7 @@ function waitForVisibleHungarian(page) {
             const panel =
                 name === 'single-ready'
                     ? document.querySelector('app-single-ready')
-                    : document.querySelector('app-dual-panel');
+                    : document.querySelector(name === 'dual-charging' ? 'app-dual-panel' : 'app-panel');
             return /Töltés folyamatban|Elérhető/i.test(panel?.innerText || '');
         },
         { timeout: 15_000 },
@@ -113,6 +129,8 @@ async function selectHungarian(page) {
     await page.waitForFunction(() => !document.querySelector('app-language-menu.open'), { timeout: 5_000 });
     await waitForVisibleHungarian(page);
 }
+
+await verifyPanelIsAvailable();
 
 if (!captureOnly) {
     for (const publication of retainedPublications) {

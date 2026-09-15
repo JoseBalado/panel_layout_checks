@@ -8,19 +8,38 @@ For each synthetic capture, it loads a recorded panel-state fixture, publishes t
 
 The tool currently captures known panel states. Automatic text clipping and text/icon overlap detection is planned but not implemented.
 
+## Running the tool
+
+The MQTT broker and panel-ui must already be running. From this project, start panel-ui in a separate terminal:
+
+```bash
+npm run panel:start
+```
+
+This script runs `npm start` in `../charger-node-mono/projects/services/panel`, which starts the Angular development server on port 4200.
+
+Wait for Angular to report that the development server is ready, or confirm that `http://localhost:4200` loads, before starting a capture. The screenshot command checks this first and exits immediately without publishing MQTT data when panel-ui is unavailable. MQTT publications time out after five seconds instead of waiting indefinitely.
+
+From this project, capture the Phase 3 scenario with:
+
+```bash
+npm run screenshot:single-charging
+```
+
 ## How Puppeteer is used
 
 Puppeteer is a Node.js module and a direct development dependency of this project. It is not embedded in the Angular panel or required by the deployed panel application. The panel runs normally, while `src/screenshot.js` uses Puppeteer to launch a separate Chromium browser and control it like an automated user.
 
 For each synthetic capture, the tool:
 
-1. Publishes the scenario's retained and transient MQTT messages.
-2. Launches headless Chromium through Puppeteer.
-3. Opens the running panel at `http://localhost:4200?screenShotMode=true`.
-4. Sets the browser viewport to the panel resolution of 1024 x 600.
-5. Waits until the expected Angular component and state are visible.
-6. Uses the real panel controls to select Hungarian when necessary.
-7. Captures the rendered page as a PNG and closes the browser.
+1. Checks that panel-ui is reachable.
+2. Publishes the scenario's retained and transient MQTT messages.
+3. Launches headless Chromium through Puppeteer.
+4. Opens the running panel at `http://localhost:4200?screenShotMode=true`.
+5. Sets the browser viewport to the panel resolution of 1024 x 600.
+6. Waits until the expected Angular component and state are visible.
+7. Uses the real panel controls to select Hungarian when necessary.
+8. Captures the rendered page as a PNG and closes the browser.
 
 Chromium, rather than Puppeteer itself, loads and executes the real Angular application. Puppeteer controls the browser, queries the resulting DOM, dispatches UI events, waits for visible state, and takes the screenshot. The panel does not need to know that Puppeteer is controlling it.
 
@@ -77,7 +96,7 @@ For now, the projects are independent Puppeteer consumers. This project should c
 
 ## What was done
 
-Two scenarios are implemented:
+Three scenarios are implemented:
 
 ### `single-ready`
 
@@ -96,6 +115,13 @@ Two scenarios are implemented:
 - Run with `npm run screenshot:dual-charging`.
 - Writes `output/screenshots/minimal-dual-charging-hu.png`.
 
+### `single-charging`
+
+- Uses the validated `dual_charging.json` fixture normalization.
+- Keeps only satellite 1, connector 2 in the system structure, routing, and transient state publications.
+- Run with `npm run screenshot:single-charging`.
+- Writes `output/screenshots/minimal-single-charging-hu.png` after panel-ui is available and the rendered layout is verified.
+
 The old charging fixture needed compatibility adjustments for the current panel and dual-stack configuration:
 
 - The scenario supplies `session.active = true` because the fixture has `session.isCharging = true`, while the current panel requires both values.
@@ -113,7 +139,7 @@ The implementation also:
 - Replays transient connector state while the panel is open so component lifecycle changes do not lose it.
 - Waits for scenario-specific visible content before capturing.
 - Keeps full-stack capture non-invasive: it publishes no synthetic MQTT and does not change the language.
-- Validates both scenarios through `npm run check`.
+- Validates all three scenarios through `npm run check`.
 
 ## Phases
 
@@ -140,10 +166,13 @@ The implementation also:
 - Captured the full-stack state without synthetic MQTT publication.
 - After normalizing old fixture metadata, the synthetic and full-stack screenshots have identical decoded RGBA pixels at 1024 x 600. Their PNG file bytes differ only in encoding.
 
-### Phase 3: reduce to one charging connector
+### Phase 3: reduce to one charging connector - complete
 
-- Derive a single-CCS charging scenario from the validated dual fixture.
-- Reduce system structure, routing, and connector states together.
+- Derived `single-charging` from the validated dual fixture and its current-stack normalization.
+- Reduced the system structure and static routing to satellite 1, connector 2.
+- Published only the transient state topic `kempower/panel/state/1/2`; connector 1 is not replayed.
+- Captured and verified a 1024 x 600 full-width charging layout showing only connector 2 at 38 kW and 19 percent SoC.
+- Saved the result as `output/screenshots/minimal-single-charging-hu.png`.
 
 ### Phase 4: reproduce the reference target
 
@@ -159,11 +188,10 @@ The implementation also:
 
 ## Next session
 
-Proceed to Phase 3 using the now-validated synthetic baselines.
+Proceed to Phase 4 using the verified single-charging scenario.
 
-1. Derive a single-CCS charging scenario from the validated dual fixture.
-2. Reduce system structure, routing, and connector state together.
-3. Capture the result at 1024 x 600 and verify the expected single-connector charging layout.
-4. Preserve the current fixture normalization so the new scenario remains representative of the current stack.
+1. Set 21 percent SoC, 7.2 kW, 0.73 kWh, and 400 V.
+2. Confirm the vehicle-limitation, mobile QR, simulation-mode, and stop-action data against the reference.
+3. Capture at 1024 x 600 and compare with `references/reference-charging-hu.png`.
 
-This phase is complete when the charging state renders correctly with only one CCS connector and no stale dual-connector data affects the layout.
+This phase is complete when the synthetic output reproduces the reference layout and values.
