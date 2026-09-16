@@ -1,18 +1,23 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
+import { drawLayoutAnnotations, measureLayout } from './layout.js';
 import { publishMessage } from './mqtt.js';
 import { createScenarioPublications } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
-const outputDirectory = path.join(projectDirectory, 'output', 'screenshots');
+const screenshotDirectory = path.join(projectDirectory, 'output', 'screenshots');
+const reportDirectory = path.join(projectDirectory, 'output', 'reports');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
 const scenarioIndex = process.argv.indexOf('--scenario');
+const languageIndex = process.argv.indexOf('--language');
 const scenarioName = scenarioIndex === -1 ? 'single-ready' : process.argv[scenarioIndex + 1];
 const scenario = configuration.scenarios.find(({ name }) => name === scenarioName);
 const captureOnly = process.argv.includes('--capture-only');
+const analyze = process.argv.includes('--analyze');
+const language = languageIndex === -1 ? 'hu' : process.argv[languageIndex + 1];
 const panelUrl = new URL(configuration.panelUrl);
 const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot;
 
@@ -23,8 +28,10 @@ if (!captureOnly) {
 if (!scenario) {
     throw new Error(`scenario not found: ${scenarioName}`);
 }
+if (!language || !configuration.languages.includes(language)) {
+    throw new Error(`language is not configured: ${language || '(missing)'}`);
+}
 
-const language = 'hu';
 const publications = captureOnly
     ? []
     : await createScenarioPublications({
@@ -83,10 +90,6 @@ async function waitForScenario(page) {
     throw new Error(`${scenario.name} did not render. Current text: ${JSON.stringify(renderedText.slice(0, 500))}`);
 }
 
-function documentIsHungarian(renderedText) {
-    return /[áéíóöőúüű]/i.test(renderedText);
-}
-
 function waitForVisibleHungarian(page) {
     return page.waitForFunction(
         (name) => {
@@ -101,10 +104,17 @@ function waitForVisibleHungarian(page) {
     );
 }
 
-async function selectHungarian(page) {
-    const renderedText = await page.evaluate(() => document.body.innerText);
-    if (documentIsHungarian(renderedText)) {
-        return;
+async function selectLanguage(page) {
+    const nativeNames = {
+        de: 'Deutsch',
+        en: 'English',
+        fi: 'Suomi',
+        fr: 'Français',
+        hu: 'Magyar',
+    };
+    const nativeName = nativeNames[language];
+    if (!nativeName) {
+        throw new Error(`language selection is not implemented: ${language}`);
     }
 
     await delay(1_100);
@@ -115,19 +125,16 @@ async function selectHungarian(page) {
     });
     await page.waitForSelector('app-language-menu.open', { timeout: 5_000 });
     await delay(300);
-    const languageNames = await page.evaluate(() => {
+    const languageNames = await page.evaluate((name) => {
         const elements = [...document.querySelectorAll('.language-with-text')];
-        const language = [...document.querySelectorAll('.language-with-text')].find(
-            (element) => element.textContent.trim() === 'Magyar'
-        );
-        language?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+        const option = elements.find((element) => element.textContent.trim() === name);
+        option?.dispatchEvent(new Event('touchstart', { bubbles: true }));
         return elements.map((element) => element.textContent.trim());
-    });
-    if (!languageNames.includes('Magyar')) {
-        throw new Error(`Hungarian language option was not found. Available options: ${languageNames.join(', ')}`);
+    }, nativeName);
+    if (!languageNames.includes(nativeName)) {
+        throw new Error(`${nativeName} language option was not found. Available options: ${languageNames.join(', ')}`);
     }
     await page.waitForFunction(() => !document.querySelector('app-language-menu.open'), { timeout: 5_000 });
-    await waitForVisibleHungarian(page);
 }
 
 async function validateScenarioLayout(page) {
@@ -160,10 +167,10 @@ const transientPublicationInterval = captureOnly ? undefined : setInterval(publi
 
 const browser = await puppeteer.launch({ headless: true });
 const captureLabel = captureOnly ? 'full' : 'minimal';
-const outputPath = path.join(outputDirectory, `${captureLabel}-${scenario.name}-${language}.png`);
+const outputPath = path.join(screenshotDirectory, `${captureLabel}-${scenario.name}-${language}.png`);
 
 try {
-    await mkdir(outputDirectory, { recursive: true });
+    await mkdir(screenshotDirectory, { recursive: true });
     const page = await browser.newPage();
     if (process.env.DEBUG_PANEL) {
         page.on('console', (message) => console.log(`panel: ${message.text()}`));
@@ -176,7 +183,7 @@ try {
     if (captureOnly) {
         await waitForVisibleHungarian(page);
     } else {
-        await selectHungarian(page);
+        await selectLanguage(page);
     }
     await delay(1_100);
     await validateScenarioLayout(page);
@@ -185,6 +192,28 @@ try {
         clip: { x: 0, y: 0, ...configuration.viewport },
     });
     console.log(`Screenshot saved: ${outputPath}`);
+
+    if (analyze) {
+        const measurement = await page.evaluate(measureLayout);
+        const report = {
+            schemaVersion: 1,
+            scenario: scenario.name,
+            language,
+            viewport: configuration.viewport,
+            ...measurement,
+        };
+        const reportPath = path.join(reportDirectory, `${scenario.name}-${language}.json`);
+        const annotatedPath = path.join(screenshotDirectory, `${scenario.name}-${language}-annotated.png`);
+        await mkdir(reportDirectory, { recursive: true });
+        await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+        await page.evaluate(drawLayoutAnnotations, measurement.findings);
+        await page.screenshot({
+            path: annotatedPath,
+            clip: { x: 0, y: 0, ...configuration.viewport },
+        });
+        console.log(`Layout report saved: ${reportPath} (${measurement.findings.length} findings)`);
+        console.log(`Annotated screenshot saved: ${annotatedPath}`);
+    }
 } finally {
     clearInterval(transientPublicationInterval);
     await browser.close();

@@ -27,6 +27,19 @@ npm run screenshot:single-charging
 npm run screenshot:reference-charging
 ```
 
+Run the first automated layout analysis with:
+
+```bash
+npm run screenshot:reference-charging -- --language hu --analyze
+```
+
+This preserves the clean screenshot and additionally writes:
+
+```text
+output/reports/reference-charging-hu.json
+output/screenshots/reference-charging-hu-annotated.png
+```
+
 ## How Puppeteer is used
 
 Puppeteer is a Node.js module and a direct development dependency of this project. It is not embedded in the Angular panel or required by the deployed panel application. The panel runs normally, while `src/screenshot.js` uses Puppeteer to launch a separate Chromium browser and control it like an automated user.
@@ -191,27 +204,32 @@ The implementation also:
 - Verified the QR geometry at 119 x 119 pixels while intentionally ignoring its encoded content.
 - Captured the reproduced layout at 1024 x 600 as `output/screenshots/minimal-reference-charging-hu.png`.
 
-### Phase 5: automate layout checks
+### Phase 5: automate layout checks - in progress
 
 - Run scenarios across configured languages and station configurations.
 - Detect clipped text and suspicious text/icon intersections.
 - Produce annotated screenshots and machine-readable reports.
 
+The first vertical slice is complete for `reference-charging` in Hungarian at 1024 x 600:
+
+- Discovers visible direct text nodes and semantic image/SVG icons from the rendered DOM.
+- Records text, stable DOM locators, bounding boxes, client/scroll dimensions, overflow, and computed typography.
+- Detects constrained or viewport-clipped text and suspicious text/icon bounding-box intersections.
+- Ignores hidden, zero-area, fully off-screen, ancestor/descendant, contained, and decorative background elements.
+- Writes a versioned JSON report while preserving the clean capture and producing a separate annotated screenshot.
+- Has a synthetic Puppeteer test for clipping, overlap, hidden content, off-screen content, and intentional containment.
+
+The first live report contains five reviewable findings: the intentionally long connector label is clipped and intersects the language and vehicle-limit icons, the Hungarian charging status intersects the details button, and the vehicle-limit text overlaps its icon by four pixels.
+
 ## Next session
 
-Proceed to Phase 5 using the verified scenarios.
+Continue Phase 5 from the working Hungarian vertical slice.
 
 The existing measurement reference is `../charger-node-mono/projects/tools/panel-screenshot/src/main.ts`, inside `ScreenShotter.takeScreenshots()`. Its `page.evaluate()` block records element offsets, dimensions, and computed typography for a fixed list of panel elements. Phase 5 should reuse that browser-side measurement pattern while generalizing element discovery and checks for the currently visible panel state.
 
-Start with one vertical slice:
+Next, expand the matrix to all configured languages (`en`, `hu`, `fi`, `fr`, `de`) and the four existing scenarios. Add a matrix runner that invokes the existing capture flow sequentially and writes one report and annotated screenshot per combination. Treat each scenario's system structure and connector configuration as its initial station configuration. Add further station configurations only when a concrete layout risk requires them.
 
-1. Run `reference-charging` in Hungarian at 1024 x 600.
-2. Inspect visible text elements for clipping using `scrollWidth > clientWidth` or `scrollHeight > clientHeight`.
-3. Record visible text and icon bounding boxes with `getBoundingClientRect()` and flag suspicious intersections. Ignore hidden or zero-area elements, ancestor/descendant pairs, and intentional containment.
-4. Write a JSON report containing the scenario, language, viewport, measured elements, and findings.
-5. Draw finding rectangles and labels on a separate annotated screenshot; preserve the unmodified capture.
-
-After the first report is useful, expand the matrix to all configured languages (`en`, `hu`, `fi`, `fr`, `de`) and the four existing scenarios. Treat each scenario's system structure and connector configuration as its initial station configuration. Add further station configurations only when a concrete layout risk requires them.
+Before making findings fail CI, review the matrix output and add narrowly justified exclusions for any repeated false-positive pattern. Keep genuine findings in reports even when a scenario intentionally stresses the layout.
 
 Suggested output paths:
 
