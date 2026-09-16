@@ -6,6 +6,7 @@
     "scripts": {
         "check": "node src/index.js --list",
         "test": "node --test",
+        "analyze:matrix": "node src/matrix.js",
         "panel:start": "npm --prefix ../charger-node-mono/projects/services/panel start",
         "screenshot:minimal": "node src/screenshot.js",
         "screenshot:dual-charging": "node src/screenshot.js --scenario dual-charging",

@@ -4,9 +4,9 @@
 
 This tool renders the real Kempower Angular panel with controlled MQTT input and captures screenshots for layout testing. It replaces the other charger applications with reproducible scenarios, allowing panel states to be checked without starting the full charger stack.
 
-For each synthetic capture, it loads a recorded panel-state fixture, publishes the required MQTT configuration and connector state, opens the panel in its official screenshot mode, selects Hungarian through the real UI, and saves a 1024 x 600 screenshot.
+For each synthetic capture, it loads a recorded panel-state fixture, publishes the required MQTT configuration and connector state, opens the panel in its official screenshot mode, selects the configured language through the real UI, and saves a 1024 x 600 screenshot.
 
-The tool currently captures known panel states. Automatic text clipping and text/icon overlap detection is planned but not implemented.
+The tool captures known panel states and automatically reports text clipping and suspicious text/icon intersections.
 
 ## Running the tool
 
@@ -40,6 +40,18 @@ output/reports/reference-charging-hu.json
 output/screenshots/reference-charging-hu-annotated.png
 ```
 
+Run all four scenarios in all five configured languages with:
+
+```bash
+npm run analyze:matrix
+```
+
+The matrix runs sequentially and stops on the first failed capture. Inspect its 20 planned combinations without opening Chromium or publishing MQTT with:
+
+```bash
+npm run analyze:matrix -- --dry-run
+```
+
 ## How Puppeteer is used
 
 Puppeteer is a Node.js module and a direct development dependency of this project. It is not embedded in the Angular panel or required by the deployed panel application. The panel runs normally, while `src/screenshot.js` uses Puppeteer to launch a separate Chromium browser and control it like an automated user.
@@ -52,7 +64,7 @@ For each synthetic capture, the tool:
 4. Opens the running panel at `http://localhost:4200?screenShotMode=true`.
 5. Sets the browser viewport to the panel resolution of 1024 x 600.
 6. Waits until the expected Angular component and state are visible.
-7. Uses the real panel controls to select Hungarian when necessary.
+7. Uses the real panel controls to select the requested language when necessary.
 8. Captures the rendered page as a PNG and closes the browser.
 
 Chromium, rather than Puppeteer itself, loads and executes the real Angular application. Puppeteer controls the browser, queries the resulting DOM, dispatches UI events, waits for visible state, and takes the screenshot. The panel does not need to know that Puppeteer is controlling it.
@@ -162,6 +174,7 @@ The implementation also:
 - Replays transient connector state while the panel is open so component lifecycle changes do not lose it.
 - Waits for scenario-specific visible content before capturing.
 - Keeps full-stack capture non-invasive: it publishes no synthetic MQTT and does not change the language.
+- Runs the configured scenario/language matrix sequentially and stops on the first failed capture.
 - Validates all four scenarios through `npm run check`.
 
 ## Phases
@@ -206,9 +219,9 @@ The implementation also:
 
 ### Phase 5: automate layout checks - in progress
 
-- Run scenarios across configured languages and station configurations.
-- Detect clipped text and suspicious text/icon intersections.
-- Produce annotated screenshots and machine-readable reports.
+- Runs all four scenarios across the five configured languages for their initial station configurations.
+- Detects clipped text and suspicious text/icon intersections.
+- Produces annotated screenshots and machine-readable reports.
 
 The first vertical slice is complete for `reference-charging` in Hungarian at 1024 x 600:
 
@@ -219,17 +232,24 @@ The first vertical slice is complete for `reference-charging` in Hungarian at 10
 - Writes a versioned JSON report while preserving the clean capture and producing a separate annotated screenshot.
 - Has a synthetic Puppeteer test for clipping, overlap, hidden content, off-screen content, and intentional containment.
 
-The first live report contains five reviewable findings: the intentionally long connector label is clipped and intersects the language and vehicle-limit icons, the Hungarian charging status intersects the details button, and the vehicle-limit text overlaps its icon by four pixels.
+The sequential matrix runner is also complete. A verified run produced all 20 reports and annotated screenshots. The initial finding counts are:
+
+- `single-ready`: 0 in every language.
+- `single-charging`: 1 in `en`, `fi`, `fr`, and `de`; 2 in `hu`.
+- `dual-charging`: 4 in `en`, `fi`, `fr`, and `de`; 6 in `hu`.
+- `reference-charging`: 4 in `en`, `fi`, `fr`, and `de`; 5 in `hu`.
+
+These counts are a review baseline, not pass/fail thresholds. The Hungarian reference report includes the intentionally long connector label clipping and intersecting the language and vehicle-limit icons, the charging status intersecting the details button, and the vehicle-limit text overlapping its icon by four pixels.
 
 ## Next session
 
-Continue Phase 5 from the working Hungarian vertical slice.
+Continue Phase 5 from the completed 20-combination matrix.
 
 The existing measurement reference is `../charger-node-mono/projects/tools/panel-screenshot/src/main.ts`, inside `ScreenShotter.takeScreenshots()`. Its `page.evaluate()` block records element offsets, dimensions, and computed typography for a fixed list of panel elements. Phase 5 should reuse that browser-side measurement pattern while generalizing element discovery and checks for the currently visible panel state.
 
-Next, expand the matrix to all configured languages (`en`, `hu`, `fi`, `fr`, `de`) and the four existing scenarios. Add a matrix runner that invokes the existing capture flow sequentially and writes one report and annotated screenshot per combination. Treat each scenario's system structure and connector configuration as its initial station configuration. Add further station configurations only when a concrete layout risk requires them.
+Next, review the matrix output by grouping repeated findings by element locator, finding type, and language. Classify each repeated pattern as a genuine layout issue, an intentional stress-case result, or detector noise. Add narrowly justified exclusions only for confirmed detector noise, then regenerate the matrix and record the revised baseline. Keep genuine findings in reports even when a scenario intentionally stresses the layout.
 
-Before making findings fail CI, review the matrix output and add narrowly justified exclusions for any repeated false-positive pattern. Keep genuine findings in reports even when a scenario intentionally stresses the layout.
+Do not make findings fail CI yet. Add further station configurations only when this review identifies a concrete layout risk that the current four scenarios do not cover.
 
 Suggested output paths:
 
