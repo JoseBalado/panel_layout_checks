@@ -37,12 +37,20 @@ function createSingleSystemStructure(systemStructure) {
     return structure;
 }
 
+function configureLanguage(displayController, language) {
+    const availableLanguages = displayController.AvailableUiLanguages.split(',').map((value) => value.trim());
+    displayController.DefaultUiLanguage = language;
+    if (!availableLanguages.includes(language)) {
+        displayController.AvailableUiLanguages = [...availableLanguages, language].join(',');
+    }
+}
+
 function configureState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const settings = configuredState.settings;
     const session = configuredState.session;
 
-    settings.DisplayCtrlr.DefaultUiLanguage = language;
+    configureLanguage(settings.DisplayCtrlr, language);
     settings.DisplayCtrlr.MobileQrCodeEnabled = scenario.mobileQrCode;
     settings.DisplayCtrlr.ShowPlugTypeIcon = scenario.plugTypeIcon;
     settings.AuthCtrlr.Enabled = scenario.authorizationMethods.length > 0;
@@ -60,13 +68,9 @@ function configureState(state, scenario, language) {
 function configureChargingState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const displayController = configuredState.settings.DisplayCtrlr;
-    const availableLanguages = displayController.AvailableUiLanguages.split(',').map((value) => value.trim());
     const connector = scenario.connectors.find(({ connectorId }) => connectorId === configuredState.session.connectorId);
 
-    displayController.DefaultUiLanguage = language;
-    if (!availableLanguages.includes(language)) {
-        displayController.AvailableUiLanguages = [...availableLanguages, language].join(',');
-    }
+    configureLanguage(displayController, language);
 
     if (!connector) {
         throw new Error(`charging connector configuration was not found: ${configuredState.session.connectorId}`);

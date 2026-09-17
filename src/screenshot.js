@@ -105,14 +105,7 @@ function waitForVisibleHungarian(page) {
 }
 
 async function selectLanguage(page) {
-    const nativeNames = {
-        de: 'Deutsch',
-        en: 'English',
-        fi: 'Suomi',
-        fr: 'Français',
-        hu: 'Magyar',
-    };
-    const nativeName = nativeNames[language];
+    const nativeName = configuration.languageNativeNames?.[language];
     if (!nativeName) {
         throw new Error(`language selection is not implemented: ${language}`);
     }

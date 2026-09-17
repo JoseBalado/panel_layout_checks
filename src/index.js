@@ -66,6 +66,11 @@ function validateConfiguration(configuration) {
     if (!Array.isArray(configuration.languages) || configuration.languages.length === 0) {
         throw new Error('languages must contain at least one language code');
     }
+    for (const language of configuration.languages) {
+        if (!configuration.languageNativeNames?.[language]) {
+            throw new Error(`native language name is not configured: ${language}`);
+        }
+    }
     if (!Array.isArray(configuration.scenarios) || configuration.scenarios.length === 0) {
         throw new Error('scenarios must contain at least one scenario');
     }

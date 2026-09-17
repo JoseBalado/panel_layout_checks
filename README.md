@@ -40,13 +40,13 @@ output/reports/reference-charging-hu.json
 output/screenshots/reference-charging-hu-annotated.png
 ```
 
-Run all four scenarios in all five configured languages with:
+Run all four scenarios in all 25 configured languages with:
 
 ```bash
 npm run analyze:matrix
 ```
 
-The matrix runs sequentially and stops on the first failed capture. Inspect its 20 planned combinations without opening Chromium or publishing MQTT with:
+The matrix runs sequentially and stops on the first failed capture. Inspect its 100 planned combinations without opening Chromium or publishing MQTT with:
 
 ```bash
 npm run analyze:matrix -- --dry-run
@@ -219,7 +219,7 @@ The implementation also:
 
 ### Phase 5: automate layout checks - complete
 
-- Runs all four scenarios across the five configured languages for their initial station configurations.
+- Established the first reviewed baseline by running all four scenarios across five languages (`en`, `fi`, `fr`, `de`, and `hu`) for their initial station configurations.
 - Detects clipped text and suspicious text/icon intersections.
 - Produces annotated screenshots and machine-readable reports.
 
@@ -243,9 +243,15 @@ The revised finding counts are:
 
 These counts are a review baseline, not pass/fail thresholds. The intentionally long reference connector label remains reported as clipped and intersecting the language and vehicle-limit icons in every language. The Hungarian charging status also remains reported where `Töltés folyamatban` intersects the details button in `single-charging` and `reference-charging`. The former three findings are intentional stress-case results; the Hungarian-only intersection is a genuine language-specific layout issue.
 
-### Phase 6: expand coverage and establish simulation feasibility - next
+### Phase 6: expand coverage and establish simulation feasibility - in progress
 
 The current matrix proves the analysis workflow, but it is not representative coverage of panel-ui. It covers only four scenarios, five languages, one viewport, and the initial station configurations. It must not be used to conclude that the Hungarian intersection is the only product layout issue.
+
+The runner is configured with all 25 locales declared by panel-ui, and both ready and charging fixture paths expose the selected locale through `AvailableUiLanguages`. The expanded 100-capture matrix completed successfully, confirming that every configured language can be selected and rendered in the four existing scenarios.
+
+The expanded baseline found additional language-specific intersections: six available-state translations touch the CCS plug in `dual-charging`; Hungarian, Dutch, and Polish charging headings touch the details button; and Lithuanian vehicle-limit text reaches the QR area. The complete counts and classifications are recorded in [COVERAGE.md](COVERAGE.md).
+
+The initial language and state feasibility inventory is maintained in [COVERAGE.md](COVERAGE.md).
 
 Before choosing product fixes:
 
@@ -261,7 +267,7 @@ Product layout changes should generally wait for this baseline. A local fix for 
 
 ## Next session
 
-Start Phase 6 by discovering panel-ui's complete supported-language list and screen/state inventory. For each state, identify its controlling MQTT topics, configuration, browser interactions, timers, and external or full-stack dependencies. Use that inventory to choose the next automated scenarios and document any states that cannot yet be simulated reliably.
+Continue tracing the unresolved states in [COVERAGE.md](COVERAGE.md), then choose the next scenarios based on layout risk and reproducibility. Prioritize a representative triple-connector state and one sequence-driven or forced-page state to test the current simulation boundaries.
 
 Keep the Hungarian charging-status/details-button collision as a known finding, and keep the intentional long connector-name findings in the reference reports. Do not make findings fail CI or begin broad panel-ui layout fixes until the expanded baseline has been reviewed.
 
