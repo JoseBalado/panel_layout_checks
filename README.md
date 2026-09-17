@@ -243,11 +243,27 @@ The revised finding counts are:
 
 These counts are a review baseline, not pass/fail thresholds. The intentionally long reference connector label remains reported as clipped and intersecting the language and vehicle-limit icons in every language. The Hungarian charging status also remains reported where `Töltés folyamatban` intersects the details button in `single-charging` and `reference-charging`. The former three findings are intentional stress-case results; the Hungarian-only intersection is a genuine language-specific layout issue.
 
+### Phase 6: expand coverage and establish simulation feasibility - next
+
+The current matrix proves the analysis workflow, but it is not representative coverage of panel-ui. It covers only four scenarios, five languages, one viewport, and the initial station configurations. It must not be used to conclude that the Hungarian intersection is the only product layout issue.
+
+Before choosing product fixes:
+
+- Inventory every language supported by panel-ui and add each one to the automated matrix.
+- Inventory the panel's screens and materially different visual states, including error, authorization, payment, paused, unavailable, long-content, connector-count, and station-configuration variants.
+- Trace the data and transitions required to reach each state.
+- Classify each state as directly reproducible with synthetic MQTT, reproducible with timed publications or browser interaction, dependent on a new recorded fixture, or requiring the full stack.
+- Validate synthetic captures against equivalent full-stack states wherever visual equivalence is uncertain.
+- Prioritize scenarios by layout risk and automate a representative set rather than assuming every theoretical data combination is useful.
+- Record a reviewed baseline across the expanded coverage before deciding how to fix the discovered issues.
+
+Product layout changes should generally wait for this baseline. A local fix for Hungarian could change wrapping, spacing, or sizing in other languages and states. Once representative automated coverage exists, candidate fixes can be evaluated across the complete matrix and selected based on their overall effect rather than one capture.
+
 ## Next session
 
-Phase 5's initial matrix review is complete. The next concrete work is to investigate and fix the Hungarian charging-status/details-button collision in panel-ui, then regenerate the affected Hungarian captures to verify the result. Keep the intentional long connector-name findings in the reference reports.
+Start Phase 6 by discovering panel-ui's complete supported-language list and screen/state inventory. For each state, identify its controlling MQTT topics, configuration, browser interactions, timers, and external or full-stack dependencies. Use that inventory to choose the next automated scenarios and document any states that cannot yet be simulated reliably.
 
-Do not make findings fail CI yet. Add further station configurations only when this review identifies a concrete layout risk that the current four scenarios do not cover.
+Keep the Hungarian charging-status/details-button collision as a known finding, and keep the intentional long connector-name findings in the reference reports. Do not make findings fail CI or begin broad panel-ui layout fixes until the expanded baseline has been reviewed.
 
 Suggested output paths:
 
