@@ -36,7 +36,7 @@ These are detector findings, not automatic pass/fail results. Each non-stress pa
 
 | State or surface | Known control path | Current classification | Next evidence needed |
 | --- | --- | --- | --- |
-| Ready and charging | Connector state plus display and system-structure MQTT | Directly reproducible | Expand language review |
+| Ready and charging | Connector state plus display and system-structure MQTT | Directly reproducible | Add materially different ready and charging content/configuration variants |
 | Dual connector layout | Two connector states plus system structure | Directly reproducible | Add combinations where both connectors have layout-risk content |
 | Triple connector layout | Three devices selected by system structure | Unknown | Find or record a representative three-connector fixture |
 | Ended session and receipt | Navigation page `ended` plus completed session fields | Unknown | Trace minimum completed-session payload and receipt dependencies |

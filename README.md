@@ -245,7 +245,7 @@ These counts are a review baseline, not pass/fail thresholds. The intentionally 
 
 ### Phase 6: expand coverage and establish simulation feasibility - in progress
 
-The current matrix proves the analysis workflow, but it is not representative coverage of panel-ui. It covers only four scenarios, five languages, one viewport, and the initial station configurations. It must not be used to conclude that the Hungarian intersection is the only product layout issue.
+The initial 20-capture matrix proved the analysis workflow but was not representative coverage of panel-ui. Language coverage has since expanded, while state coverage remains limited to four scenarios, one viewport, and the initial station configurations. The current results must not be treated as a complete inventory of panel-ui layout issues.
 
 The runner is configured with all 25 locales declared by panel-ui, and both ready and charging fixture paths expose the selected locale through `AvailableUiLanguages`. The expanded 100-capture matrix completed successfully, confirming that every configured language can be selected and rendered in the four existing scenarios.
 
@@ -253,9 +253,14 @@ The expanded baseline found additional language-specific intersections: six avai
 
 The initial language and state feasibility inventory is maintained in [COVERAGE.md](COVERAGE.md).
 
-Before choosing product fixes:
+Completed in Phase 6:
 
-- Inventory every language supported by panel-ui and add each one to the automated matrix.
+- Inventoried all 25 languages supported by panel-ui and added them to the automated matrix.
+- Rendered and reviewed the 100 scenario/language combinations.
+- Created the initial state feasibility inventory in [COVERAGE.md](COVERAGE.md).
+
+Remaining before choosing broad product fixes:
+
 - Inventory the panel's screens and materially different visual states, including error, authorization, payment, paused, unavailable, long-content, connector-count, and station-configuration variants.
 - Trace the data and transitions required to reach each state.
 - Classify each state as directly reproducible with synthetic MQTT, reproducible with timed publications or browser interaction, dependent on a new recorded fixture, or requiring the full stack.
@@ -267,9 +272,14 @@ Product layout changes should generally wait for this baseline. A local fix for 
 
 ## Next session
 
-Continue tracing the unresolved states in [COVERAGE.md](COVERAGE.md), then choose the next scenarios based on layout risk and reproducibility. Prioritize a representative triple-connector state and one sequence-driven or forced-page state to test the current simulation boundaries.
+Continue the state feasibility inventory with two concrete targets:
 
-Keep the Hungarian charging-status/details-button collision as a known finding, and keep the intentional long connector-name findings in the reference reports. Do not make findings fail CI or begin broad panel-ui layout fixes until the expanded baseline has been reviewed.
+1. Find or record a representative three-connector fixture, identify its required system structure and connector-state publications, and determine whether a deterministic `triple-charging` scenario can be added.
+2. Add URL support for `forcedPage`, then use an existing charging fixture to verify one deterministic popup scenario, starting with `ChargingDetails`.
+
+For each target, document whether it is directly synthetic, sequence driven, fixture dependent, or full-stack only. Add the scenario only after its rendered state is validated against the controlling panel-ui path.
+
+Keep all findings from the expanded language baseline visible, including the intentional long connector-name findings. Do not make findings fail CI or begin broad panel-ui layout fixes until representative state coverage has been added and reviewed.
 
 Suggested output paths:
 
