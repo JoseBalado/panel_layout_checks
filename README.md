@@ -217,7 +217,7 @@ The implementation also:
 - Verified the QR geometry at 119 x 119 pixels while intentionally ignoring its encoded content.
 - Captured the reproduced layout at 1024 x 600 as `output/screenshots/minimal-reference-charging-hu.png`.
 
-### Phase 5: automate layout checks - in progress
+### Phase 5: automate layout checks - complete
 
 - Runs all four scenarios across the five configured languages for their initial station configurations.
 - Detects clipped text and suspicious text/icon intersections.
@@ -232,22 +232,20 @@ The first vertical slice is complete for `reference-charging` in Hungarian at 10
 - Writes a versioned JSON report while preserving the clean capture and producing a separate annotated screenshot.
 - Has a synthetic Puppeteer test for clipping, overlap, hidden content, off-screen content, and intentional containment.
 
-The sequential matrix runner is also complete. A verified run produced all 20 reports and annotated screenshots. The initial finding counts are:
+The sequential matrix runner is also complete. A verified run produced all 20 reports and annotated screenshots. Review of the initial matrix identified repeated intersections caused by decorative image bounds and transparent raster margins. The detector now narrowly excludes the confirmed cases: bottom-button backgrounds, the oversized power-icon bounds, the QR image's transparent margins in the demonstrated layouts, and the four-pixel transparent margin on the vehicle-limit icon.
+
+The revised finding counts are:
 
 - `single-ready`: 0 in every language.
-- `single-charging`: 1 in `en`, `fi`, `fr`, and `de`; 2 in `hu`.
-- `dual-charging`: 4 in `en`, `fi`, `fr`, and `de`; 6 in `hu`.
-- `reference-charging`: 4 in `en`, `fi`, `fr`, and `de`; 5 in `hu`.
+- `single-charging`: 0 in `en`, `fi`, `fr`, and `de`; 1 in `hu`.
+- `dual-charging`: 0 in every language.
+- `reference-charging`: 3 in `en`, `fi`, `fr`, and `de`; 4 in `hu`.
 
-These counts are a review baseline, not pass/fail thresholds. The Hungarian reference report includes the intentionally long connector label clipping and intersecting the language and vehicle-limit icons, the charging status intersecting the details button, and the vehicle-limit text overlapping its icon by four pixels.
+These counts are a review baseline, not pass/fail thresholds. The intentionally long reference connector label remains reported as clipped and intersecting the language and vehicle-limit icons in every language. The Hungarian charging status also remains reported where `Töltés folyamatban` intersects the details button in `single-charging` and `reference-charging`. The former three findings are intentional stress-case results; the Hungarian-only intersection is a genuine language-specific layout issue.
 
 ## Next session
 
-Continue Phase 5 from the completed 20-combination matrix.
-
-The existing measurement reference is `../charger-node-mono/projects/tools/panel-screenshot/src/main.ts`, inside `ScreenShotter.takeScreenshots()`. Its `page.evaluate()` block records element offsets, dimensions, and computed typography for a fixed list of panel elements. Phase 5 should reuse that browser-side measurement pattern while generalizing element discovery and checks for the currently visible panel state.
-
-Next, review the matrix output by grouping repeated findings by element locator, finding type, and language. Classify each repeated pattern as a genuine layout issue, an intentional stress-case result, or detector noise. Add narrowly justified exclusions only for confirmed detector noise, then regenerate the matrix and record the revised baseline. Keep genuine findings in reports even when a scenario intentionally stresses the layout.
+Phase 5's initial matrix review is complete. The next concrete work is to investigate and fix the Hungarian charging-status/details-button collision in panel-ui, then regenerate the affected Hungarian captures to verify the result. Keep the intentional long connector-name findings in the reference reports.
 
 Do not make findings fail CI yet. Add further station configurations only when this review identifies a concrete layout risk that the current four scenarios do not cover.
 

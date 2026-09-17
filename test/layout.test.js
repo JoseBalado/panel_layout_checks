@@ -44,3 +44,37 @@ test('measures clipping and suspicious text/icon intersections without hidden or
         await browser.close();
     }
 });
+
+test('ignores confirmed decorative and transparent image bounds without hiding visible intersections', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; }
+                #power-text, #power-icon { left: 10px; top: 10px; width: 40px; height: 20px; }
+                #limit-text { left: 150px; top: 60px; width: 100px; height: 20px; }
+                #limit-icon { left: 150px; top: 40px; width: 100px; height: 24px; }
+                #real-text, #real-icon { left: 10px; top: 100px; width: 40px; height: 20px; }
+            </style>
+            <div id="power-text">38 kW</div>
+            <img id="power-icon" src="assets/images/icon_power.png">
+            <div id="limit-text">Vehicle limits</div>
+            <img id="limit-icon" src="assets/images/icon_limit_001_car.gif">
+            <div id="real-text">Collision</div>
+            <img id="real-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const intersections = report.findings.filter(({ type }) => type === 'text-icon-intersection');
+        const locatorPairs = intersections.map(({ elementIds }) =>
+            elementIds.map((id) => report.elements.find((element) => element.id === id).locator)
+        );
+
+        assert.equal(report.elements.some(({ locator }) => locator === '#power-icon'), false);
+        assert.deepEqual(locatorPairs, [['#real-text', '#real-icon']]);
+    } finally {
+        await browser.close();
+    }
+});

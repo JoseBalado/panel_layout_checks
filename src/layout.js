@@ -106,6 +106,14 @@ export function measureLayout() {
         );
     }
 
+    function isTransparentImageMargin(text, icon, overlap) {
+        const source = icon.source || '';
+        return (
+            (/icon_limit_001_car\.gif$/.test(source) && overlap.height <= 4) ||
+            (/kp_drop_in_qr\.png$/.test(source) && (text.locator === '#readyText_single' || overlap.width <= 3))
+        );
+    }
+
     const textElements = [...document.querySelectorAll('body *')]
         .filter((element) => directText(element) && isVisible(element))
         .map((element, index) => {
@@ -135,7 +143,7 @@ export function measureLayout() {
             const source = element.getAttribute('src') || '';
             const isDecorative =
                 element.classList.contains('background') ||
-                /(?:_bgr|toolbar_|common_button|name_bar|400v_)/.test(source);
+                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar|400v_|icon_power\.png$)/.test(source);
             return !isDecorative && isVisible(element);
         })
         .map((element, index) => ({
@@ -182,7 +190,7 @@ export function measureLayout() {
             }
 
             const overlap = intersection(text.bounds, icon.bounds);
-            if (overlap) {
+            if (overlap && !isTransparentImageMargin(text, icon, overlap)) {
                 findings.push({
                     id: `finding-${findings.length + 1}`,
                     type: 'text-icon-intersection',
