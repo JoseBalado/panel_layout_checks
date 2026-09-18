@@ -7,6 +7,7 @@ const FIXTURE_FILES = {
     'reference-charging': 'dual_charging.json',
     'single-charging': 'dual_charging.json',
     'single-ready': 'dual_ready.json',
+    'triple-ccs-charging': 'triple_ready.json',
 };
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
@@ -117,7 +118,18 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     let states;
     let systemStructure;
 
-    if (scenario.name === 'single-ready') {
+    if (scenario.name === 'triple-ccs-charging') {
+        const chargingFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, 'dual_charging.json');
+        const chargingFixture = JSON.parse(await readFile(chargingFixturePath, 'utf8'));
+        const chargingState = findSingleCcsState(chargingFixture);
+        if (!chargingState) {
+            throw new Error(`single CCS state was not found in fixture: ${chargingFixturePath}`);
+        }
+        states = fixture.states.map((state) =>
+            configureChargingState(state.session.connectorId === 2 ? chargingState : state, scenario, language)
+        );
+        systemStructure = fixture.systemStructure;
+    } else if (scenario.name === 'single-ready') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);

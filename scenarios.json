@@ -100,6 +100,37 @@
             "productCode": "T500P40CC5CS"
         },
         {
+            "name": "triple-ccs-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
             "name": "single-charging",
             "authorizationMethods": [],
             "connectors": [

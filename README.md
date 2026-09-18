@@ -40,17 +40,38 @@ output/reports/reference-charging-hu.json
 output/screenshots/reference-charging-hu-annotated.png
 ```
 
-Run all four scenarios in all 25 configured languages with:
+Run all five scenarios in all 25 configured languages with:
 
 ```bash
 npm run analyze:matrix
 ```
 
-The matrix runs sequentially and stops on the first failed capture. Inspect its 100 planned combinations without opening Chromium or publishing MQTT with:
+The matrix runs sequentially and stops on the first failed capture. Inspect its 125 planned combinations without opening Chromium or publishing MQTT with:
 
 ```bash
 npm run analyze:matrix -- --dry-run
 ```
+
+## Automated tests
+
+Run the test suite with:
+
+```bash
+npm test
+```
+
+The two tests in `test/layout.test.js` exercise the generic clipping and text/icon intersection detector in synthetic browser pages.
+
+The single test in `test/scenario.test.js` covers only the new `triple-ccs-charging` MQTT transformation. It loads the real scenario configuration and source fixtures, calls `createScenarioPublications`, and verifies that:
+
+- The published system structure has three outputs.
+- Exactly one transient panel-state message is produced for each of connectors 1, 2, and 3.
+- Connector 2 remains active and charging after composition.
+- Connector 2 carries the configured 38 kW and 19 percent SoC values.
+
+This is not a screenshot test and does not establish full-stack or hardware equivalence. The successful English and Hungarian Puppeteer captures separately prove that panel-ui accepts the publications and renders the intended state.
+
+Scenario-generation coverage is currently incomplete. Add focused tests for `single-ready`, `dual-charging`, `single-charging`, and `reference-charging`, including structure filtering, connector metadata, language configuration, tariffs, and QR-related settings. Expand the triple test when validated connector-specific fixtures become available; do not fabricate AC or ChaDeMo charging by relabeling the CCS payload.
 
 ## How Puppeteer is used
 
@@ -122,7 +143,7 @@ For now, the projects are independent Puppeteer consumers. This project should c
 
 ## What was done
 
-Four scenarios are implemented:
+Five scenarios are implemented:
 
 ### `single-ready`
 
@@ -147,6 +168,27 @@ Four scenarios are implemented:
 - Keeps only satellite 1, connector 2 in the system structure, routing, and transient state publications.
 - Run with `npm run screenshot:single-charging`.
 - Writes `output/screenshots/minimal-single-charging-hu.png` after panel-ui is available and the rendered layout is verified.
+
+### `triple-ccs-charging`
+
+- Uses the recorded three-connector structure and ready states from `triple_ready.json`.
+- Replaces connector 2 with the validated charging state from `dual_charging.json`, while connectors 1 and 3 remain ready.
+- Renders ChaDeMo ready on the left, AC ready in the middle, and CCS charging at 38 kW and 19 percent SoC on the right.
+- Run with `npm run screenshot:triple-ccs-charging`.
+- Has been rendered and reviewed in English and Hungarian at 1024 x 600.
+- Is fixture-dependent but directly reproducible with synthetic MQTT. It is validated against panel-ui's native triple-state path, but not yet against an equivalent full-stack capture.
+
+This scenario intentionally covers only one charging connector. Panel-ui evaluates the left, middle, and right connector states independently, so its triple view can render charging in any position and can render multiple connectors as charging at the same time. That UI capability does not prove that every combination is valid for product code `C501P80DC5BSD4` or that the existing fixtures contain realistic data for those combinations.
+
+Before adding more triple charging scenarios, confirm with a tester:
+
+- Whether ChaDeMo and CCS can charge simultaneously.
+- Whether AC can charge while either DC connector is charging.
+- Whether all three connectors can charge simultaneously.
+- How station power sharing changes each connector's displayed power and capacity.
+- Whether representative MQTT recordings can be captured for each supported combination.
+
+Keep future scenarios explicit about position and combination. Suggested names are `triple-chademo-charging`, `triple-ac-charging`, `triple-dc-charging`, and `triple-all-charging`. Do not create them by relabeling the CCS payload; use recorded connector-specific states or validate equivalent synthetic payloads against the full stack.
 
 ### `reference-charging`
 
@@ -175,7 +217,7 @@ The implementation also:
 - Waits for scenario-specific visible content before capturing.
 - Keeps full-stack capture non-invasive: it publishes no synthetic MQTT and does not change the language.
 - Runs the configured scenario/language matrix sequentially and stops on the first failed capture.
-- Validates all four scenarios through `npm run check`.
+- Validates all five configured scenarios through `npm run check`.
 
 ## Phases
 
@@ -245,9 +287,9 @@ These counts are a review baseline, not pass/fail thresholds. The intentionally 
 
 ### Phase 6: expand coverage and establish simulation feasibility - in progress
 
-The initial 20-capture matrix proved the analysis workflow but was not representative coverage of panel-ui. Language coverage has since expanded, while state coverage remains limited to four scenarios, one viewport, and the initial station configurations. The current results must not be treated as a complete inventory of panel-ui layout issues.
+The initial 20-capture matrix proved the analysis workflow but was not representative coverage of panel-ui. Language coverage has since expanded, while state coverage remains limited to five scenarios, one viewport, and the initial station configurations. The current results must not be treated as a complete inventory of panel-ui layout issues.
 
-The runner is configured with all 25 locales declared by panel-ui, and both ready and charging fixture paths expose the selected locale through `AvailableUiLanguages`. The expanded 100-capture matrix completed successfully, confirming that every configured language can be selected and rendered in the four existing scenarios.
+The expanded 100-capture matrix completed successfully for the original four scenarios, confirming that every configured language can be selected and rendered in those scenarios. `triple-ccs-charging` was added afterward and has been reviewed only in English and Hungarian, although the runner now plans all 125 combinations.
 
 The expanded baseline found additional language-specific intersections: six available-state translations touch the CCS plug in `dual-charging`; Hungarian, Dutch, and Polish charging headings touch the details button; and Lithuanian vehicle-limit text reaches the QR area. The complete counts and classifications are recorded in [COVERAGE.md](COVERAGE.md).
 
@@ -258,6 +300,9 @@ Completed in Phase 6:
 - Inventoried all 25 languages supported by panel-ui and added them to the automated matrix.
 - Rendered and reviewed the 100 scenario/language combinations.
 - Created the initial state feasibility inventory in [COVERAGE.md](COVERAGE.md).
+- Added a deterministic `triple-ccs-charging` scenario by combining the recorded triple structure with the validated connector 2 charging state.
+- Rendered and reviewed `triple-ccs-charging` in English and Hungarian. The AC supplementary note intersects its plug icon in both, and the Hungarian charging heading reaches the battery graphic.
+- Confirmed that panel-ui has independent charging components for all three positions. Hardware-supported simultaneous combinations remain to be confirmed with a tester before adding scenarios.
 
 Remaining before choosing broad product fixes:
 
@@ -272,10 +317,13 @@ Product layout changes should generally wait for this baseline. A local fix for 
 
 ## Next session
 
-Continue the state feasibility inventory with two concrete targets:
+1. Add URL support for `forcedPage`, then use an existing charging fixture to verify one deterministic popup scenario, starting with `ChargingDetails`.
+2. Add focused publication tests for the four older scenarios, starting with `single-charging` because its structure filtering is reused by `reference-charging`.
+3. Ask a tester which triple-connector charging combinations are supported and whether representative MQTT states can be recorded. Use the checklist under `triple-ccs-charging` above.
+4. Expand `triple-ccs-charging` from its reviewed English and Hungarian baseline to all 25 configured languages.
+5. Add another triple charging scenario only when connector-specific payloads and the expected power-sharing behavior are known.
 
-1. Find or record a representative three-connector fixture, identify its required system structure and connector-state publications, and determine whether a deterministic `triple-charging` scenario can be added.
-2. Add URL support for `forcedPage`, then use an existing charging fixture to verify one deterministic popup scenario, starting with `ChargingDetails`.
+The current triple baseline is intentionally limited to right-side CCS charging with the other two connectors ready. Compare it with an equivalent full-stack state if one can be reproduced; do not treat it as coverage of left, middle, or simultaneous charging.
 
 For each target, document whether it is directly synthetic, sequence driven, fixture dependent, or full-stack only. Add the scenario only after its rendered state is validated against the controlling panel-ui path.
 

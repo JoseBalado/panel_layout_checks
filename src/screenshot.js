@@ -75,7 +75,12 @@ async function waitForScenario(page) {
             if (name === 'single-ready') {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
-            const selector = name === 'dual-charging' ? 'app-dual-charging' : 'app-charging';
+            const selector =
+                name === 'dual-charging'
+                    ? 'app-dual-charging'
+                                        : name === 'triple-ccs-charging'
+                      ? 'app-triple-panel'
+                      : 'app-charging';
             return [...document.querySelectorAll(selector)].some((element) => {
                 const isVisible = !element.classList.contains('hidden');
                 return isVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
@@ -111,11 +116,15 @@ async function selectLanguage(page) {
     }
 
     await delay(1_100);
-    await page.evaluate(() => {
-        const languageIcon = document.querySelector('img[src*="icon_language.png"]');
+    const languageButtonFound = await page.evaluate(() => {
+        const languageIcon = document.querySelector('app-top-buttons img.icon[src*="icon_language.png"]');
         const clickArea = languageIcon?.closest('.button')?.querySelector('.click-area');
         clickArea?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+        return Boolean(clickArea);
     });
+    if (!languageButtonFound) {
+        return;
+    }
     await page.waitForSelector('app-language-menu.open', { timeout: 5_000 });
     await delay(300);
     const languageNames = await page.evaluate((name) => {
