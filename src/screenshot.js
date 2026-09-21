@@ -157,6 +157,14 @@ async function validateScenarioLayout(page) {
     console.log(`QR geometry verified: ${qrBounds.width}x${qrBounds.height}`);
 }
 
+async function waitForImagesToSettle(page) {
+    try {
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete), { timeout: 5_000 });
+    } catch {
+        console.warn('Some images did not settle before layout analysis; they will be reported as asset-loading failures.');
+    }
+}
+
 await verifyPanelIsAvailable();
 
 if (!captureOnly) {
@@ -188,6 +196,7 @@ try {
         await selectLanguage(page);
     }
     await delay(1_100);
+    await waitForImagesToSettle(page);
     await validateScenarioLayout(page);
     await page.screenshot({
         path: outputPath,

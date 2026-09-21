@@ -7,7 +7,23 @@ const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
 const screenshotScript = path.join(projectDirectory, 'src', 'screenshot.js');
 const dryRun = process.argv.includes('--dry-run');
-const combinations = configuration.scenarios.flatMap(({ name: scenario }) =>
+const scenarioIndex = process.argv.indexOf('--scenario');
+const scenarioName = scenarioIndex === -1 ? undefined : process.argv[scenarioIndex + 1];
+
+if (scenarioIndex !== -1 && !scenarioName) {
+    throw new Error('--scenario requires a scenario name');
+}
+
+const scenarios = scenarioName
+    ? configuration.scenarios.filter(({ name }) => name === scenarioName)
+    : configuration.scenarios;
+if (scenarioName && scenarios.length === 0) {
+    throw new Error(
+        `scenario not found: ${scenarioName}. Available scenarios: ${configuration.scenarios.map(({ name }) => name).join(', ')}`
+    );
+}
+
+const combinations = scenarios.flatMap(({ name: scenario }) =>
     configuration.languages.map((language) => ({ scenario, language }))
 );
 

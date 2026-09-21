@@ -54,6 +54,14 @@ The matrix runs sequentially and stops on the first failed capture. Inspect its 
 npm run analyze:matrix -- --dry-run
 ```
 
+Run one scenario in all 25 configured languages with:
+
+```bash
+npm run analyze:matrix -- --scenario single-ready
+```
+
+Add `--dry-run` to inspect the filtered plan without running captures.
+
 ## Automated tests
 
 Run the test suite with:
@@ -62,7 +70,7 @@ Run the test suite with:
 npm test
 ```
 
-The two tests in `test/layout.test.js` exercise the generic clipping and text/icon intersection detector in synthetic browser pages.
+The layout tests exercise the generic clipping and text/icon intersection detector in synthetic browser pages. Matrix tests cover scenario filtering and invalid scenario names.
 
 The single test in `test/scenario.test.js` covers only the new `triple-ccs-charging` MQTT transformation. It loads the real scenario configuration and source fixtures, calls `createScenarioPublications`, and verifies that:
 

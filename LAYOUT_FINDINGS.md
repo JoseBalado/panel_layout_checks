@@ -6,7 +6,7 @@ All findings below come from 1024 x 600 captures. They are candidate product iss
 
 ## 1. `single-ready`
 
-All 25 configured languages were rendered and reviewed. No clipping or suspicious text/icon intersections were detected for the tested one-connector CCS ready configuration.
+All 25 configured languages were rerun with the improved detector. The tested one-connector CCS ready configuration produced zero findings: no text clipping, text/icon intersections, or asset-loading failures.
 
 ## 2. `dual-charging`
 

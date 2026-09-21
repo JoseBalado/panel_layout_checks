@@ -106,12 +106,42 @@ export function measureLayout() {
         );
     }
 
-    function isTransparentImageMargin(text, icon, overlap) {
-        const source = icon.source || '';
-        return (
-            (/icon_limit_001_car\.gif$/.test(source) && overlap.height <= 4) ||
-            (/kp_drop_in_qr\.png$/.test(source) && (text.locator === '#readyText_single' || overlap.width <= 3))
-        );
+    function inspectPaintedImagePixels(element, overlap) {
+        if (!(element instanceof HTMLImageElement)) {
+            return { intersects: true };
+        }
+        if (!element.complete || !element.naturalWidth) {
+            return {
+                intersects: false,
+                failure: !element.complete ? 'image-not-ready' : 'image-load-failed',
+            };
+        }
+
+        const imageBounds = element.getBoundingClientRect();
+        const width = Math.max(1, Math.ceil(imageBounds.width));
+        const height = Math.max(1, Math.ceil(imageBounds.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        try {
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(element, 0, 0, width, height);
+
+            const left = Math.max(0, Math.floor(overlap.left - imageBounds.left));
+            const top = Math.max(0, Math.floor(overlap.top - imageBounds.top));
+            const right = Math.min(width, Math.ceil(overlap.right - imageBounds.left));
+            const bottom = Math.min(height, Math.ceil(overlap.bottom - imageBounds.top));
+            const pixels = context.getImageData(left, top, right - left, bottom - top).data;
+            for (let index = 3; index < pixels.length; index += 4) {
+                if (pixels[index] > 0) {
+                    return { intersects: true };
+                }
+            }
+            return { intersects: false };
+        } catch {
+            return { intersects: false, failure: 'image-pixel-inspection-failed' };
+        }
     }
 
     const textElements = [...document.querySelectorAll('body *')]
@@ -155,6 +185,19 @@ export function measureLayout() {
         }));
 
     const findings = [];
+    for (const icon of iconElements) {
+        const iconElement = document.querySelector(icon.locator);
+        if (iconElement instanceof HTMLImageElement && (!iconElement.complete || !iconElement.naturalWidth)) {
+            findings.push({
+                id: `finding-${findings.length + 1}`,
+                type: 'asset-loading-failure',
+                elementIds: [icon.id],
+                bounds: icon.bounds,
+                reason: !iconElement.complete ? 'image-not-ready' : 'image-load-failed',
+            });
+        }
+    }
+
     for (const text of textElements) {
         const horizontal =
             text.bounds.left < 0 ||
@@ -190,7 +233,20 @@ export function measureLayout() {
             }
 
             const overlap = intersection(text.bounds, icon.bounds);
-            if (overlap && !isTransparentImageMargin(text, icon, overlap)) {
+            if (!overlap) {
+                continue;
+            }
+
+            const inspection = inspectPaintedImagePixels(iconElement, overlap);
+            if (inspection.failure === 'image-pixel-inspection-failed') {
+                findings.push({
+                    id: `finding-${findings.length + 1}`,
+                    type: 'asset-loading-failure',
+                    elementIds: [icon.id],
+                    bounds: icon.bounds,
+                    reason: inspection.failure,
+                });
+            } else if (inspection.intersects) {
                 findings.push({
                     id: `finding-${findings.length + 1}`,
                     type: 'text-icon-intersection',
