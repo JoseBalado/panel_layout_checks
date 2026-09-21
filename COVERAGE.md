@@ -2,6 +2,8 @@
 
 This document separates configured coverage from captures that have actually been rendered and reviewed. It is a living inventory for Phase 6, not a claim of complete panel-ui coverage.
 
+Scenario implementation order is defined in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md). Main user-facing screens take priority over popup expansion.
+
 ## Languages
 
 Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts`, and has a matching JSON translation asset for every code under `projects/services/panel/src/assets/localizations`.
@@ -10,7 +12,7 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Rendered and reviewed | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed all 100 combinations: 25 languages times four scenarios. The new `triple-ccs-charging` scenario has been rendered and reviewed in English and Hungarian; its remaining 23 languages are configured but not yet verified.
+The original matrix completed all 100 combinations: 25 languages times four scenarios. The new `triple-ccs-charging` scenario has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
 
 ## Expanded language baseline
 
@@ -24,6 +26,8 @@ The original matrix completed all 100 combinations: 25 languages times four scen
 
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection.
 
+The reviewed problems, exact translated text, and colliding UI elements are recorded separately in [LAYOUT_FINDINGS.md](LAYOUT_FINDINGS.md).
+
 ## Existing scenarios
 
 | Scenario | Visual state | Reproduction status | Validation status |
@@ -36,14 +40,27 @@ These are detector findings, not automatic pass/fail results. Each non-stress pa
 
 ## State feasibility inventory
 
+### Main screens
+
 | State or surface | Known control path | Current classification | Next evidence needed |
 | --- | --- | --- | --- |
-| Ready and charging | Connector state plus display and system-structure MQTT | Directly reproducible | Add materially different ready and charging content/configuration variants |
-| Dual connector layout | Two connector states plus system structure | Directly reproducible | Add combinations where both connectors have layout-risk content |
+| Single ready | One connector in system structure plus a ready connector state | Directly reproducible and reviewed in 25 languages | Add publication tests for structure filtering and explicit metadata |
+| Dual ready | Two connectors in system structure plus two ready states | Missing; recorded `dual_ready.json` is available | Normalize to a current supported dual configuration, compare with the full stack, then run 25 languages |
+| Triple ready | Three connectors in system structure plus three ready states | Missing; recorded `triple_ready.json` is available | Verify fixture metadata and product configuration, compare if uncertain, then run 25 languages |
+| Single charging | One connector in system structure plus a charging state | Directly reproducible and reviewed in 25 languages | Add publication tests and retain known language findings |
+| Dual ready plus charging | Per-side state selected independently by the dual panel | Right-side charging baseline reviewed in 25 languages | Validate mirrored or simultaneous combinations before adding them |
 | Triple connector layout: one CCS charging | Three devices selected by system structure; connector 2 uses the charging state | Fixture-dependent, directly reproducible | Expand the reviewed baseline beyond `en` and `hu`, then compare with an equivalent full-stack state if available |
 | Triple connector layout: other or simultaneous charging | Panel-ui independently selects ready, charging, or ended content for each position | UI path exists; hardware feasibility and payload validity unknown | Ask a tester which combinations are supported, confirm power sharing, and obtain representative connector-specific states |
-| Ended session and receipt | Navigation page `ended` plus completed session fields | Unknown | Trace minimum completed-session payload and receipt dependencies |
-| Charging details | `forcedPage=ChargingDetails` in screenshot mode plus charging metrics | Likely sequence/config driven | Add URL support and verify the popup with real fixture data |
+| Preparing and authorization | Focused connector `active` page plus authorization overlays | Missing | Record and validate representative cable, RFID, mobile, and payment transitions |
+| Ended session and receipt | Single `ended` page and dual/triple ended components plus completed session fields | Missing | Trace minimum completed-session payload and receipt dependencies |
+| Connector unavailable | Ready component maintenance branch and translated reason | Missing | Record representative disabled reasons and verify single/multi layouts |
+| Station maintenance | Station-wide maintenance overlay and reason | Missing | Trace minimum connector/system publications and capture translated reasons |
+
+### Secondary surfaces
+
+| State or surface | Known control path | Current classification | Next evidence needed |
+| --- | --- | --- | --- |
+| Charging details | Touching the charging battery opens the popup; `forcedPage=ChargingDetails` is also supported in screenshot mode | Likely sequence/config driven | After main-screen coverage, select the language, open the popup through the real battery interaction, and verify it with fixture data |
 | Info, settings, language, pricing, history, and system information popups | `forcedPage` URL parameter in screenshot mode | Likely sequence/config driven | Verify required settings and content for each popup |
 | Regulatory popup | Rendered by panel-ui but not accepted by the current forced-page allowlist | Unknown | Trace its normal browser interaction and required metadata |
 | Authorization flows | Authorization fields rendered by `app-auth-steps` | Unknown | Inventory distinct RFID, mobile, and payment visual states and payloads |

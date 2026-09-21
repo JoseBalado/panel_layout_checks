@@ -8,6 +8,8 @@ For each synthetic capture, it loads a recorded panel-state fixture, publishes t
 
 The tool captures known panel states and automatically reports text clipping and suspicious text/icon intersections.
 
+Development is driven by [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md): establish representative single-, dual-, and triple-connector main-screen coverage before expanding secondary popups. [COVERAGE.md](COVERAGE.md) records what has actually been tested, while [LAYOUT_FINDINGS.md](LAYOUT_FINDINGS.md) records the reviewed problems.
+
 ## Running the tool
 
 The MQTT broker and panel-ui must already be running. From this project, start panel-ui in a separate terminal:
@@ -71,7 +73,7 @@ The single test in `test/scenario.test.js` covers only the new `triple-ccs-charg
 
 This is not a screenshot test and does not establish full-stack or hardware equivalence. The successful English and Hungarian Puppeteer captures separately prove that panel-ui accepts the publications and renders the intended state.
 
-Scenario-generation coverage is currently incomplete. Add focused tests for `single-ready`, `dual-charging`, `single-charging`, and `reference-charging`, including structure filtering, connector metadata, language configuration, tariffs, and QR-related settings. Expand the triple test when validated connector-specific fixtures become available; do not fabricate AC or ChaDeMo charging by relabeling the CCS payload.
+Scenario-generation coverage is currently incomplete. The next test is `single-ready`, because it must lock down the transformation from a two-connector recording to a one-connector scenario: one output, one static route, one state topic, current connector metadata, language configuration, disabled QR and authorization, and the single-station product code. Then add focused tests for `dual-charging`, `single-charging`, and `reference-charging`, including connector metadata, tariffs, and QR-related settings. Expand the triple test when validated connector-specific fixtures become available; do not fabricate AC or ChaDeMo charging by relabeling the CCS payload.
 
 ## How Puppeteer is used
 
@@ -149,6 +151,7 @@ Five scenarios are implemented:
 
 - Uses the recorded `dual_ready.json` fixture.
 - Reduces the system structure and routing to satellite 1, connector 2.
+- The fixture is a source recording, not the scenario topology. Panel-ui renders the single layout because only one connector remains in the published system structure.
 - Renders one ready CCS connector in Hungarian.
 - Run with `npm run screenshot:minimal`.
 - Writes `output/screenshots/minimal-single-ready-hu.png`.
@@ -176,6 +179,7 @@ Five scenarios are implemented:
 - Renders ChaDeMo ready on the left, AC ready in the middle, and CCS charging at 38 kW and 19 percent SoC on the right.
 - Run with `npm run screenshot:triple-ccs-charging`.
 - Has been rendered and reviewed in English and Hungarian at 1024 x 600.
+- Its remaining 23 configured languages have not yet been rendered; establish `triple-ready` first.
 - Is fixture-dependent but directly reproducible with synthetic MQTT. It is validated against panel-ui's native triple-state path, but not yet against an equivalent full-stack capture.
 
 This scenario intentionally covers only one charging connector. Panel-ui evaluates the left, middle, and right connector states independently, so its triple view can render charging in any position and can render multiple connectors as charging at the same time. That UI capability does not prove that every combination is valid for product code `C501P80DC5BSD4` or that the existing fixtures contain realistic data for those combinations.
@@ -209,6 +213,8 @@ The old charging fixture needed compatibility adjustments for the current panel 
 - It updates the charging value from the old fixture's 36 kW to the current stack's stable 38 kW while preserving 19 percent SoC.
 
 The old ready fixture also contains display metadata from a different station configuration. The live single-connector stack uses connector name `2`, 40 kW power values, product code `T500P40C5CS`, and a `40 kW` screenshot-mode supplementary note. The `single-ready` scenario overrides only these values while preserving the recorded fixture.
+
+This reuse does not convert a dual UI into a single UI. The scenario keeps one real recorded ready CCS state, filters the system structure from two outputs to one, filters the corresponding static route, and publishes only that connector state. The system structure controls whether panel-ui renders its single, dual, or triple layout. The transformed single-ready capture was compared with an equivalent full-stack capture and produced identical rendered pixels after metadata normalization. The remaining risk is inherited, unoverridden configuration from the older recording, so publication tests and explicit scenario metadata are required before extending this pattern. See [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md#why-single-ready-uses-dual_readyjson).
 
 The implementation also:
 
@@ -306,7 +312,7 @@ Completed in Phase 6:
 
 Remaining before choosing broad product fixes:
 
-- Inventory the panel's screens and materially different visual states, including error, authorization, payment, paused, unavailable, long-content, connector-count, and station-configuration variants.
+- Follow the ordered main-screen inventory in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md), beginning with the missing `dual-ready` and `triple-ready` baselines.
 - Trace the data and transitions required to reach each state.
 - Classify each state as directly reproducible with synthetic MQTT, reproducible with timed publications or browser interaction, dependent on a new recorded fixture, or requiring the full stack.
 - Validate synthetic captures against equivalent full-stack states wherever visual equivalence is uncertain.
@@ -317,11 +323,15 @@ Product layout changes should generally wait for this baseline. A local fix for 
 
 ## Next session
 
-1. Add URL support for `forcedPage`, then use an existing charging fixture to verify one deterministic popup scenario, starting with `ChargingDetails`.
-2. Add focused publication tests for the four older scenarios, starting with `single-charging` because its structure filtering is reused by `reference-charging`.
-3. Ask a tester which triple-connector charging combinations are supported and whether representative MQTT states can be recorded. Use the checklist under `triple-ccs-charging` above.
-4. Expand `triple-ccs-charging` from its reviewed English and Hungarian baseline to all 25 configured languages.
-5. Add another triple charging scenario only when connector-specific payloads and the expected power-sharing behavior are known.
+Start with [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md#next-session-starting-point). It is the authoritative implementation order; this section is only the short handoff.
+
+1. Add focused publication tests for `single-ready`, including its one-output structure, filtered routing, one connector-state topic, current metadata, language configuration, QR setting, authorization setting, and product code.
+2. Add `dual-ready` from `dual_ready.json`, but normalize it to an explicitly chosen current dual-station configuration rather than accepting all old fixture metadata.
+3. Render `dual-ready` in English and compare it with an equivalent full-stack ready state. Run all 25 languages only after equivalence is established.
+4. Add and validate `triple-ready` from `triple_ready.json` before expanding the triple charging matrix.
+5. Continue with preparing/authorization, ended, unavailable, and maintenance main screens in roadmap order.
+
+`ChargingDetails` and other popup coverage are useful but are not the next priority while foundational main screens remain missing.
 
 The current triple baseline is intentionally limited to right-side CCS charging with the other two connectors ready. Compare it with an equivalent full-stack state if one can be reproduced; do not treat it as coverage of left, middle, or simultaneous charging.
 
