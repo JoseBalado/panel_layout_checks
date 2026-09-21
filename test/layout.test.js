@@ -108,6 +108,62 @@ test('ignores transparent image pixels while retaining intersections with painte
     }
 });
 
+test('ignores line-box contact while retaining visible text ink intersections', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; font: 20px/40px monospace; }
+                #line-box-only { left: 10px; top: 40px; }
+                #visible-hit { left: 150px; top: 40px; }
+                #near-icon { left: 10px; top: 40px; width: 100px; height: 8px; }
+                #hit-icon { left: 150px; top: 55px; width: 30px; height: 20px; }
+            </style>
+            <div id="line-box-only">Clear</div>
+            <img id="near-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+            <div id="visible-hit">Hit</div>
+            <img id="hit-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const intersectingTextLocators = report.findings
+            .filter(({ type }) => type === 'text-icon-intersection')
+            .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
+
+        assert.deepEqual(intersectingTextLocators, ['#visible-hit']);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('retains intersections with the final line of multiline text', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; font: 20px/24px monospace; }
+                #multiline { left: 10px; top: 20px; width: 60px; }
+                #last-line-icon { left: 50px; top: 68px; width: 40px; height: 20px; }
+            </style>
+            <div id="multiline">First second third</div>
+            <img id="last-line-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+        const intersections = report.findings.filter(({ type }) => type === 'text-icon-intersection');
+
+        assert.equal(intersections.length, 1);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('reports an image load failure instead of a text intersection', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

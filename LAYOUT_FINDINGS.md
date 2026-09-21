@@ -8,7 +8,32 @@ All findings below come from 1024 x 600 captures. They are candidate product iss
 
 All 25 configured languages were rerun with the improved detector. The tested one-connector CCS ready configuration produced zero findings: no text clipping, text/icon intersections, or asset-loading failures.
 
-## 2. `dual-charging`
+## 2. `single-charging`
+
+All 25 configured languages were rerun with the improved detector. It produced four raw findings in four languages; visual review confirmed two product issue candidates and classified two as detector-only edge contacts. The other 21 languages produced no findings.
+
+### Confirmed charging heading collision
+
+| Language | Text | Collision |
+| --- | --- | --- |
+| Hungarian (`hu`) | `Töltés folyamatban` | Additional-details button (`show_button_more.png`) |
+
+### Detector-only heading contacts
+
+| Language | Text | Classification |
+| --- | --- | --- |
+| Dutch (`nl`) | `Laadproces actief` | Text reaches 15.69 px into the button's soft shadow bounds, but remains visually clear |
+| Polish (`pl`) | `Ładowanie` | 1.08 px edge contact; no visible collision |
+
+### Vehicle-limitation text intersects the QR code
+
+| Language | Text | Collision |
+| --- | --- | --- |
+| Lithuanian (`lt`) | `Automobilis riboja krovimo galią` | Mobile QR code |
+
+The other 21 languages have no detector findings for this scenario.
+
+## 3. `dual-charging`
 
 This scenario shows one ready connector and one charging connector. In six languages, the ready connector's availability label reaches the CCS plug image.
 
@@ -23,31 +48,13 @@ This scenario shows one ready connector and one charging connector. In six langu
 
 The other 19 languages have no detector findings for this scenario.
 
-## 3. `single-charging`
-
-### Charging heading intersects the details button
-
-| Language | Text | Collision |
-| --- | --- | --- |
-| Hungarian (`hu`) | `Töltés folyamatban` | Additional-details button (`show_button_more.png`) |
-| Dutch (`nl`) | `Laadproces actief` | Additional-details button (`show_button_more.png`) |
-| Polish (`pl`) | `Ładowanie` | Additional-details button (`show_button_more.png`); the detected overlap is slight |
-
-### Vehicle-limitation text intersects the QR code
-
-| Language | Text | Collision |
-| --- | --- | --- |
-| Lithuanian (`lt`) | `Automobilis riboja krovimo galią` | Mobile QR code |
-
-The other 21 languages have no detector findings for this scenario.
-
 ## 4. `reference-charging`
 
-This scenario uses the same single-connector charging layout, so it reproduces the four language-specific problems from `single-charging`:
+This scenario uses the same single-connector charging layout, so its existing reports reproduce the four language-specific detector results from `single-charging`:
 
 - Hungarian (`hu`): `Töltés folyamatban` intersects the additional-details button.
-- Dutch (`nl`): `Laadproces actief` intersects the additional-details button.
-- Polish (`pl`): `Ładowanie` slightly intersects the additional-details button.
+- Dutch (`nl`): `Laadproces actief` reaches the button shadow bounds without a visible collision.
+- Polish (`pl`): `Ładowanie` has an edge contact without a visible collision.
 - Lithuanian (`lt`): `Automobilis riboja krovimo galią` intersects the mobile QR code.
 
 It also deliberately uses the long connector name `Connector CCS or something`. This produces the same three stress findings in all 25 languages:
@@ -82,7 +89,7 @@ The other 23 languages have not yet been reviewed for this scenario.
 
 For each captured scenario and language:
 
-- Clean screenshot: `output/screenshots/minimal-<scenario>-<language>.png`
+- Clean screenshot: `output/screenshots/<scenario>-<language>.png`
 - Annotated screenshot: `output/screenshots/<scenario>-<language>-annotated.png`
 - Machine-readable report: `output/reports/<scenario>-<language>.json`
 

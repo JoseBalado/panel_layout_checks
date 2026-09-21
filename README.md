@@ -26,6 +26,7 @@ From this project, capture the Phase 3 or Phase 4 scenario with:
 
 ```bash
 npm run screenshot:single-charging
+npm run screenshot:dual-charging
 npm run screenshot:reference-charging
 ```
 
@@ -162,7 +163,14 @@ Five scenarios are implemented:
 - The fixture is a source recording, not the scenario topology. Panel-ui renders the single layout because only one connector remains in the published system structure.
 - Renders one ready CCS connector in Hungarian.
 - Run with `npm run screenshot:minimal`.
-- Writes `output/screenshots/minimal-single-ready-hu.png`.
+- Writes `output/screenshots/single-ready-hu.png`.
+
+### `single-charging`
+
+- Uses the validated `dual_charging.json` fixture normalization.
+- Keeps only satellite 1, connector 2 in the system structure, routing, and transient state publications.
+- Run with `npm run screenshot:single-charging`.
+- Writes `output/screenshots/single-charging-hu.png` after panel-ui is available and the rendered layout is verified.
 
 ### `dual-charging`
 
@@ -171,14 +179,16 @@ Five scenarios are implemented:
 - Renders unnamed connector 1 ready and connector 2 charging at 38 kW and 19 percent SoC.
 - Renders Hungarian status labels. The instruction remains English because the fixture playlist contains only an English translation.
 - Run with `npm run screenshot:dual-charging`.
-- Writes `output/screenshots/minimal-dual-charging-hu.png`.
+- Writes `output/screenshots/dual-charging-hu.png`.
 
-### `single-charging`
+### `reference-charging`
 
-- Uses the validated `dual_charging.json` fixture normalization.
-- Keeps only satellite 1, connector 2 in the system structure, routing, and transient state publications.
-- Run with `npm run screenshot:single-charging`.
-- Writes `output/screenshots/minimal-single-charging-hu.png` after panel-ui is available and the rendered layout is verified.
+- Derives the reference state from the verified `single-charging` scenario.
+- Renders 21 percent SoC, 7.2 kW, 0.73 kWh, 400 V, vehicle limitation, mobile QR, simulation mode, and the stop action.
+- Reproduces the reference header with pricing enabled, EUR currency, and the long connector label.
+- Validates that the QR SVG occupies 119 x 119 pixels. Its encoded content and module pattern are intentionally ignored because they do not affect the layout check.
+- Run with `npm run screenshot:reference-charging`.
+- Writes `output/screenshots/reference-charging-hu.png`.
 
 ### `triple-ccs-charging`
 
@@ -201,15 +211,6 @@ Before adding more triple charging scenarios, confirm with a tester:
 - Whether representative MQTT recordings can be captured for each supported combination.
 
 Keep future scenarios explicit about position and combination. Suggested names are `triple-chademo-charging`, `triple-ac-charging`, `triple-dc-charging`, and `triple-all-charging`. Do not create them by relabeling the CCS payload; use recorded connector-specific states or validate equivalent synthetic payloads against the full stack.
-
-### `reference-charging`
-
-- Derives the reference state from the verified `single-charging` scenario.
-- Renders 21 percent SoC, 7.2 kW, 0.73 kWh, 400 V, vehicle limitation, mobile QR, simulation mode, and the stop action.
-- Reproduces the reference header with pricing enabled, EUR currency, and the long connector label.
-- Validates that the QR SVG occupies 119 x 119 pixels. Its encoded content and module pattern are intentionally ignored because they do not affect the layout check.
-- Run with `npm run screenshot:reference-charging`.
-- Writes `output/screenshots/minimal-reference-charging-hu.png`.
 
 The old charging fixture needed compatibility adjustments for the current panel and dual-stack configuration:
 
@@ -264,14 +265,14 @@ The implementation also:
 - Reduced the system structure and static routing to satellite 1, connector 2.
 - Published only the transient state topic `kempower/panel/state/1/2`; connector 1 is not replayed.
 - Captured and verified a 1024 x 600 full-width charging layout showing only connector 2 at 38 kW and 19 percent SoC.
-- Saved the result as `output/screenshots/minimal-single-charging-hu.png`.
+- Saved the result as `output/screenshots/single-charging-hu.png`.
 
 ### Phase 4: reproduce the reference target - complete
 
 - Set 21 percent SoC, 7.2 kW, 0.73 kWh, and retained the fixture's 400 V value.
 - Reproduced vehicle limitation, mobile QR, simulation mode, the stop action, pricing, and the long connector label.
 - Verified the QR geometry at 119 x 119 pixels while intentionally ignoring its encoded content.
-- Captured the reproduced layout at 1024 x 600 as `output/screenshots/minimal-reference-charging-hu.png`.
+- Captured the reproduced layout at 1024 x 600 as `output/screenshots/reference-charging-hu.png`.
 
 ### Phase 5: automate layout checks - complete
 
@@ -305,7 +306,7 @@ The initial 20-capture matrix proved the analysis workflow but was not represent
 
 The expanded 100-capture matrix completed successfully for the original four scenarios, confirming that every configured language can be selected and rendered in those scenarios. `triple-ccs-charging` was added afterward and has been reviewed only in English and Hungarian, although the runner now plans all 125 combinations.
 
-The expanded baseline found additional language-specific intersections: six available-state translations touch the CCS plug in `dual-charging`; Hungarian, Dutch, and Polish charging headings touch the details button; and Lithuanian vehicle-limit text reaches the QR area. The complete counts and classifications are recorded in [COVERAGE.md](COVERAGE.md).
+The expanded baseline found additional language-specific detector results: six available-state translations reach the CCS plug bounds in `dual-charging`; the Hungarian charging heading visibly intersects the details button; Dutch and Polish produce non-visible shadow/edge contacts; and Lithuanian vehicle-limit text reaches the QR area. The complete counts and classifications are recorded in [COVERAGE.md](COVERAGE.md).
 
 The initial language and state feasibility inventory is maintained in [COVERAGE.md](COVERAGE.md).
 

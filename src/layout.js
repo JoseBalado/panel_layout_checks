@@ -65,8 +65,8 @@ export function measureLayout() {
             .trim();
     }
 
-    function textBounds(element) {
-        const rectangles = [...element.childNodes]
+    function textRectangles(element) {
+        return [...element.childNodes]
             .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
             .flatMap((node) => {
                 const range = document.createRange();
@@ -74,6 +74,10 @@ export function measureLayout() {
                 return [...range.getClientRects()];
             })
             .filter((rect) => rect.width > 0 && rect.height > 0);
+    }
+
+    function textBounds(element) {
+        const rectangles = textRectangles(element);
 
         if (rectangles.length === 0) {
             return undefined;
@@ -84,6 +88,35 @@ export function measureLayout() {
         const right = Math.max(...rectangles.map((rect) => rect.right));
         const bottom = Math.max(...rectangles.map((rect) => rect.bottom));
         return boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left });
+    }
+
+    function textInkBounds(element, bounds) {
+        const style = globalThis.getComputedStyle(element);
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const metrics = context.measureText(directText(element));
+        const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+        if (!inkHeight || inkHeight >= bounds.height) {
+            return bounds;
+        }
+
+        const inkRectangles = textRectangles(element).map((rect) => {
+            const top = rect.top + Math.max(0, (rect.height - inkHeight) / 2);
+            return { top, bottom: top + Math.min(inkHeight, rect.height) };
+        });
+        const top = Math.min(...inkRectangles.map((rect) => rect.top));
+        const bottom = Math.max(...inkRectangles.map((rect) => rect.bottom));
+        return boundsOf({
+            x: bounds.left,
+            y: top,
+            width: bounds.width,
+            height: inkHeight,
+            top,
+            right: bounds.right,
+            bottom,
+            left: bounds.left,
+        });
     }
 
     function intersection(first, second) {
@@ -148,12 +181,14 @@ export function measureLayout() {
         .filter((element) => directText(element) && isVisible(element))
         .map((element, index) => {
             const style = globalThis.getComputedStyle(element);
+            const bounds = textBounds(element);
             return {
                 id: `text-${index + 1}`,
                 type: 'text',
                 locator: createLocator(element),
                 text: directText(element),
-                bounds: textBounds(element),
+                bounds,
+                inkBounds: bounds && textInkBounds(element, bounds),
                 clientSize: { width: element.clientWidth, height: element.clientHeight },
                 scrollSize: { width: element.scrollWidth, height: element.scrollHeight },
                 overflow: { x: style.overflowX, y: style.overflowY },
@@ -232,7 +267,7 @@ export function measureLayout() {
                 continue;
             }
 
-            const overlap = intersection(text.bounds, icon.bounds);
+            const overlap = intersection(text.inkBounds, icon.bounds);
             if (!overlap) {
                 continue;
             }

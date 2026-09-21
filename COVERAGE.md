@@ -19,9 +19,9 @@ The original matrix completed all 100 combinations: 25 languages times four scen
 | Scenario | Finding counts | Non-stress findings |
 | --- | --- | --- |
 | `single-ready` | 25 languages with 0 | None |
+| `single-charging` | 21 languages with 0; 4 with 1 | Visible issues in `hu` (heading/button) and `lt` (text/QR); `nl` and `pl` are detector-only shadow/edge contacts |
 | `dual-charging` | 19 languages with 0; 6 with 1 | Available-state text touches the CCS plug in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
-| `single-charging` | 21 languages with 0; 4 with 1 | Charging heading touches the details button in `hu`, `nl`, and `pl`; Lithuanian vehicle-limit text reaches the QR area |
-| `reference-charging` | 21 languages with 3; 4 with 4 | The same `hu`, `nl`, `pl`, and `lt` intersections, plus three intentional long connector-name findings in every language |
+| `reference-charging` | 21 languages with 3; 4 with 4 | The same four raw language-specific results, plus three intentional long connector-name findings in every language; `nl` and `pl` are not visible collisions |
 | `triple-ccs-charging` | `en` has 2; `hu` has 3; 23 languages not yet rendered | The AC supplementary note intersects the plug icon in both reviewed languages; the Hungarian charging heading also reaches the battery graphic |
 
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection.
@@ -33,8 +33,8 @@ The reviewed problems, exact translated text, and colliding UI elements are reco
 | Scenario | Visual state | Reproduction status | Validation status |
 | --- | --- | --- | --- |
 | `single-ready` | One ready CCS connector | Synthetic MQTT from `dual_ready.json` | Verified in all 25 languages |
-| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
 | `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
+| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
 | `reference-charging` | Charging with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
 | `triple-ccs-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Verified in `en` and `hu`; full-stack equivalence not yet checked |
 

@@ -74,6 +74,24 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40C5CS"
+        },
+        {
             "name": "dual-charging",
             "authorizationMethods": [],
             "connectors": [
@@ -98,6 +116,28 @@
             ],
             "expectedVisibleText": ["38", "19"],
             "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "reference-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 7.2,
+                    "connectorId": 2,
+                    "connectorName": "Connector CCS or something",
+                    "energyWh": 730,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 21,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["7.2", "21", "0.73"],
+            "expectedQrSize": 119,
+            "productCode": "T500P40C5CS",
+            "showTariffsInPanel": true,
+            "tariffCurrency": "EUR"
         },
         {
             "name": "triple-ccs-charging",
@@ -129,46 +169,6 @@
             ],
             "expectedVisibleText": ["38", "19"],
             "productCode": "C501P80DC5BSD4"
-        },
-        {
-            "name": "single-charging",
-            "authorizationMethods": [],
-            "connectors": [
-                {
-                    "chargingPowerKw": 38,
-                    "connectorId": 2,
-                    "connectorName": "2",
-                    "maxPowerKw": 40,
-                    "plugType": "CCS",
-                    "plugTypeDetail": "CCS2",
-                    "soc": 19,
-                    "supplementaryNote": "40 kW"
-                }
-            ],
-            "expectedVisibleText": ["38", "19"],
-            "productCode": "T500P40C5CS"
-        },
-        {
-            "name": "reference-charging",
-            "authorizationMethods": [],
-            "connectors": [
-                {
-                    "chargingPowerKw": 7.2,
-                    "connectorId": 2,
-                    "connectorName": "Connector CCS or something",
-                    "energyWh": 730,
-                    "maxPowerKw": 40,
-                    "plugType": "CCS",
-                    "plugTypeDetail": "CCS2",
-                    "soc": 21,
-                    "supplementaryNote": "40 kW"
-                }
-            ],
-            "expectedVisibleText": ["7.2", "21", "0.73"],
-            "expectedQrSize": 119,
-            "productCode": "T500P40C5CS",
-            "showTariffsInPanel": true,
-            "tariffCurrency": "EUR"
         }
     ]
 }

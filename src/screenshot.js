@@ -176,8 +176,8 @@ if (!captureOnly) {
 const transientPublicationInterval = captureOnly ? undefined : setInterval(publishTransientMessages, 500);
 
 const browser = await puppeteer.launch({ headless: true });
-const captureLabel = captureOnly ? 'full' : 'minimal';
-const outputPath = path.join(screenshotDirectory, `${captureLabel}-${scenario.name}-${language}.png`);
+const screenshotName = captureOnly ? `full-${scenario.name}-${language}.png` : `${scenario.name}-${language}.png`;
+const outputPath = path.join(screenshotDirectory, screenshotName);
 
 try {
     await mkdir(screenshotDirectory, { recursive: true });

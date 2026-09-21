@@ -29,7 +29,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
 | 2 | `dual-ready` | Two available connectors | Missing, add next | Start from `dual_ready.json`; normalize both connectors and station metadata to a current supported dual configuration, then compare with the equivalent full stack |
 | 3 | `triple-ready` | Three available connectors | Missing | Start from `triple_ready.json`; first verify that its connector types, names, power values, and product code still represent a supported station |
-| 4 | `single-charging` | One charging CCS2 connector | Reviewed in 25 languages | Derived from the validated charging recording; four language-specific findings are recorded |
+| 4 | `single-charging` | One charging CCS2 connector | Reviewed in 25 languages | Derived from the validated charging recording; four detector findings are recorded, two visibly confirmed |
 | 5 | `dual-charging` | Left ready, right charging | Reviewed in 25 languages | It does not cover the mirrored position or both connectors charging |
 | 6 | `single-preparing` | Connected/authorized but not yet charging | Missing | Trace and record a representative active-session transition; do not fabricate authorization fields without validating the rendered path |
 | 7 | `single-ended` | Completed charging session | Missing | Obtain or build a validated completed-session payload including the fields used by receipt and payment content |
