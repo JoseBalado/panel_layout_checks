@@ -166,14 +166,33 @@ export function measureLayout() {
             const right = Math.min(width, Math.ceil(overlap.right - imageBounds.left));
             const bottom = Math.min(height, Math.ceil(overlap.bottom - imageBounds.top));
             const pixels = context.getImageData(left, top, right - left, bottom - top).data;
+            const cornerPixels = [
+                context.getImageData(0, 0, 1, 1).data,
+                context.getImageData(width - 1, 0, 1, 1).data,
+                context.getImageData(0, height - 1, 1, 1).data,
+                context.getImageData(width - 1, height - 1, 1, 1).data,
+            ];
+            const background =
+                element.naturalWidth > 1 &&
+                element.naturalHeight > 1 &&
+                cornerPixels.every((pixel) =>
+                    pixel.every((channel, channelIndex) => channel === cornerPixels[0][channelIndex])
+                ) &&
+                cornerPixels[0][3] === 255 &&
+                cornerPixels[0].slice(0, 3).every((channel) => channel >= 250)
+                ? cornerPixels[0]
+                : undefined;
             for (let index = 3; index < pixels.length; index += 4) {
-                if (pixels[index] > 0) {
+                const pixelStart = index - 3;
+                const matchesBackground =
+                    background && background.every((channel, channelIndex) => channel === pixels[pixelStart + channelIndex]);
+                if (pixels[index] > 0 && !matchesBackground) {
                     return { intersects: true };
                 }
             }
             return { intersects: false };
         } catch {
-            return { intersects: false, failure: 'image-pixel-inspection-failed' };
+            return { intersects: true, pixelInspection: 'unavailable' };
         }
     }
 
@@ -273,20 +292,13 @@ export function measureLayout() {
             }
 
             const inspection = inspectPaintedImagePixels(iconElement, overlap);
-            if (inspection.failure === 'image-pixel-inspection-failed') {
-                findings.push({
-                    id: `finding-${findings.length + 1}`,
-                    type: 'asset-loading-failure',
-                    elementIds: [icon.id],
-                    bounds: icon.bounds,
-                    reason: inspection.failure,
-                });
-            } else if (inspection.intersects) {
+            if (inspection.intersects) {
                 findings.push({
                     id: `finding-${findings.length + 1}`,
                     type: 'text-icon-intersection',
                     elementIds: [text.id, icon.id],
                     bounds: overlap,
+                    ...(inspection.pixelInspection && { pixelInspection: inspection.pixelInspection }),
                 });
             }
         }

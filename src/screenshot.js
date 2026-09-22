@@ -2,12 +2,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
+import { updateScenarioFindings } from './findings.js';
 import { drawLayoutAnnotations, measureLayout } from './layout.js';
 import { publishMessage } from './mqtt.js';
 import { createScenarioPublications } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
+const findingsDirectory = path.join(projectDirectory, 'findings');
 const screenshotDirectory = path.join(projectDirectory, 'output', 'screenshots');
 const reportDirectory = path.join(projectDirectory, 'output', 'reports');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
@@ -75,12 +77,13 @@ async function waitForScenario(page) {
             if (name === 'single-ready') {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
-            const selector =
-                name === 'dual-charging'
-                    ? 'app-dual-charging'
-                                        : name === 'triple-ccs-charging'
-                      ? 'app-triple-panel'
-                      : 'app-charging';
+            const selector = name.startsWith('dual-')
+                ? name === 'dual-ready'
+                    ? 'app-dual-ready'
+                    : 'app-dual-charging'
+                : name === 'triple-ccs-charging'
+                  ? 'app-triple-panel'
+                  : 'app-charging';
             return [...document.querySelectorAll(selector)].some((element) => {
                 const isVisible = !element.classList.contains('hidden');
                 return isVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
@@ -175,7 +178,10 @@ if (!captureOnly) {
 
 const transientPublicationInterval = captureOnly ? undefined : setInterval(publishTransientMessages, 500);
 
-const browser = await puppeteer.launch({ headless: true });
+const browser = await puppeteer.launch({
+    headless: true,
+    args: ['--disable-web-security'],
+});
 const screenshotName = captureOnly ? `full-${scenario.name}-${language}.png` : `${scenario.name}-${language}.png`;
 const outputPath = path.join(screenshotDirectory, screenshotName);
 
@@ -222,8 +228,10 @@ try {
             path: annotatedPath,
             clip: { x: 0, y: 0, ...configuration.viewport },
         });
+        const findingsPath = await updateScenarioFindings(report, findingsDirectory);
         console.log(`Layout report saved: ${reportPath} (${measurement.findings.length} findings)`);
         console.log(`Annotated screenshot saved: ${annotatedPath}`);
+        console.log(`Findings summary updated: ${findingsPath} (${language})`);
     }
 } finally {
     clearInterval(transientPublicationInterval);

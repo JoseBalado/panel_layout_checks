@@ -9,6 +9,7 @@
         "analyze:matrix": "node src/matrix.js",
         "panel:start": "npm --prefix ../charger-node-mono/projects/services/panel start",
         "screenshot:minimal": "node src/screenshot.js",
+        "screenshot:dual-ready": "node src/screenshot.js --scenario dual-ready",
         "screenshot:dual-charging": "node src/screenshot.js --scenario dual-charging",
         "screenshot:triple-ccs-charging": "node src/screenshot.js --scenario triple-ccs-charging",
         "screenshot:single-charging": "node src/screenshot.js --scenario single-charging",

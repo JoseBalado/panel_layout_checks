@@ -1,6 +1,6 @@
 # Panel layout coverage
 
-This document separates configured coverage from captures that have actually been rendered and reviewed. It is a living inventory for Phase 6, not a claim of complete panel-ui coverage.
+This document separates configured coverage from captures that have actually been rendered and reviewed. It is not a claim of complete panel-ui coverage.
 
 Scenario implementation order is defined in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md). Main user-facing screens take priority over popup expansion.
 
@@ -12,31 +12,39 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Rendered and reviewed | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed all 100 combinations: 25 languages times four scenarios. The new `triple-ccs-charging` scenario has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
+The original matrix completed all 100 combinations: 25 languages times four scenarios. Under the current detector, `single-ready` and `dual-ready` have been rerun in all 25 languages. `dual-ready` is not full-stack-equivalent yet. `triple-ccs-charging` has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
 
-## Expanded language baseline
+## Current analysis status
 
 | Scenario | Finding counts | Non-stress findings |
 | --- | --- | --- |
 | `single-ready` | 25 languages with 0 | None |
-| `single-charging` | 21 languages with 0; 4 with 1 | Visible issues in `hu` (heading/button) and `lt` (text/QR); `nl` and `pl` are detector-only shadow/edge contacts |
-| `dual-charging` | 19 languages with 0; 6 with 1 | Available-state text touches the CCS plug in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
-| `reference-charging` | 21 languages with 3; 4 with 4 | The same four raw language-specific results, plus three intentional long connector-name findings in every language; `nl` and `pl` are not visible collisions |
-| `triple-ccs-charging` | `en` has 2; `hu` has 3; 23 languages not yet rendered | The AC supplementary note intersects the plug icon in both reviewed languages; the Hungarian charging heading also reaches the battery graphic |
+| `dual-ready` | 25 languages with 0 | None; remote playlist pixels were inspected and opaque white image padding was excluded |
+| `single-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found candidates in `hu`, `nl`, `pl`, and `lt` |
+| `dual-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found available-state candidates in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
+| `reference-charging` | Current `hu` recheck has 4; other languages pending rerun | Long connector-name stress findings plus Hungarian heading/button intersection |
+| `triple-ccs-charging` | Previous `en` and `hu` baseline; current generated summary pending rerun | Previously found AC note/plug candidates and a Hungarian heading/battery candidate |
 
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection.
 
-The reviewed problems, exact translated text, and colliding UI elements are recorded separately in [LAYOUT_FINDINGS.md](LAYOUT_FINDINGS.md).
+The latest detector output for each analyzed language is generated under `findings/<scenario>.md`. It is not a human-reviewed issue list.
+
+## Reference target review
+
+`references/reference-charging-hu.png` is the original 720 x 422 visual target. A fresh current-tool capture at 1024 x 600 reproduced its intended Hungarian composition: 21 percent SoC, 7.2 kW, 0.73 kWh, tariff header, vehicle limitation, mobile QR, simulation label, 400 V badge, and stop action. The capture also verified the QR geometry at 119 x 119 pixels.
+
+The reference is not suitable for byte-for-byte or full-frame pixel comparison because it is resized and its QR payload differs. It remains useful as a reviewed visual target. The current detector reports four candidates in the fresh capture: one long-name clipping result, two long-name/icon intersections, and the Hungarian heading/details-button intersection. See [findings/reference-charging.md](findings/reference-charging.md) for the generated result.
 
 ## Existing scenarios
 
 | Scenario | Visual state | Reproduction status | Validation status |
 | --- | --- | --- | --- |
 | `single-ready` | One ready CCS connector | Synthetic MQTT from `dual_ready.json` | Verified in all 25 languages |
-| `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
-| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
-| `reference-charging` | Charging with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Verified in all 25 languages |
-| `triple-ccs-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Verified in `en` and `hu`; full-stack equivalence not yet checked |
+| `dual-ready` | Two ready CCS2 connectors | Synthetic MQTT from `dual_ready.json` | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
+| `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
+| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
+| `reference-charging` | Charging with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the reference; other languages pending rerun |
+| `triple-ccs-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Historical `en`/`hu` baseline; current detector rerun pending; full-stack equivalence not checked |
 
 ## State feasibility inventory
 
@@ -45,7 +53,7 @@ The reviewed problems, exact translated text, and colliding UI elements are reco
 | State or surface | Known control path | Current classification | Next evidence needed |
 | --- | --- | --- | --- |
 | Single ready | One connector in system structure plus a ready connector state | Directly reproducible and reviewed in 25 languages | Add publication tests for structure filtering and explicit metadata |
-| Dual ready | Two connectors in system structure plus two ready states | Missing; recorded `dual_ready.json` is available | Normalize to a current supported dual configuration, compare with the full stack, then run 25 languages |
+| Dual ready | Two connectors in system structure plus two ready states | Directly reproducible from `dual_ready.json`; rendered in 25 languages | Compare with an equivalent dual full-stack configuration when available |
 | Triple ready | Three connectors in system structure plus three ready states | Missing; recorded `triple_ready.json` is available | Verify fixture metadata and product configuration, compare if uncertain, then run 25 languages |
 | Single charging | One connector in system structure plus a charging state | Directly reproducible and reviewed in 25 languages | Add publication tests and retain known language findings |
 | Dual ready plus charging | Per-side state selected independently by the dual panel | Right-side charging baseline reviewed in 25 languages | Validate mirrored or simultaneous combinations before adding them |
@@ -71,12 +79,4 @@ The reviewed problems, exact translated text, and colliding UI elements are reco
 | Playlist/custom content | Playlist configuration and optional online content | Fixture dependent | Separate local deterministic media from network-dependent content |
 | Time-based transitions and popup expiry | Navigation delays, idle reset, and popup timers | Sequence driven | Add deterministic waits or browser interaction where layout changes materially |
 
-## Working rules
-
-- Do not count a configured or dry-run combination as verified coverage.
-- Compare synthetic and full-stack captures whenever the synthetic state may omit a dependency or transition.
-- Prefer representative high-risk states over every theoretical field combination.
-- Name multi-connector scenarios for the charging position or combination they actually cover; do not use `triple-charging` as an umbrella label.
-- Do not synthesize AC or ChaDeMo charging by relabeling the existing CCS charging payload.
-- Keep known findings visible until the expanded baseline supports a product-level fix.
-- Do not make findings fail CI until expected findings and detector exclusions have been reviewed across representative coverage.
+Validation and scenario-selection rules are defined in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).

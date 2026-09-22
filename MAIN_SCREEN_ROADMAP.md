@@ -2,7 +2,7 @@
 
 This is the primary development roadmap for panel layout checks. The first goal is representative coverage of the screens users normally see. Secondary popups and exhaustive edge combinations come after the main-screen baseline.
 
-Use [COVERAGE.md](COVERAGE.md) for the complete tested/not-tested inventory and [LAYOUT_FINDINGS.md](LAYOUT_FINDINGS.md) for reviewed layout problems.
+Use [COVERAGE.md](COVERAGE.md) for the complete tested/not-tested inventory. Analyzed captures update their language section under `findings/<scenario>.md` automatically.
 
 ## Concepts
 
@@ -27,16 +27,16 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | Order | Scenario | Main screen | Status | Source and next evidence |
 | --- | --- | --- | --- | --- |
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
-| 2 | `dual-ready` | Two available connectors | Missing, add next | Start from `dual_ready.json`; normalize both connectors and station metadata to a current supported dual configuration, then compare with the equivalent full stack |
+| 2 | `dual-ready` | Two available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Current detector reports zero findings; equivalent dual full-stack comparison remains pending |
 | 3 | `triple-ready` | Three available connectors | Missing | Start from `triple_ready.json`; first verify that its connector types, names, power values, and product code still represent a supported station |
-| 4 | `single-charging` | One charging CCS2 connector | Reviewed in 25 languages | Derived from the validated charging recording; four detector findings are recorded, two visibly confirmed |
-| 5 | `dual-charging` | Left ready, right charging | Reviewed in 25 languages | It does not cover the mirrored position or both connectors charging |
+| 4 | `single-charging` | One charging CCS2 connector | Implemented; current detector rerun pending | Derived from the validated charging recording |
+| 5 | `dual-charging` | Left ready, right charging | Implemented; current detector rerun pending | It does not cover the mirrored position or both connectors charging |
 | 6 | `single-preparing` | Connected/authorized but not yet charging | Missing | Trace and record a representative active-session transition; do not fabricate authorization fields without validating the rendered path |
 | 7 | `single-ended` | Completed charging session | Missing | Obtain or build a validated completed-session payload including the fields used by receipt and payment content |
 | 8 | Connector unavailable | Ready layout with one unavailable or disabled connector | Missing | Record representative disabled reasons and verify which are user-visible and translated |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
-| 11 | Triple CCS charging | Triple layout with right-side CCS charging | Reviewed only in English and Hungarian | Complete the remaining languages after the simpler triple-ready baseline is established |
+| 11 | Triple CCS charging | Triple layout with right-side CCS charging | Implemented; current detector rerun pending | Complete the matrix after the simpler triple-ready baseline is established |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
 
@@ -73,21 +73,19 @@ Apply these rules to every scenario:
 6. Do not create a charging state for one plug type by relabeling another plug type's payload.
 7. Treat a configured or dry-run matrix entry as unverified until screenshots are rendered and reviewed.
 
-For `dual-ready`, the current dual-charging baseline suggests the normalization candidate: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. Confirm those values against an equivalent current full-stack ready state before adopting them; do not assume the old fixture's CHAdeMO/CCS names and power range are current.
+For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states, but the local full stack currently exposes only one CCS connector, so the equivalent dual comparison remains pending.
 
 ## Immediate work
 
-1. Add publication tests for `single-ready` to lock down its one-output structure, one route, one state topic, connector metadata, language settings, QR setting, authorization setting, and product code.
-2. Add `dual-ready` from the recorded ready fixture with explicit current dual-station metadata.
-3. Render and compare `dual-ready` in English against an equivalent full-stack state.
-4. After equivalence is established, run and review all 25 languages and record findings.
-5. Add `triple-ready`, confirm its product code, connector types, names, and power values with a tester or equivalent full-stack station, then establish its language baseline.
-6. Continue through preparing, ended, unavailable, maintenance, and authorization states in the priority order above.
+1. Add `triple-ready`, confirm its product code, connector types, names, power values, playlist image references, and routing from `triple_ready.json`, then establish its language baseline.
+2. Add the missing `single-ready` publication test for structure filtering and explicit metadata.
+3. Compare `dual-ready` with an equivalent dual full-stack state when that configuration is available.
+4. Continue through preparing, ended, unavailable, maintenance, and authorization states in the priority order above.
 
 Popup work, including `ChargingDetails`, should wait until these primary screens have representative coverage.
 
 ### Next-session starting point
 
-Start in `test/scenario.test.js` by adding a `single-ready` publication test. Assert one output, one matching static route, only topic `kempower/panel/state/1/2`, plug type `CCS`, connector name `2`, `40 kW` values, requested language configuration, disabled QR and authorization, and product code `T500P40C5CS`. The source ready state has no `plugTypeDetail`; decide and validate whether future normalized scenarios should set `CCS2` explicitly rather than silently asserting it.
+Implement `triple-ready` from `triple_ready.json`. First inspect and document its three connector types, positions, names, power values, product code, routes, and playlist image URLs; do not silently inherit stale fixture metadata. Add a focused publication test before opening Chromium.
 
-Once that test passes, add `dual-ready`; do not begin with popup or product-layout changes. Record new visual findings in [LAYOUT_FINDINGS.md](LAYOUT_FINDINGS.md), and update [COVERAGE.md](COVERAGE.md) only after captures are rendered and reviewed.
+Then render English and compare the result with the fixture's intended triple-ready state or an equivalent full-stack state. If equivalent hardware is unavailable, label it fixture-dependent as with `dual-ready`. Only then run all 25 languages and update [COVERAGE.md](COVERAGE.md). Do not begin popup or product-layout changes first.

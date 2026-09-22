@@ -4,6 +4,7 @@ import path from 'node:path';
 const FIXTURE_DIRECTORY = 'projects/tools/panel-screenshot/recordedStates';
 const FIXTURE_FILES = {
     'dual-charging': 'dual_charging.json',
+    'dual-ready': 'dual_ready.json',
     'reference-charging': 'dual_charging.json',
     'single-charging': 'dual_charging.json',
     'single-ready': 'dual_ready.json',
@@ -46,24 +47,50 @@ function configureLanguage(displayController, language) {
     }
 }
 
-function configureState(state, scenario, language) {
+function configureReadyState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const settings = configuredState.settings;
     const session = configuredState.session;
+    const connector = scenario.connectors
+        ? scenario.connectors.find(({ connectorId }) => connectorId === session.connectorId)
+        : scenario;
+
+    if (!connector) {
+        throw new Error(`ready connector configuration was not found: ${session.connectorId}`);
+    }
 
     configureLanguage(settings.DisplayCtrlr, language);
     settings.DisplayCtrlr.MobileQrCodeEnabled = scenario.mobileQrCode;
     settings.DisplayCtrlr.ShowPlugTypeIcon = scenario.plugTypeIcon;
     settings.AuthCtrlr.Enabled = scenario.authorizationMethods.length > 0;
     settings.AuthCtrlr.AllowedAuthenticationMethods = scenario.authorizationMethods.join(', ');
-    settings.DisplayMessageCtrlr.Number = scenario.connectorName;
-    settings.DisplayMessageCtrlr.SupplementaryNote = scenario.supplementaryNote;
+    settings.DisplayMessageCtrlr.Number = connector.connectorName;
+    settings.DisplayMessageCtrlr.SupplementaryNote = connector.supplementaryNote;
 
-    session.maxPowerkW = scenario.maxPowerKw;
-    session.maxPowerkWPresent = scenario.maxPowerKw;
-    session.maxPowerKwWithoutDynamicLimit = scenario.maxPowerKw;
+    session.actualEVSEId = connector.connectorId;
+    session.plugType = connector.plugType;
+    session.plugTypeDetail = connector.plugTypeDetail;
+    session.maxPowerkW = connector.maxPowerKw;
+    session.maxPowerkWPresent = connector.maxPowerKw;
+    session.maxPowerKwWithoutDynamicLimit = connector.maxPowerKw;
 
     return configuredState;
+}
+
+function configureDualSystemStructure(systemStructure, scenario) {
+    const structure = structuredClone(systemStructure);
+    for (const output of structure.outputs) {
+        for (const connector of output.connectors || []) {
+            const configuredConnector = scenario.connectors.find(
+                ({ connectorId }) => connectorId === connector.connector && connector.satellite === 1
+            );
+            if (!configuredConnector) {
+                throw new Error(`system structure connector configuration was not found: ${connector.connector}`);
+            }
+            connector.type = configuredConnector.plugType.toLowerCase();
+        }
+    }
+    return structure;
 }
 
 function configureChargingState(state, scenario, language) {
@@ -134,8 +161,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
-        states = [configureState(sourceState, scenario, language)];
+        states = [configureReadyState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.name === 'dual-ready') {
+        states = fixture.states.map((state) => configureReadyState(state, scenario, language));
+        systemStructure = configureDualSystemStructure(fixture.systemStructure, scenario);
     } else if (scenario.name === 'single-charging' || scenario.name === 'reference-charging') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {

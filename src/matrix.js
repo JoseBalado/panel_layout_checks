@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
 const screenshotScript = path.join(projectDirectory, 'src', 'screenshot.js');
+const panelDirectory = path.resolve(projectDirectory, '../charger-node-mono/projects/services/panel');
 const dryRun = process.argv.includes('--dry-run');
 const scenarioIndex = process.argv.indexOf('--scenario');
 const scenarioName = scenarioIndex === -1 ? undefined : process.argv[scenarioIndex + 1];
@@ -45,13 +46,67 @@ function runCapture({ scenario, language }) {
     });
 }
 
-console.log(`Layout matrix: ${combinations.length} captures`);
-for (const [index, combination] of combinations.entries()) {
-    const label = `${combination.scenario}/${combination.language}`;
-    console.log(`[${index + 1}/${combinations.length}] ${dryRun ? 'Would run' : 'Running'} ${label}`);
-    if (!dryRun) {
-        await runCapture(combination);
+async function panelIsAvailable() {
+    try {
+        const response = await fetch(configuration.panelUrl, { signal: AbortSignal.timeout(1_000) });
+        return response.ok;
+    } catch {
+        return false;
     }
+}
+
+const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function startPanel() {
+    console.log(`Panel is not available at ${configuration.panelUrl}; starting panel-ui...`);
+    const child = spawn('npm', ['start'], {
+        cwd: panelDirectory,
+        detached: process.platform !== 'win32',
+        stdio: 'inherit',
+    });
+
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+        if (await panelIsAvailable()) {
+            console.log(`Panel is ready at ${configuration.panelUrl}`);
+            return child;
+        }
+        if (child.exitCode !== null) {
+            throw new Error(`panel-ui exited before becoming available (exit code ${child.exitCode})`);
+        }
+        await delay(1_000);
+    }
+
+    stopPanel(child);
+    throw new Error(`panel-ui did not become available at ${configuration.panelUrl} within 120 seconds`);
+}
+
+function stopPanel(child) {
+    if (!child || child.exitCode !== null) {
+        return;
+    }
+    if (process.platform === 'win32') {
+        child.kill('SIGTERM');
+    } else {
+        process.kill(-child.pid, 'SIGTERM');
+    }
+}
+
+console.log(`Layout matrix: ${combinations.length} captures`);
+let panelProcess;
+try {
+    if (!dryRun && !(await panelIsAvailable())) {
+        panelProcess = await startPanel();
+    }
+
+    for (const [index, combination] of combinations.entries()) {
+        const label = `${combination.scenario}/${combination.language}`;
+        console.log(`[${index + 1}/${combinations.length}] ${dryRun ? 'Would run' : 'Running'} ${label}`);
+        if (!dryRun) {
+            await runCapture(combination);
+        }
+    }
+} finally {
+    stopPanel(panelProcess);
 }
 
 console.log(`Layout matrix ${dryRun ? 'plan complete' : 'complete'}`);

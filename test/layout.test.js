@@ -108,6 +108,35 @@ test('ignores transparent image pixels while retaining intersections with painte
     }
 });
 
+test('ignores uniform opaque image padding while retaining foreground intersections', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; font: 20px monospace; }
+                #padding-only { left: 10px; top: 20px; }
+                #foreground-hit { left: 140px; top: 20px; }
+                #opaque-icon { left: 40px; top: 20px; width: 120px; height: 30px; }
+            </style>
+            <div id="padding-only">Clear</div>
+            <div id="foreground-hit">Hit</div>
+            <img id="opaque-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Crect width='120' height='30' fill='white'/%3E%3Crect x='80' width='30' height='30' fill='black'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const intersectingTextLocators = report.findings
+            .filter(({ type }) => type === 'text-icon-intersection')
+            .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
+
+        assert.deepEqual(intersectingTextLocators, ['#foreground-hit']);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores line-box contact while retaining visible text ink intersections', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
@@ -183,6 +212,37 @@ test('reports an image load failure instead of a text intersection', async () =>
 
         assert.equal(assetFailure.reason, 'image-load-failed');
         assert.equal(report.findings.some(({ type }) => type === 'text-icon-intersection'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('retains a possible intersection when image pixels cannot be inspected', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; top: 20px; width: 100px; height: 30px; }
+                div { left: 10px; }
+                img { left: 20px; }
+            </style>
+            <div>Collision</div>
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+        await page.evaluate(() => {
+            CanvasRenderingContext2D.prototype.getImageData = () => {
+                throw new DOMException('Canvas is tainted', 'SecurityError');
+            };
+        });
+
+        const report = await page.evaluate(measureLayout);
+        const intersection = report.findings.find(({ type }) => type === 'text-icon-intersection');
+
+        assert.equal(intersection.pixelInspection, 'unavailable');
+        assert.equal(report.findings.some(({ type }) => type === 'asset-loading-failure'), false);
     } finally {
         await browser.close();
     }
