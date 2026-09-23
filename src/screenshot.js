@@ -81,7 +81,7 @@ async function waitForScenario(page) {
                 ? name === 'dual-ready'
                     ? 'app-dual-ready'
                     : 'app-dual-charging'
-                : name === 'triple-ccs-charging'
+                : name.startsWith('triple-')
                   ? 'app-triple-panel'
                   : 'app-charging';
             return [...document.querySelectorAll(selector)].some((element) => {
@@ -213,7 +213,7 @@ try {
     if (analyze) {
         const measurement = await page.evaluate(measureLayout);
         const report = {
-            schemaVersion: 1,
+            schemaVersion: 2,
             scenario: scenario.name,
             language,
             viewport: configuration.viewport,

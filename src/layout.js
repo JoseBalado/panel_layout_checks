@@ -1,6 +1,7 @@
 export function measureLayout() {
     const overflowTolerance = 1;
     const intersectionTolerance = 1;
+    const paintedPixelTolerance = 8;
 
     function boundsOf(rect) {
         return {
@@ -65,6 +66,20 @@ export function measureLayout() {
             .trim();
     }
 
+    function renderedText(element, style) {
+        const text = directText(element);
+        if (style.textTransform === 'uppercase') {
+            return text.toLocaleUpperCase();
+        }
+        if (style.textTransform === 'lowercase') {
+            return text.toLocaleLowerCase();
+        }
+        if (style.textTransform === 'capitalize') {
+            return text.replace(/\b\p{L}/gu, (character) => character.toLocaleUpperCase());
+        }
+        return text;
+    }
+
     function textRectangles(element) {
         return [...element.childNodes]
             .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
@@ -95,27 +110,35 @@ export function measureLayout() {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const metrics = context.measureText(directText(element));
+        const metrics = context.measureText(renderedText(element, style));
         const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
         if (!inkHeight || inkHeight >= bounds.height) {
             return bounds;
         }
 
-        const inkRectangles = textRectangles(element).map((rect) => {
+        const rectangles = textRectangles(element);
+        const inkRectangles = rectangles.map((rect) => {
             const top = rect.top + Math.max(0, (rect.height - inkHeight) / 2);
             return { top, bottom: top + Math.min(inkHeight, rect.height) };
         });
+        const singleLineRectangle = rectangles.length === 1 ? rectangles[0] : undefined;
+        const left = singleLineRectangle
+            ? Math.max(singleLineRectangle.left, singleLineRectangle.left - metrics.actualBoundingBoxLeft)
+            : bounds.left;
+        const right = singleLineRectangle
+            ? Math.min(singleLineRectangle.right, singleLineRectangle.left + metrics.actualBoundingBoxRight)
+            : bounds.right;
         const top = Math.min(...inkRectangles.map((rect) => rect.top));
         const bottom = Math.max(...inkRectangles.map((rect) => rect.bottom));
         return boundsOf({
-            x: bounds.left,
+            x: left,
             y: top,
-            width: bounds.width,
+            width: right - left,
             height: inkHeight,
             top,
-            right: bounds.right,
+            right,
             bottom,
-            left: bounds.left,
+            left,
         });
     }
 
@@ -139,7 +162,40 @@ export function measureLayout() {
         );
     }
 
-    function inspectPaintedImagePixels(element, overlap) {
+    function renderTextPixels(element, imageBounds, width, height) {
+        const rectangles = textRectangles(element);
+        if (rectangles.length !== 1) {
+            return undefined;
+        }
+
+        const style = globalThis.getComputedStyle(element);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        context.letterSpacing = style.letterSpacing;
+        context.wordSpacing = style.wordSpacing;
+
+        const text = renderedText(element, style);
+        const metrics = context.measureText(text);
+        const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+        if (!inkHeight) {
+            return undefined;
+        }
+
+        const rectangle = rectangles[0];
+        const inkTop = rectangle.top + Math.max(0, (rectangle.height - inkHeight) / 2);
+        context.fillStyle = '#000';
+        context.fillText(
+            text,
+            rectangle.left - imageBounds.left,
+            inkTop + metrics.actualBoundingBoxAscent - imageBounds.top
+        );
+        return context.getImageData(0, 0, width, height).data;
+    }
+
+    function inspectPaintedImagePixels(element, textElement, overlap) {
         if (!(element instanceof HTMLImageElement)) {
             return { intersects: true };
         }
@@ -160,6 +216,7 @@ export function measureLayout() {
         try {
             const context = canvas.getContext('2d', { willReadFrequently: true });
             context.drawImage(element, 0, 0, width, height);
+            const textPixels = renderTextPixels(textElement, imageBounds, width, height);
 
             const left = Math.max(0, Math.floor(overlap.left - imageBounds.left));
             const top = Math.max(0, Math.floor(overlap.top - imageBounds.top));
@@ -182,15 +239,38 @@ export function measureLayout() {
                 cornerPixels[0].slice(0, 3).every((channel) => channel >= 250)
                 ? cornerPixels[0]
                 : undefined;
-            for (let index = 3; index < pixels.length; index += 4) {
-                const pixelStart = index - 3;
-                const matchesBackground =
-                    background && background.every((channel, channelIndex) => channel === pixels[pixelStart + channelIndex]);
-                if (pixels[index] > 0 && !matchesBackground) {
-                    return { intersects: true };
+            let paintedPixelCount = 0;
+            let maxAlpha = 0;
+            let maxTextAlpha = 0;
+            for (let row = top; row < bottom; row += 1) {
+                for (let column = left; column < right; column += 1) {
+                    const imagePixelStart = ((row - top) * (right - left) + column - left) * 4;
+                    const textAlpha = textPixels?.[(row * width + column) * 4 + 3];
+                    if (textPixels && textAlpha === 0) {
+                        continue;
+                    }
+                    const imageAlpha = pixels[imagePixelStart + 3];
+                    const matchesBackground =
+                        background &&
+                        background.every(
+                            (channel, channelIndex) => channel === pixels[imagePixelStart + channelIndex]
+                        );
+                    if (imageAlpha > 0 && !matchesBackground) {
+                        paintedPixelCount += 1;
+                        maxAlpha = Math.max(maxAlpha, imageAlpha);
+                        maxTextAlpha = Math.max(maxTextAlpha, textAlpha ?? 255);
+                    }
                 }
             }
-            return { intersects: false };
+            return {
+                intersects: paintedPixelCount > paintedPixelTolerance,
+                imagePixelEvidence: {
+                    paintedPixelCount,
+                    maxAlpha,
+                    maxTextAlpha,
+                    lowOpacityOnly: paintedPixelCount > 0 && maxAlpha <= 16,
+                },
+            };
         } catch {
             return { intersects: true, pixelInspection: 'unavailable' };
         }
@@ -227,7 +307,7 @@ export function measureLayout() {
             const source = element.getAttribute('src') || '';
             const isDecorative =
                 element.classList.contains('background') ||
-                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar|400v_|icon_power\.png$)/.test(source);
+                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar|icon_power\.png$)/.test(source);
             return !isDecorative && isVisible(element);
         })
         .map((element, index) => ({
@@ -291,7 +371,7 @@ export function measureLayout() {
                 continue;
             }
 
-            const inspection = inspectPaintedImagePixels(iconElement, overlap);
+            const inspection = inspectPaintedImagePixels(iconElement, textElement, overlap);
             if (inspection.intersects) {
                 findings.push({
                     id: `finding-${findings.length + 1}`,
@@ -299,6 +379,7 @@ export function measureLayout() {
                     elementIds: [text.id, icon.id],
                     bounds: overlap,
                     ...(inspection.pixelInspection && { pixelInspection: inspection.pixelInspection }),
+                    ...(inspection.imagePixelEvidence && { imagePixelEvidence: inspection.imagePixelEvidence }),
                 });
             }
         }
@@ -308,6 +389,7 @@ export function measureLayout() {
 }
 
 export function drawLayoutAnnotations(findings) {
+    const minimumAnnotationSize = 12;
     const overlay = document.createElement('div');
     overlay.id = 'panel-layout-check-annotations';
     Object.assign(overlay.style, {
@@ -318,14 +400,18 @@ export function drawLayoutAnnotations(findings) {
     });
 
     for (const [index, finding] of findings.entries()) {
+        const width = Math.max(minimumAnnotationSize, finding.bounds.width);
+        const height = Math.max(minimumAnnotationSize, finding.bounds.height);
+        const left = Math.max(0, Math.min(globalThis.innerWidth - width, finding.bounds.left - (width - finding.bounds.width) / 2));
+        const top = Math.max(0, Math.min(globalThis.innerHeight - height, finding.bounds.top - (height - finding.bounds.height) / 2));
         const rectangle = document.createElement('div');
         Object.assign(rectangle.style, {
             position: 'absolute',
             boxSizing: 'border-box',
-            left: `${finding.bounds.left}px`,
-            top: `${finding.bounds.top}px`,
-            width: `${finding.bounds.width}px`,
-            height: `${finding.bounds.height}px`,
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
             border: '3px solid #e0002a',
             background: 'rgba(255, 230, 0, 0.2)',
         });
@@ -334,8 +420,8 @@ export function drawLayoutAnnotations(findings) {
         label.textContent = `${index + 1}: ${finding.type}`;
         Object.assign(label.style, {
             position: 'absolute',
-            left: `${finding.bounds.left}px`,
-            top: `${Math.max(0, finding.bounds.top - 20)}px`,
+            left: `${left}px`,
+            top: `${Math.max(0, top - 20)}px`,
             padding: '2px 4px',
             color: '#fff',
             background: '#e0002a',

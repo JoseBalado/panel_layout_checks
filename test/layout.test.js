@@ -1,7 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import puppeteer from 'puppeteer';
-import { measureLayout } from '../src/layout.js';
+import { drawLayoutAnnotations, measureLayout } from '../src/layout.js';
+
+test('draws a visible rectangle for a narrow finding', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent('<main></main>');
+
+        await page.evaluate(drawLayoutAnnotations, [
+            {
+                type: 'text-icon-intersection',
+                bounds: { left: 97.16, top: 125.5, width: 4.84, height: 20.5 },
+            },
+        ]);
+        const annotation = await page.$eval('#panel-layout-check-annotations > div', (element) => ({
+            left: element.style.left,
+            width: element.style.width,
+            height: element.style.height,
+        }));
+
+        assert.deepEqual(annotation, { left: '93.58px', width: '12px', height: '20.5px' });
+    } finally {
+        await browser.close();
+    }
+});
 
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
@@ -79,6 +104,107 @@ test('ignores decorative image bounds without hiding visible intersections', asy
     }
 });
 
+test('reports text intersecting a voltage badge', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; top: 20px; }
+                div { left: 10px; font: 20px monospace; }
+                img { left: 30px; width: 100px; height: 30px; }
+            </style>
+            <div>Available</div>
+            <img id="voltage-badge" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30'%3E%3Crect width='100' height='30' fill='%2300aaff'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+        const intersection = report.findings.find(({ type }) => type === 'text-icon-intersection');
+
+        assert.ok(intersection);
+        assert.equal(
+            report.elements.find(({ id }) => id === intersection.elementIds[1]).locator,
+            '#voltage-badge'
+        );
+    } finally {
+        await browser.close();
+    }
+});
+
+test('ignores an opaque badge touching only a single-line glyph side bearing', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; top: 20px; }
+                div { left: 10px; font: 40px Arial; text-transform: uppercase; }
+                img { left: 295.5px; width: 100px; height: 50px; }
+            </style>
+            <div>Tilgjengelig</div>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='50'%3E%3Crect width='100' height='50' fill='%2300aaff'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+
+        assert.equal(report.findings.some(({ type }) => type === 'text-icon-intersection'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('ignores painted image pixels that only intersect a gap between glyphs', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; top: 20px; }
+                div { left: 10px; font: 40px monospace; }
+                img { left: 41px; top: 25px; width: 8px; height: 35px; }
+            </style>
+            <div>I I</div>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='35'%3E%3Crect width='8' height='35' fill='%2300aaff'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+
+        assert.equal(report.findings.some(({ type }) => type === 'text-icon-intersection'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('ignores a single-digit painted-pixel contact', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; }
+                div { left: 10px; top: 20px; font: 40px monospace; }
+                img { left: 13px; top: 29px; width: 1px; height: 5px; }
+            </style>
+            <div>I</div>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='5'%3E%3Crect width='1' height='5'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+
+        assert.equal(report.findings.some(({ type }) => type === 'text-icon-intersection'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores transparent image pixels while retaining intersections with painted pixels', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
@@ -98,11 +224,39 @@ test('ignores transparent image pixels while retaining intersections with painte
         await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
 
         const report = await page.evaluate(measureLayout);
-        const intersectingTextLocators = report.findings
-            .filter(({ type }) => type === 'text-icon-intersection')
+        const intersections = report.findings.filter(({ type }) => type === 'text-icon-intersection');
+        const intersectingTextLocators = intersections
             .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
 
         assert.deepEqual(intersectingTextLocators, ['#hit']);
+        assert.equal(intersections[0].imagePixelEvidence.maxAlpha, 255);
+        assert.equal(intersections[0].imagePixelEvidence.lowOpacityOnly, false);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('retains and labels intersections containing only low-opacity image pixels', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; left: 10px; top: 20px; font: 20px monospace; }
+                img { width: 100px; height: 30px; }
+            </style>
+            <div>Collision</div>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30'%3E%3Crect width='100' height='30' fill-opacity='.008'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+        const intersection = report.findings.find(({ type }) => type === 'text-icon-intersection');
+
+        assert.equal(intersection.imagePixelEvidence.lowOpacityOnly, true);
+        assert.equal(intersection.imagePixelEvidence.maxAlpha <= 16, true);
+        assert.equal(intersection.imagePixelEvidence.paintedPixelCount > 0, true);
     } finally {
         await browser.close();
     }

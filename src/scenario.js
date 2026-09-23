@@ -9,6 +9,7 @@ const FIXTURE_FILES = {
     'single-charging': 'dual_charging.json',
     'single-ready': 'dual_ready.json',
     'triple-ccs-charging': 'triple_ready.json',
+    'triple-ready': 'triple_ready.json',
 };
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
@@ -77,7 +78,7 @@ function configureReadyState(state, scenario, language) {
     return configuredState;
 }
 
-function configureDualSystemStructure(systemStructure, scenario) {
+function configureReadySystemStructure(systemStructure, scenario) {
     const structure = structuredClone(systemStructure);
     for (const output of structure.outputs) {
         for (const connector of output.connectors || []) {
@@ -163,9 +164,9 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configureReadyState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (scenario.name === 'dual-ready') {
+    } else if (scenario.name === 'dual-ready' || scenario.name === 'triple-ready') {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
-        systemStructure = configureDualSystemStructure(fixture.systemStructure, scenario);
+        systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
     } else if (scenario.name === 'single-charging' || scenario.name === 'reference-charging') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {

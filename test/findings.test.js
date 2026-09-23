@@ -20,14 +20,20 @@ test('renders factual finding details from referenced report elements', () => {
             {
                 type: 'text-icon-intersection',
                 elementIds: ['text-1', 'icon-1'],
-                pixelInspection: 'unavailable',
+                imagePixelEvidence: { paintedPixelCount: 73, maxAlpha: 2, lowOpacityOnly: true },
+            },
+            {
+                type: 'text-icon-intersection',
+                elementIds: ['text-1', 'icon-1'],
+                imagePixelEvidence: { paintedPixelCount: 223, maxAlpha: 255, lowOpacityOnly: false },
             },
         ])
     );
 
-    assert.match(markdown, /\*\*1 automatic finding\*\*/);
+    assert.match(markdown, /\*\*2 automatic findings\*\*/);
     assert.match(markdown, /`text-icon-intersection`: text `Available` and image `plug_transparent_ccs2\.png`/);
-    assert.match(markdown, /\(pixel inspection unavailable\)/);
+    assert.match(markdown, /\(low-opacity-only image contact: 73 painted pixels, max alpha 2\/255; retained conservatively\)/);
+    assert.match(markdown, /\(visible image contact: 223 painted pixels, max alpha 255\/255\)/);
     assert.match(markdown, /single-ready-hu-annotated\.png/);
 });
 

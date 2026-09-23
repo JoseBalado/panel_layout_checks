@@ -12,7 +12,7 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Rendered and reviewed | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed all 100 combinations: 25 languages times four scenarios. Under the current detector, `single-ready` and `dual-ready` have been rerun in all 25 languages. `dual-ready` is not full-stack-equivalent yet. `triple-ccs-charging` has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
+The original matrix completed all 100 combinations: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, and `triple-ready` have been run in all 25 languages. The dual and triple ready scenarios are not full-stack-equivalent yet. `triple-ccs-charging` has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
 
 ## Current analysis status
 
@@ -20,6 +20,7 @@ The original matrix completed all 100 combinations: 25 languages times four scen
 | --- | --- | --- |
 | `single-ready` | 25 languages with 0 | None |
 | `dual-ready` | 25 languages with 0 | None; remote playlist pixels were inspected and opaque white image padding was excluded |
+| `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
 | `single-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found candidates in `hu`, `nl`, `pl`, and `lt` |
 | `dual-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found available-state candidates in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
 | `reference-charging` | Current `hu` recheck has 4; other languages pending rerun | Long connector-name stress findings plus Hungarian heading/button intersection |
@@ -41,6 +42,7 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | --- | --- | --- | --- |
 | `single-ready` | One ready CCS connector | Synthetic MQTT from `dual_ready.json` | Verified in all 25 languages |
 | `dual-ready` | Two ready CCS2 connectors | Synthetic MQTT from `dual_ready.json` | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
+| `triple-ready` | Three ready connectors: ChaDeMo, AC, and CCS2 | Synthetic MQTT from `triple_ready.json` with explicit current metadata | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
 | `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
 | `reference-charging` | Charging with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the reference; other languages pending rerun |
@@ -54,7 +56,7 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | --- | --- | --- | --- |
 | Single ready | One connector in system structure plus a ready connector state | Directly reproducible and reviewed in 25 languages | Add publication tests for structure filtering and explicit metadata |
 | Dual ready | Two connectors in system structure plus two ready states | Directly reproducible from `dual_ready.json`; rendered in 25 languages | Compare with an equivalent dual full-stack configuration when available |
-| Triple ready | Three connectors in system structure plus three ready states | Missing; recorded `triple_ready.json` is available | Verify fixture metadata and product configuration, compare if uncertain, then run 25 languages |
+| Triple ready | Three connectors in system structure plus three ready states | Directly reproducible from `triple_ready.json`; rendered in 25 languages | Review current layout candidates and compare with an equivalent triple full-stack configuration when available |
 | Single charging | One connector in system structure plus a charging state | Directly reproducible and reviewed in 25 languages | Add publication tests and retain known language findings |
 | Dual ready plus charging | Per-side state selected independently by the dual panel | Right-side charging baseline reviewed in 25 languages | Validate mirrored or simultaneous combinations before adding them |
 | Triple connector layout: one CCS charging | Three devices selected by system structure; connector 2 uses the charging state | Fixture-dependent, directly reproducible | Expand the reviewed baseline beyond `en` and `hu`, then compare with an equivalent full-stack state if available |

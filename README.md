@@ -54,6 +54,7 @@ Then run a configured shortcut, optionally adding a language and analysis:
 
 ```bash
 npm run screenshot:dual-ready -- --language hu --analyze
+npm run screenshot:triple-ready -- --language en --analyze
 npm run screenshot:single-charging -- --language hu --analyze
 npm run screenshot:dual-charging -- --language hu --analyze
 npm run screenshot:reference-charging -- --language hu --analyze
@@ -98,10 +99,12 @@ The detector examines visible direct text nodes and semantic `img`/`svg` element
 
 To reduce known geometric false positives without hiding real contacts, it:
 
-- Uses measured font ink instead of the full CSS line box.
+- Uses measured font ink instead of the full CSS line box, and compares single-line image contacts against rasterized glyph pixels.
 - Ignores hidden, zero-area, fully off-screen, contained, and known decorative elements.
 - Checks raster alpha values so transparent image margins do not count as collisions.
 - Ignores uniform opaque white image padding when all four corners establish that background, while retaining differently colored foreground pixels.
+- Ignores contacts of eight or fewer coincident glyph/image pixels to remove isolated raster-edge noise.
+- Records the painted-pixel count and maximum alpha for image intersections. Larger contacts made only by low-opacity pixels remain findings but are labeled for conservative review.
 - Conservatively reports the bounds overlap when image pixels cannot be inspected.
 
 ### Remote playlist images
@@ -122,7 +125,7 @@ Run all tests with:
 npm test
 ```
 
-The suite covers detector behavior, findings-file replacement, matrix filtering, and selected scenario transformations. It includes regression cases for transparent image margins, opaque white padding, painted foreground pixels, text ink bounds, image-load failures, and unavailable pixel inspection.
+The suite covers detector behavior, findings-file replacement, matrix filtering, and selected scenario transformations. It includes regression cases for transparent image margins, opaque white padding, painted foreground pixels, glyph gaps, single-digit raster contacts, text ink bounds, image-load failures, and unavailable pixel inspection.
 
 Run configuration validation with:
 

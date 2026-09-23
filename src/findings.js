@@ -36,7 +36,12 @@ export function renderLanguageFindings(report) {
         for (const finding of report.findings) {
             const elements = finding.elementIds.map((id) => describeElement(elementsById.get(id))).join(' and ');
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}`);
+            const evidence = finding.imagePixelEvidence
+                ? finding.imagePixelEvidence.lowOpacityOnly
+                    ? ` (low-opacity-only image contact: ${finding.imagePixelEvidence.paintedPixelCount} painted pixels, max alpha ${finding.imagePixelEvidence.maxAlpha}/255; retained conservatively)`
+                    : ` (visible image contact: ${finding.imagePixelEvidence.paintedPixelCount} painted pixels, max alpha ${finding.imagePixelEvidence.maxAlpha}/255)`
+                : '';
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${evidence}`);
         }
     }
 

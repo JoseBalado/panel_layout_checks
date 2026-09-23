@@ -28,7 +28,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | --- | --- | --- | --- | --- |
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
 | 2 | `dual-ready` | Two available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Current detector reports zero findings; equivalent dual full-stack comparison remains pending |
-| 3 | `triple-ready` | Three available connectors | Missing | Start from `triple_ready.json`; first verify that its connector types, names, power values, and product code still represent a supported station |
+| 3 | `triple-ready` | Three available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Normalized from `triple_ready.json` as ChaDeMo `A` at 40 kW, CCS2 `B` at 40 kW, and AC `C` at 22 kW; equivalent triple full-stack comparison remains pending |
 | 4 | `single-charging` | One charging CCS2 connector | Implemented; current detector rerun pending | Derived from the validated charging recording |
 | 5 | `dual-charging` | Left ready, right charging | Implemented; current detector rerun pending | It does not cover the mirrored position or both connectors charging |
 | 6 | `single-preparing` | Connected/authorized but not yet charging | Missing | Trace and record a representative active-session transition; do not fabricate authorization fields without validating the rendered path |
@@ -77,15 +77,16 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Immediate work
 
-1. Add `triple-ready`, confirm its product code, connector types, names, power values, playlist image references, and routing from `triple_ready.json`, then establish its language baseline.
+1. Select a panel-ui fix for the real `triple-ready` AC note/plug overlap, then review the retained Dutch, Danish, and Croatian badge candidates.
 2. Add the missing `single-ready` publication test for structure filtering and explicit metadata.
-3. Compare `dual-ready` with an equivalent dual full-stack state when that configuration is available.
-4. Continue through preparing, ended, unavailable, maintenance, and authorization states in the priority order above.
+3. Rerun `single-charging` and `dual-charging` with the current detector.
+4. Compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
+5. Continue through preparing, ended, unavailable, maintenance, and authorization states in the priority order above.
 
 Popup work, including `ChargingDetails`, should wait until these primary screens have representative coverage.
 
 ### Next-session starting point
 
-Implement `triple-ready` from `triple_ready.json`. First inspect and document its three connector types, positions, names, power values, product code, routes, and playlist image URLs; do not silently inherit stale fixture metadata. Add a focused publication test before opening Chromium.
+The generated `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for visual review; Croatian also retains a low-opacity CCS2 contact. The Norwegian badge contact was only seven coincident raster pixels and is now excluded by the detector's conservative eight-pixel tolerance.
 
-Then render English and compare the result with the fixture's intended triple-ready state or an equivalent full-stack state. If equivalent hardware is unavailable, label it fixture-dependent as with `dual-ready`. Only then run all 25 languages and update [COVERAGE.md](COVERAGE.md). Do not begin popup or product-layout changes first.
+The scenario remains fixture-dependent. Its recorded playlist publishes the `kp_drop_in_qr.png` ready image, and its static routing maps the two DC outputs while leaving the AC output unrouted. Compare it with an equivalent triple full-stack state when suitable hardware configuration is available.
