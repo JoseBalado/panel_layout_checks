@@ -29,7 +29,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
 | 2 | `dual-ready` | Two available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Current detector reports zero findings; equivalent dual full-stack comparison remains pending |
 | 3 | `triple-ready` | Three available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Normalized from `triple_ready.json` as ChaDeMo `A` at 40 kW, CCS2 `B` at 40 kW, and AC `C` at 22 kW; equivalent triple full-stack comparison remains pending |
-| 4 | `single-charging` | One charging CCS2 connector | Implemented; current detector rerun pending | Derived from the validated charging recording |
+| 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording; current findings include a repeated simulation-label/400 V badge contact plus language-specific heading and vehicle-limitation contacts |
 | 5 | `dual-charging` | Left ready, right charging | Implemented; current detector rerun pending | It does not cover the mirrored position or both connectors charging |
 | 6 | `single-preparing` | Connected/authorized but not yet charging | Missing | Trace and record a representative active-session transition; do not fabricate authorization fields without validating the rendered path |
 | 7 | `single-ended` | Completed charging session | Missing | Obtain or build a validated completed-session payload including the fields used by receipt and payment content |
@@ -77,7 +77,7 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Immediate work
 
-1. Complete current 25-language findings for every baseline scenario. Rerun `single-charging`, `dual-charging`, and `triple-charging`; keep `reference-charging` as a separate Hungarian reference check.
+1. Complete current 25-language findings for every baseline scenario. Rerun `dual-charging` and `triple-charging`; keep `reference-charging` as a separate Hungarian reference check.
 2. Confirm that every baseline scenario in `scenarios.json` has a `findings/<scenario>.md` file with all 25 language sections. A missing file or language section is unfinished analysis, not a clean result. Targeted checks are complete when their declared `matrixLanguages` scope is present.
 3. Add preparing, ended, unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads.
 4. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
@@ -87,7 +87,9 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-Only `single-ready`, `dual-ready`, and `triple-ready` currently have complete baseline findings. The targeted Hungarian `reference-charging` check is also complete for its declared scope. Start by generating current results for the baseline scenarios missing findings: `single-charging`, `dual-charging`, and `triple-charging`.
+`single-ready`, `dual-ready`, `triple-ready`, and `single-charging` now have complete baseline findings. The targeted Hungarian `reference-charging` check is also complete for its declared scope. Run `dual-charging` next, followed by `triple-charging`.
+
+The current `single-charging` matrix reports a simulation-label/400 V badge contact in every language. Dutch and Hungarian also report the charging heading against the details button, while Lithuanian reports vehicle-limitation text against the mobile-link icon. Representative annotated screenshots confirm these as visible review candidates.
 
 The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
 
