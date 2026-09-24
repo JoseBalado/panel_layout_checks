@@ -77,6 +77,8 @@ findings/<scenario>.md
 
 The clean and annotated screenshots and detailed JSON reports are gitignored. The scenario Markdown file is source-controlled and contains one generated section per successfully analyzed language. A later capture replaces only that language section, including replacing stale findings with `No automatic findings.` It contains detector output only; human review can be recorded separately if a durable review ledger becomes useful.
 
+A successful analyzed rerun overwrites both the clean and annotated PNG for that scenario and language, retaining only the latest successful pair.
+
 `references/reference-charging-hu.png` is a source-controlled 720 x 422 visual target, not a pixel-exact golden file. The tool captures at 1024 x 600, and the QR payload is intentionally nondeterministic. A current Hungarian capture has been reviewed against it; the validation result is recorded in [COVERAGE.md](COVERAGE.md).
 
 ## Capture flow

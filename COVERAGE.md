@@ -12,7 +12,7 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Configured for every matrix | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed 100 combinations using an earlier detector: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, `triple-ready`, and `single-charging` have generated baseline findings for all 25 languages. `reference-charging` is a targeted Hungarian regression tied to the Hungarian visual reference, not a 25-language baseline. A baseline scenario without a findings file, or without all 25 language sections, is unfinished current analysis. The dual and triple ready scenarios are not full-stack-equivalent yet.
+The original matrix completed 100 combinations using an earlier detector: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, and `dual-charging` have generated baseline findings for all 25 languages. `reference-charging` is a targeted Hungarian regression tied to the Hungarian visual reference, not a 25-language baseline. A baseline scenario without a findings file, or without all 25 language sections, is unfinished current analysis. The dual and triple ready scenarios are not full-stack-equivalent yet.
 
 ## Current analysis status
 
@@ -22,7 +22,7 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `dual-ready` | 25 languages with 0 | None; remote playlist pixels were inspected and opaque white image padding was excluded |
 | `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
 | `single-charging` | 22 languages with 1; `nl`, `lt`, and `hu` with 2 | Simulation label intersects the 400 V badge in every language; Dutch and Hungarian charging headings intersect the details button; Lithuanian vehicle-limitation text intersects the mobile-link icon |
-| `dual-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found available-state candidates in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
+| `dual-charging` | 25 languages with 0 | None; representative screenshots from languages flagged by the earlier detector were reviewed |
 | `reference-charging` | Targeted `hu` recheck has 4 | Long connector-name stress findings plus Hungarian heading/button intersection; not part of the 25-language baseline |
 | `triple-charging` | Previous `en` and `hu` baseline; current generated summary pending rerun | Previously found AC note/plug candidates and a Hungarian heading/battery candidate |
 
@@ -44,7 +44,7 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | `dual-ready` | Two ready CCS2 connectors | Synthetic MQTT from `dual_ready.json` | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `triple-ready` | Three ready connectors: ChaDeMo, AC, and CCS2 | Synthetic MQTT from `triple_ready.json` with explicit current metadata | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages; finding candidates reviewed |
-| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
+| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages with zero findings; mirrored and simultaneous charging remain unvalidated |
 | `reference-charging` | Targeted Hungarian charging reference with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the Hungarian reference; targeted check complete |
 | `triple-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Historical `en`/`hu` baseline; current detector rerun pending; full-stack equivalence not checked |
 
