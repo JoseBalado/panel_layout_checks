@@ -83,6 +83,14 @@ function validateConfiguration(configuration) {
         if (!Array.isArray(scenario.authorizationMethods)) {
             throw new Error(`${scenario.name}: authorizationMethods must be an array`);
         }
+        if (
+            scenario.matrixLanguages &&
+            (!Array.isArray(scenario.matrixLanguages) ||
+                scenario.matrixLanguages.length === 0 ||
+                scenario.matrixLanguages.some((language) => !configuration.languages.includes(language)))
+        ) {
+            throw new Error(`${scenario.name}: matrixLanguages must contain configured language codes`);
+        }
         scenarioNames.add(scenario.name);
     }
 }

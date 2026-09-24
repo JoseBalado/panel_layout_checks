@@ -77,16 +77,18 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Immediate work
 
-1. Select a panel-ui fix for the real `triple-ready` AC note/plug overlap, then review the retained Dutch, Danish, and Croatian badge candidates.
-2. Add the missing `single-ready` publication test for structure filtering and explicit metadata.
-3. Rerun `single-charging` and `dual-charging` with the current detector.
-4. Compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
-5. Continue through preparing, ended, unavailable, maintenance, and authorization states in the priority order above.
+1. Complete current 25-language findings for every baseline scenario. Rerun `single-charging`, `dual-charging`, and `triple-charging`; keep `reference-charging` as a separate Hungarian reference check.
+2. Confirm that every baseline scenario in `scenarios.json` has a `findings/<scenario>.md` file with all 25 language sections. A missing file or language section is unfinished analysis, not a clean result. Targeted checks are complete when their declared `matrixLanguages` scope is present.
+3. Add preparing, ended, unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads.
+4. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
+5. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
 
 Popup work, including `ChargingDetails`, should wait until these primary screens have representative coverage.
 
 ### Next-session starting point
 
-The generated `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for visual review; Croatian also retains a low-opacity CCS2 contact. The Norwegian badge contact was only seven coincident raster pixels and is now excluded by the detector's conservative eight-pixel tolerance.
+Only `single-ready`, `dual-ready`, and `triple-ready` currently have complete baseline findings. The targeted Hungarian `reference-charging` check is also complete for its declared scope. Start by generating current results for the baseline scenarios missing findings: `single-charging`, `dual-charging`, and `triple-charging`.
+
+The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
 
 The scenario remains fixture-dependent. Its recorded playlist publishes the `kp_drop_in_qr.png` ready image, and its static routing maps the two DC outputs while leaving the AC output unrouted. Compare it with an equivalent triple full-stack state when suitable hardware configuration is available.

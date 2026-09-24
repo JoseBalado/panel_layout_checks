@@ -101,9 +101,9 @@ test('normalizes triple ready while preserving its recorded topology and routing
     );
 });
 
-test('composes triple CCS charging from the triple structure and charging connector state', async () => {
+test('composes triple charging from the triple structure and charging connector state', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const scenario = configuration.scenarios.find(({ name }) => name === 'triple-ccs-charging');
+    const scenario = configuration.scenarios.find(({ name }) => name === 'triple-charging');
     const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
 
     const structurePublication = publications.find(({ topic }) => topic === 'kempower/config/system_structure');

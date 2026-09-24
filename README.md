@@ -11,6 +11,7 @@ Project documentation has three distinct roles:
 - [COVERAGE.md](COVERAGE.md) records current tested and missing coverage.
 
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
+A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
 ## Requirements
 
@@ -58,7 +59,7 @@ npm run screenshot:triple-ready -- --language en --analyze
 npm run screenshot:single-charging -- --language hu --analyze
 npm run screenshot:dual-charging -- --language hu --analyze
 npm run screenshot:reference-charging -- --language hu --analyze
-npm run screenshot:triple-ccs-charging -- --language hu --analyze
+npm run screenshot:triple-charging -- --language hu --analyze
 ```
 
 `screenshot:minimal` captures `single-ready`. `screenshot:full` captures the current full-stack panel without publishing synthetic MQTT or changing its language.

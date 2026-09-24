@@ -4,15 +4,15 @@ This document separates configured coverage from captures that have actually bee
 
 Scenario implementation order is defined in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md). Main user-facing screens take priority over popup expansion.
 
-## Languages
+## Configured languages
 
 Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts`, and has a matching JSON translation asset for every code under `projects/services/panel/src/assets/localizations`.
 
 | Status | Languages |
 | --- | --- |
-| Rendered and reviewed | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
+| Configured for every matrix | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed all 100 combinations: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, and `triple-ready` have been run in all 25 languages. The dual and triple ready scenarios are not full-stack-equivalent yet. `triple-ccs-charging` has been rendered and reviewed in English and Hungarian; its remaining 23 languages have not yet been rendered.
+The original matrix completed 100 combinations using an earlier detector: 25 languages times four scenarios. Under the current detector, only `single-ready`, `dual-ready`, and `triple-ready` have generated baseline findings for all 25 languages. `reference-charging` is a targeted Hungarian regression tied to the Hungarian visual reference, not a 25-language baseline. A baseline scenario without a findings file, or without all 25 language sections, is unfinished current analysis. The dual and triple ready scenarios are not full-stack-equivalent yet.
 
 ## Current analysis status
 
@@ -23,8 +23,8 @@ The original matrix completed all 100 combinations: 25 languages times four scen
 | `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
 | `single-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found candidates in `hu`, `nl`, `pl`, and `lt` |
 | `dual-charging` | Previous 25-language baseline; current generated summary pending rerun | Previously found available-state candidates in `da`, `hr`, `it`, `nl`, `no`, and `sk` |
-| `reference-charging` | Current `hu` recheck has 4; other languages pending rerun | Long connector-name stress findings plus Hungarian heading/button intersection |
-| `triple-ccs-charging` | Previous `en` and `hu` baseline; current generated summary pending rerun | Previously found AC note/plug candidates and a Hungarian heading/battery candidate |
+| `reference-charging` | Targeted `hu` recheck has 4 | Long connector-name stress findings plus Hungarian heading/button intersection; not part of the 25-language baseline |
+| `triple-charging` | Previous `en` and `hu` baseline; current generated summary pending rerun | Previously found AC note/plug candidates and a Hungarian heading/battery candidate |
 
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection.
 
@@ -45,8 +45,8 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | `triple-ready` | Three ready connectors: ChaDeMo, AC, and CCS2 | Synthetic MQTT from `triple_ready.json` with explicit current metadata | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
 | `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Historical 25-language baseline; current detector rerun pending |
-| `reference-charging` | Charging with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the reference; other languages pending rerun |
-| `triple-ccs-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Historical `en`/`hu` baseline; current detector rerun pending; full-stack equivalence not checked |
+| `reference-charging` | Targeted Hungarian charging reference with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the Hungarian reference; targeted check complete |
+| `triple-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Historical `en`/`hu` baseline; current detector rerun pending; full-stack equivalence not checked |
 
 ## State feasibility inventory
 

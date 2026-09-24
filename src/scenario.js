@@ -8,7 +8,7 @@ const FIXTURE_FILES = {
     'reference-charging': 'dual_charging.json',
     'single-charging': 'dual_charging.json',
     'single-ready': 'dual_ready.json',
-    'triple-ccs-charging': 'triple_ready.json',
+    'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
 };
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
@@ -146,7 +146,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     let states;
     let systemStructure;
 
-    if (scenario.name === 'triple-ccs-charging') {
+    if (scenario.name === 'triple-charging') {
         const chargingFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, 'dual_charging.json');
         const chargingFixture = JSON.parse(await readFile(chargingFixturePath, 'utf8'));
         const chargingState = findSingleCcsState(chargingFixture);

@@ -24,8 +24,8 @@ if (scenarioName && scenarios.length === 0) {
     );
 }
 
-const combinations = scenarios.flatMap(({ name: scenario }) =>
-    configuration.languages.map((language) => ({ scenario, language }))
+const combinations = scenarios.flatMap(({ name: scenario, matrixLanguages }) =>
+    (matrixLanguages || configuration.languages).map((language) => ({ scenario, language }))
 );
 
 function runCapture({ scenario, language }) {

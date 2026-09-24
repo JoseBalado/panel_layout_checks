@@ -175,6 +175,7 @@
         },
         {
             "name": "reference-charging",
+            "matrixLanguages": ["hu"],
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -196,7 +197,7 @@
             "tariffCurrency": "EUR"
         },
         {
-            "name": "triple-ccs-charging",
+            "name": "triple-charging",
             "authorizationMethods": [],
             "connectors": [
                 {
