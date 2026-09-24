@@ -13,6 +13,8 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
+Current baseline findings are complete in all 25 languages for `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, and `triple-charging`. The next main-screen scenario is `single-preparing`; it requires a representative validated transition rather than a fabricated authorization state.
+
 ## Requirements
 
 - The MQTT broker configured in `scenarios.json` must be running.

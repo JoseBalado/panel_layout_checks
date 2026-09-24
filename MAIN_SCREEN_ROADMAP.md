@@ -36,7 +36,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 8 | Connector unavailable | Ready layout with one unavailable or disabled connector | Missing | Record representative disabled reasons and verify which are user-visible and translated |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
-| 11 | Triple CCS charging | Triple layout with right-side CCS charging | Implemented; current detector rerun pending | Complete the matrix after the simpler triple-ready baseline is established |
+| 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
 
@@ -77,8 +77,8 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Immediate work
 
-1. Complete current 25-language findings for every baseline scenario. Rerun `triple-charging`; keep `reference-charging` as a separate Hungarian reference check.
-2. Confirm that every baseline scenario in `scenarios.json` has a `findings/<scenario>.md` file with all 25 language sections. A missing file or language section is unfinished analysis, not a clean result. Targeted checks are complete when their declared `matrixLanguages` scope is present.
+1. Keep current 25-language findings for every baseline scenario. All configured baseline matrices are complete; keep `reference-charging` as a separate Hungarian reference check.
+2. Preserve the verified findings inventory: every baseline scenario in `scenarios.json` currently has all 25 language sections, and targeted `reference-charging` has its declared Hungarian section. Treat any future missing file or language section as unfinished analysis, not a clean result.
 3. Add preparing, ended, unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads.
 4. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
 5. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
@@ -87,7 +87,9 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-`single-ready`, `dual-ready`, `triple-ready`, `single-charging`, and `dual-charging` now have complete baseline findings. The targeted Hungarian `reference-charging` check is also complete for its declared scope. Run `triple-charging` next.
+`single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, and `triple-charging` now have complete baseline findings. The findings-file inventory is verified at 25 language sections per baseline, and the targeted Hungarian `reference-charging` check is complete for its declared scope. Begin tracing a representative `single-preparing` transition next.
+
+The current `triple-charging` matrix reports two AC supplementary-note/Type2 contacts in every language. Dutch, Danish, and Croatian also report an available-label/400 V badge contact, while Hungarian reports a low-opacity charging-heading/battery contact. Representative English, Danish, Croatian, and Hungarian annotated screenshots confirm these as visible review candidates. The scenario remains fixture-dependent until an equivalent triple full-stack state is available.
 
 The current `dual-charging` matrix reports zero findings in all 25 languages. Representative screenshots from Danish, Croatian, Dutch, and Slovak were reviewed because those languages had candidates under the earlier detector; the current captures are visually clean. The scenario still covers only left ready plus right charging, not mirrored or simultaneous charging.
 
