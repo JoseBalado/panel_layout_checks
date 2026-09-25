@@ -8,6 +8,7 @@ const FIXTURE_FILES = {
     'reference-charging': 'dual_charging.json',
     'single-cable-detected': 'dual_ready.json',
     'single-charging': 'dual_charging.json',
+    'single-ended': 'dual_charging.json',
     'single-ev-detected': 'dual_ready.json',
     'single-insulation-test': 'dual_ready.json',
     'single-preparing': 'dual_ready.json',
@@ -171,9 +172,51 @@ function configureChargingState(state, scenario, language) {
     if (connector.energyWh !== undefined) {
         configuredState.session.session.energyWh = connector.energyWh;
     }
+    if (scenario.simulated !== undefined) {
+        configuredState.session.session.simulated = scenario.simulated;
+    }
     if (configuredState.session.session.isCharging && configuredState.session.session.active === undefined) {
         configuredState.session.session.active = true;
     }
+    return configuredState;
+}
+
+function configureEndedState(state, scenario, language) {
+    const configuredState = configureChargingState(state, scenario, language);
+    const settings = configuredState.settings;
+
+    settings.DisplayCtrlr.MobileQrCodeEnabled = scenario.mobileQrCode;
+    settings.DisplayCtrlr.MobileQrOnEndedView = scenario.mobileQrOnEndedView;
+    settings.TariffCostCtrlr.ShowChargingCostInPanel = scenario.showChargingCostInPanel;
+    settings.ReceiptCtrlr = {
+        ...settings.ReceiptCtrlr,
+        Enabled: scenario.receiptEnabled,
+        OverrideQRWithReceiptLink: false,
+        ReceiptUrl: '',
+        ShowReceiptOnMobileStatus: false,
+    };
+
+    Object.assign(configuredState.session.session, {
+        active: true,
+        alarms: [],
+        cableDisconnectedTimestamp: undefined,
+        cableIsConnected: true,
+        chargingEndReason: scenario.chargingEndReason,
+        chargingEndSource: 'panel',
+        chargingEndTime: '2026-01-01T12:25:00.000Z',
+        chargingStartTime: '2026-01-01T12:00:00.000Z',
+        chargingState: 'Stopped',
+        chargingStateChangeTimestamp: '2026-01-01T12:25:00.000Z',
+        endSoC: configuredState.session.session.SoC,
+        endTime: undefined,
+        internalChargingEndReason: scenario.chargingEndReason,
+        isCharging: false,
+        isPreparing: false,
+        powerkW: 0,
+        powerW: 0,
+        startSoC: scenario.startSoc,
+        stopAvailable: false,
+    });
     return configuredState;
 }
 
@@ -216,12 +259,16 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     } else if (scenario.name === 'dual-ready' || scenario.name === 'triple-ready') {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
         systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
-    } else if (scenario.name === 'single-charging' || scenario.name === 'reference-charging') {
+    } else if (scenario.name === 'single-charging' || scenario.name === 'single-ended' || scenario.name === 'reference-charging') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
-        states = [configureChargingState(sourceState, scenario, language)];
+        states = [
+            scenario.name === 'single-ended'
+                ? configureEndedState(sourceState, scenario, language)
+                : configureChargingState(sourceState, scenario, language),
+        ];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else {
         states = fixture.states.map((state) => configureChargingState(state, scenario, language));

@@ -145,7 +145,8 @@
                 }
             ],
             "expectedVisibleText": ["38", "19"],
-            "productCode": "T500P40C5CS"
+            "productCode": "T500P40C5CS",
+            "simulated": false
         },
         {
             "name": "dual-charging",
@@ -172,6 +173,31 @@
             ],
             "expectedVisibleText": ["38", "19"],
             "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 12340,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "mobileQrCode": false,
+            "mobileQrOnEndedView": false,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": false
         },
         {
             "name": "single-cable-detected",
@@ -253,6 +279,7 @@
             "expectedVisibleText": ["7.2", "21", "0.73"],
             "expectedQrSize": 119,
             "productCode": "T500P40C5CS",
+            "simulated": true,
             "showTariffsInPanel": true,
             "tariffCurrency": "EUR"
         },

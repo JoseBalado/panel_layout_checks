@@ -123,6 +123,53 @@ test('composes triple charging from the triple structure and charging connector 
     assert.equal(chargingState.session.session.SoC, 19);
 });
 
+test('removes fixture simulation mode from the production single-charging baseline', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const statePublication = publications.find(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const state = JSON.parse(statePublication.message);
+
+    assert.equal(state.session.session.simulated, false);
+});
+
+test('creates a stopped single session for the connected-cable ended screen', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-ended');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const structurePublication = publications.find(({ topic }) => topic === 'kempower/config/system_structure');
+    const structure = JSON.parse(structurePublication.message);
+    const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const state = JSON.parse(statePublications[0].message);
+    const session = state.session.session;
+
+    assert.equal(structure.outputs.length, 1);
+    assert.deepEqual(
+        statePublications.map(({ topic }) => topic),
+        ['kempower/panel/state/1/2']
+    );
+    assert.equal(session.active, true);
+    assert.equal(session.simulated, false);
+    assert.equal(session.chargingState, 'Stopped');
+    assert.equal(session.isCharging, false);
+    assert.equal(session.isPreparing, false);
+    assert.equal(session.cableIsConnected, true);
+    assert.equal(session.cableDisconnectedTimestamp, undefined);
+    assert.equal(session.chargingEndReason, 'Local');
+    assert.equal(session.chargingEndSource, 'panel');
+    assert.equal(session.chargingStartTime, '2026-01-01T12:00:00.000Z');
+    assert.equal(session.chargingEndTime, '2026-01-01T12:25:00.000Z');
+    assert.equal(session.endTime, undefined);
+    assert.equal(session.energyWh, 12340);
+    assert.equal(session.startSoC, 21);
+    assert.equal(session.SoC, 82);
+    assert.equal(session.endSoC, 82);
+    assert.equal(state.settings.DisplayCtrlr.MobileQrCodeEnabled, false);
+    assert.equal(state.settings.DisplayCtrlr.MobileQrOnEndedView, false);
+    assert.equal(state.settings.TariffCostCtrlr.ShowChargingCostInPanel, false);
+    assert.equal(state.settings.ReceiptCtrlr.Enabled, false);
+});
+
 test('creates source-backed static states for every CCS pre-charge phase', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const expectedStates = new Map([

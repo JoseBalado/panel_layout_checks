@@ -13,7 +13,7 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
-Current baseline findings are complete in all 25 languages for `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, `triple-charging`, and the four static CCS pre-charge states. The next main-screen scenario is `single-ended`.
+Current baseline findings are complete in all 25 languages for `single-ready`, `dual-ready`, `triple-ready`, `dual-charging`, `triple-charging`, and the four static CCS pre-charge states. `single-charging` and `single-ended` are configured as production, non-simulated sessions and need fresh findings. Run the complete 276-capture matrix next so every artifact belongs to one consistent baseline; the next new main-screen scenario after that is connector unavailable.
 
 ## Requirements
 
@@ -59,6 +59,7 @@ Then run a configured shortcut, optionally adding a language and analysis:
 npm run screenshot:dual-ready -- --language hu --analyze
 npm run screenshot:triple-ready -- --language en --analyze
 npm run screenshot:single-charging -- --language hu --analyze
+npm run screenshot:single-ended -- --language en --analyze
 npm run screenshot:dual-charging -- --language hu --analyze
 npm run screenshot:single-cable-detected -- --language en --analyze
 npm run screenshot:single-ev-detected -- --language en --analyze
