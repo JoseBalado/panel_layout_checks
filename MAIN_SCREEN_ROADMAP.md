@@ -31,7 +31,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 3 | `triple-ready` | Three available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Normalized from `triple_ready.json` as ChaDeMo `A` at 40 kW, CCS2 `B` at 40 kW, and AC `C` at 22 kW; equivalent triple full-stack comparison remains pending |
 | 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording; current findings include a repeated simulation-label/400 V badge contact plus language-specific heading and vehicle-limitation contacts |
 | 5 | `dual-charging` | Left ready, right charging | Current matrix complete in 25 languages | Current detector reports zero findings; it does not cover the mirrored position or both connectors charging |
-| 6 | `single-preparing` | Connected/authorized but not yet charging | Missing | Trace and record a representative active-session transition; do not fabricate authorization fields without validating the rendered path |
+| 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
 | 7 | `single-ended` | Completed charging session | Missing | Obtain or build a validated completed-session payload including the fields used by receipt and payment content |
 | 8 | Connector unavailable | Ready layout with one unavailable or disabled connector | Missing | Record representative disabled reasons and verify which are user-visible and translated |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
@@ -39,6 +39,16 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
+
+## CCS pre-charge state evidence
+
+Preparing is a real sessmgr state, not a proposed synthetic state. The CCS session controller emits the sequence `CableDetected` -> `EVDetected` -> `InsulationTest` -> `PrepareToCharge` -> `Charging`. On the initial cable event it starts an active session with `evPresent: true`, `cableIsConnected: true`, `isCharging: false`, and `chargingState: CableDetected`. Connector status derives `isPreparing: true` for that state and the later pre-charge states.
+
+These states are related but not pixel-equivalent. Panel-ui shows a distinct progress position for each one. `CableDetected` also shows the hold-the-plug-steady instruction, while `EVDetected`, `InsulationTest`, and `PrepareToCharge` show the generic preparing-to-charge instruction. They are represented as separate static scenarios because layout checks do not need to replay the timing between states.
+
+None of the existing `dual_ready.json`, `dual_charging.json`, or `triple_ready.json` recordings contains a complete preparing session. The static scenarios therefore start from the recorded ready CCS connector and apply the fields emitted by sessmgr for each phase. The AC state with `isPreparing: true` in `triple_ready.json` has no connected-session or charging-state fields and is not used as evidence for this screen.
+
+The pre-charge baselines use implicit authorization. This is a real free-mode combination and prevents panel-ui's screenshot-mode authorization override from replacing the preparing content with an authentication prompt. Authorization methods and pending/failed authorization remain separate future scenarios.
 
 ## Why `single-ready` uses `dual_ready.json`
 
@@ -79,7 +89,7 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 1. Keep current 25-language findings for every baseline scenario. All configured baseline matrices are complete; keep `reference-charging` as a separate Hungarian reference check.
 2. Preserve the verified findings inventory: every baseline scenario in `scenarios.json` currently has all 25 language sections, and targeted `reference-charging` has its declared Hungarian section. Treat any future missing file or language section as unfinished analysis, not a clean result.
-3. Add preparing, ended, unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads.
+3. Add ended, unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads.
 4. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
 5. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
 
@@ -87,7 +97,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-`single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, and `triple-charging` now have complete baseline findings. The findings-file inventory is verified at 25 language sections per baseline, and the targeted Hungarian `reference-charging` check is complete for its declared scope. Begin tracing a representative `single-preparing` transition next.
+`single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, `triple-charging`, and all four CCS pre-charge states now have complete baseline findings. The pre-charge scenarios statically represent the real sessmgr states `CableDetected`, `EVDetected`, `InsulationTest`, and `PrepareToCharge`; each has 25 language sections and zero findings. The targeted Hungarian `reference-charging` check is also complete for its declared scope. Begin tracing a representative `single-ended` payload next.
 
 The current `triple-charging` matrix reports two AC supplementary-note/Type2 contacts in every language. Dutch, Danish, and Croatian also report an available-label/400 V badge contact, while Hungarian reports a low-opacity charging-heading/battery contact. Representative English, Danish, Croatian, and Hungarian annotated screenshots confirm these as visible review candidates. The scenario remains fixture-dependent until an equivalent triple full-stack state is available.
 

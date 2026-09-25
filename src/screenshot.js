@@ -73,20 +73,23 @@ async function waitForScenario(page) {
         }
 
         await delay(500);
-        const scenarioIsVisible = await page.evaluate(({ name, expectedVisibleText = [] }) => {
+        const scenarioIsVisible = await page.evaluate(({ name, expectedProgressStep, expectedSelector, expectedVisibleText = [] }) => {
             if (name === 'single-ready') {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
-            const selector = name.startsWith('dual-')
+            const selector = expectedSelector || (name.startsWith('dual-')
                 ? name === 'dual-ready'
                     ? 'app-dual-ready'
                     : 'app-dual-charging'
                 : name.startsWith('triple-')
                   ? 'app-triple-panel'
-                  : 'app-charging';
+                  : 'app-charging');
             return [...document.querySelectorAll(selector)].some((element) => {
                 const isVisible = !element.classList.contains('hidden');
-                return isVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
+                const progressStepIsVisible = !expectedProgressStep || [...element.querySelectorAll('app-charging-progress img')].some(
+                    (image) => image.src.endsWith(`progress_step_0${expectedProgressStep}.png`) && !image.classList.contains('hidden')
+                );
+                return isVisible && progressStepIsVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
             });
         }, scenario);
         if (scenarioIsVisible) {
@@ -143,6 +146,9 @@ async function selectLanguage(page) {
 }
 
 async function validateScenarioLayout(page) {
+    if (scenario.expectedProgressStep) {
+        console.log(`Preparing progress step verified: ${scenario.expectedProgressStep}`);
+    }
     if (!scenario.expectedQrSize) {
         return;
     }

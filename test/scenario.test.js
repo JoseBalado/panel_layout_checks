@@ -122,3 +122,32 @@ test('composes triple charging from the triple structure and charging connector 
     assert.equal(chargingState.session.session.powerkW, 38);
     assert.equal(chargingState.session.session.SoC, 19);
 });
+
+test('creates source-backed static states for every CCS pre-charge phase', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expectedStates = new Map([
+        ['single-cable-detected', ['CableDetected', 'NOT_STARTED', false]],
+        ['single-ev-detected', ['EVDetected', 'NOT_STARTED', true]],
+        ['single-insulation-test', ['InsulationTest', 'IN_PROGRESS', true]],
+        ['single-preparing', ['PrepareToCharge', 'PASSED', true]],
+    ]);
+
+    for (const [scenarioName, [chargingState, insulationTestStatus, cableIsLocked]] of expectedStates) {
+        const scenario = configuration.scenarios.find(({ name }) => name === scenarioName);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const state = JSON.parse(statePublications[0].message);
+
+        assert.equal(statePublications.length, 1);
+        assert.equal(state.session.session.active, true);
+        assert.equal(state.session.session.authorized, true);
+        assert.equal(state.session.session.authorizationMethod, 'IMPLICIT');
+        assert.equal(state.session.session.cableIsConnected, true);
+        assert.equal(state.session.session.evPresent, true);
+        assert.equal(state.session.session.isCharging, false);
+        assert.equal(state.session.session.isPreparing, true);
+        assert.equal(state.session.session.chargingState, chargingState);
+        assert.equal(state.session.session.insulationTestStatus, insulationTestStatus);
+        assert.equal(state.session.session.cableIsLocked, cableIsLocked);
+    }
+});

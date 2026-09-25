@@ -13,7 +13,7 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
-Current baseline findings are complete in all 25 languages for `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, and `triple-charging`. The next main-screen scenario is `single-preparing`; it requires a representative validated transition rather than a fabricated authorization state.
+Current baseline findings are complete in all 25 languages for `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, `triple-charging`, and the four static CCS pre-charge states. The next main-screen scenario is `single-ended`.
 
 ## Requirements
 
@@ -60,6 +60,10 @@ npm run screenshot:dual-ready -- --language hu --analyze
 npm run screenshot:triple-ready -- --language en --analyze
 npm run screenshot:single-charging -- --language hu --analyze
 npm run screenshot:dual-charging -- --language hu --analyze
+npm run screenshot:single-cable-detected -- --language en --analyze
+npm run screenshot:single-ev-detected -- --language en --analyze
+npm run screenshot:single-insulation-test -- --language en --analyze
+npm run screenshot:single-preparing -- --language en --analyze
 npm run screenshot:reference-charging -- --language hu --analyze
 npm run screenshot:triple-charging -- --language hu --analyze
 ```

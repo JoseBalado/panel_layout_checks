@@ -12,7 +12,7 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Configured for every matrix | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-The original matrix completed 100 combinations using an earlier detector: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, and `triple-charging` have generated baseline findings for all 25 languages. `reference-charging` is a targeted Hungarian regression tied to the Hungarian visual reference, not a 25-language baseline. A baseline scenario without a findings file, or without all 25 language sections, is unfinished current analysis. The dual and triple scenarios are not full-stack-equivalent yet.
+The original matrix completed 100 combinations using an earlier detector: 25 languages times four scenarios. Under the current detector, `single-ready`, `dual-ready`, `triple-ready`, `single-charging`, `dual-charging`, `triple-charging`, and the four CCS pre-charge scenarios have generated baseline findings for all 25 languages. `reference-charging` is a targeted Hungarian regression tied to the Hungarian visual reference, not a 25-language baseline. A baseline scenario without a findings file, or without all 25 language sections, is unfinished current analysis. The dual and triple scenarios are not full-stack-equivalent yet.
 
 ## Current analysis status
 
@@ -23,6 +23,10 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
 | `single-charging` | 22 languages with 1; `nl`, `lt`, and `hu` with 2 | Simulation label intersects the 400 V badge in every language; Dutch and Hungarian charging headings intersect the details button; Lithuanian vehicle-limitation text intersects the mobile-link icon |
 | `dual-charging` | 25 languages with 0 | None; representative screenshots from languages flagged by the earlier detector were reviewed |
+| `single-cable-detected` | 25 languages with 0 | None; renders the hold-the-plug-steady instruction and first CCS progress step |
+| `single-ev-detected` | 25 languages with 0 | None; renders the preparing instruction and second CCS progress step |
+| `single-insulation-test` | 25 languages with 0 | None; renders the preparing instruction and third CCS progress step |
+| `single-preparing` | 25 languages with 0 | None; renders the preparing instruction and fourth CCS progress step |
 | `reference-charging` | Targeted `hu` recheck has 4 | Long connector-name stress findings plus Hungarian heading/button intersection; not part of the 25-language baseline |
 | `triple-charging` | 21 languages with 2; `nl`, `hu`, `da`, and `hr` with 3 | AC supplementary note visibly intersects the Type2 icon in every language; Dutch, Danish, and Croatian available labels intersect the 400 V badge; the Hungarian charging heading has a low-opacity battery contact |
 
@@ -45,6 +49,10 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | `triple-ready` | Three ready connectors: ChaDeMo, AC, and CCS2 | Synthetic MQTT from `triple_ready.json` with explicit current metadata | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages; finding candidates reviewed |
 | `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages with zero findings; mirrored and simultaneous charging remain unvalidated |
+| `single-cable-detected` | Connected CCS plug at progress step 1 | Static sessmgr `CableDetected` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
+| `single-ev-detected` | EV communication established at progress step 2 | Static sessmgr `EVDetected` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
+| `single-insulation-test` | CCS insulation test at progress step 3 | Static sessmgr `InsulationTest` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
+| `single-preparing` | CCS ready to start charging at progress step 4 | Static sessmgr `PrepareToCharge` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
 | `reference-charging` | Targeted Hungarian charging reference with tariff, QR, vehicle limit, and long connector name | Synthetic MQTT from `dual_charging.json` | Current `hu` capture reviewed against the Hungarian reference; targeted check complete |
 | `triple-charging` | Three connectors: ChaDeMo and AC ready, right-side CCS charging | Synthetic MQTT composed from `triple_ready.json` and `dual_charging.json` | Current detector rendered all 25 languages; finding candidates reviewed; full-stack equivalence not checked |
 
@@ -61,7 +69,7 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | Dual ready plus charging | Per-side state selected independently by the dual panel | Right-side charging baseline reviewed in 25 languages | Validate mirrored or simultaneous combinations before adding them |
 | Triple connector layout: one CCS charging | Three devices selected by system structure; connector 2 uses the charging state | Fixture-dependent; current detector rendered all 25 languages | Retain the current findings inventory and compare with an equivalent full-stack state if available |
 | Triple connector layout: other or simultaneous charging | Panel-ui independently selects ready, charging, or ended content for each position | UI path exists; hardware feasibility and payload validity unknown | Ask a tester which combinations are supported, confirm power sharing, and obtain representative connector-specific states |
-| Preparing and authorization | Focused connector `active` page plus authorization overlays | Missing | Record and validate representative cable, RFID, mobile, and payment transitions |
+| CCS pre-charge states | Focused connector `active` page with four progress phases | Static `CableDetected`, `EVDetected`, `InsulationTest`, and `PrepareToCharge` scenarios reviewed in all 25 languages with zero findings | Keep authorization methods as separate follow-up states |
 | Ended session and receipt | Single `ended` page and dual/triple ended components plus completed session fields | Missing | Trace minimum completed-session payload and receipt dependencies |
 | Connector unavailable | Ready component maintenance branch and translated reason | Missing | Record representative disabled reasons and verify single/multi layouts |
 | Station maintenance | Station-wide maintenance overlay and reason | Missing | Trace minimum connector/system publications and capture translated reasons |

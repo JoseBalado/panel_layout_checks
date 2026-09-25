@@ -14,6 +14,10 @@
         "screenshot:dual-charging": "node src/screenshot.js --scenario dual-charging",
         "screenshot:triple-charging": "node src/screenshot.js --scenario triple-charging",
         "screenshot:single-charging": "node src/screenshot.js --scenario single-charging",
+        "screenshot:single-cable-detected": "node src/screenshot.js --scenario single-cable-detected",
+        "screenshot:single-ev-detected": "node src/screenshot.js --scenario single-ev-detected",
+        "screenshot:single-insulation-test": "node src/screenshot.js --scenario single-insulation-test",
+        "screenshot:single-preparing": "node src/screenshot.js --scenario single-preparing",
         "screenshot:reference-charging": "node src/screenshot.js --scenario reference-charging",
         "screenshot:full": "node src/screenshot.js --capture-only"
     },

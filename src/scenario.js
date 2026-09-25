@@ -6,10 +6,20 @@ const FIXTURE_FILES = {
     'dual-charging': 'dual_charging.json',
     'dual-ready': 'dual_ready.json',
     'reference-charging': 'dual_charging.json',
+    'single-cable-detected': 'dual_ready.json',
     'single-charging': 'dual_charging.json',
+    'single-ev-detected': 'dual_ready.json',
+    'single-insulation-test': 'dual_ready.json',
+    'single-preparing': 'dual_ready.json',
     'single-ready': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
+};
+const PREPARING_STATE_DETAILS = {
+    CableDetected: { cableIsLocked: false, insulationTestStatus: 'NOT_STARTED' },
+    EVDetected: { cableIsLocked: true, insulationTestStatus: 'NOT_STARTED' },
+    InsulationTest: { cableIsLocked: true, insulationTestStatus: 'IN_PROGRESS' },
+    PrepareToCharge: { cableIsLocked: true, insulationTestStatus: 'PASSED' },
 };
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
@@ -94,6 +104,38 @@ function configureReadySystemStructure(systemStructure, scenario) {
     return structure;
 }
 
+function configurePreparingState(state, scenario, language) {
+    const configuredState = configureReadyState(state, scenario, language);
+    const stateDetails = PREPARING_STATE_DETAILS[scenario.chargingState];
+    if (!stateDetails) {
+        throw new Error(`unsupported preparing charging state: ${scenario.chargingState}`);
+    }
+
+    Object.assign(configuredState.session.session, {
+        active: true,
+        alarms: [],
+        authorizationMethod: 'IMPLICIT',
+        authorizationStartedInFreeMode: true,
+        authorizationState: 'AUTHORIZED',
+        authorized: true,
+        cableConnectedTimestamp: '2026-01-01T00:00:00.000Z',
+        cableIsConnected: true,
+        chargingState: scenario.chargingState,
+        chargingStateChangeTimestamp: '2026-01-01T00:00:01.000Z',
+        checkConnection: false,
+        evPresent: true,
+        id: '00000000-0000-4000-8000-000000000001',
+        insulationTestFailed: false,
+        isCharging: false,
+        isPreparing: true,
+        parentId: '00000000-0000-4000-8000-000000000001',
+        startReason: 'CablePluggedIn',
+        startTime: '2026-01-01T00:00:00.000Z',
+        ...stateDetails,
+    });
+    return configuredState;
+}
+
 function configureChargingState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const displayController = configuredState.settings.DisplayCtrlr;
@@ -163,6 +205,13 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
         states = [configureReadyState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.name.startsWith('single-') && scenario.chargingState) {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configurePreparingState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else if (scenario.name === 'dual-ready' || scenario.name === 'triple-ready') {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
