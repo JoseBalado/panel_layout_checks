@@ -43,6 +43,14 @@ Preview combinations without starting panel-ui, publishing MQTT, launching Chrom
 npm run analyze:matrix -- --dry-run --scenario single-ready
 ```
 
+Limit a run to one language with `--language`, alone or together with `--scenario`:
+
+```bash
+npm run analyze:matrix -- --scenario single-charging --language nl
+```
+
+Unknown options are rejected.
+
 The matrix runs sequentially and stops on the first failed capture.
 
 ## Individual captures
@@ -115,6 +123,7 @@ To reduce known geometric false positives without hiding real contacts, it:
 - Ignores uniform opaque white image padding when all four corners establish that background, while retaining differently colored foreground pixels.
 - Ignores contacts of eight or fewer coincident glyph/image pixels to remove isolated raster-edge noise.
 - Records the painted-pixel count and maximum alpha for image intersections. Larger contacts made only by low-opacity pixels remain findings but are labeled for conservative review.
+- Records the maximum color contrast against the white background of opaque white-background images. Contacts no more than 32/255 darker than that background, such as a baked-in drop shadow, remain findings but are labeled shadow-only.
 - Conservatively reports the bounds overlap when image pixels cannot be inspected.
 
 ### Remote playlist images

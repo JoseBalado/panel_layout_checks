@@ -71,7 +71,7 @@ No automatic findings.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `Laadproces actief` and image `show_button_more.png` (visible image contact: 959 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Laadproces actief` and image `show_button_more.png` (shadow-only image contact: 959 painted pixels, max contrast 26/255 against the white image background; retained conservatively)
 
 [JSON report](../output/reports/single-charging-nl.json) | [Annotated screenshot](../output/screenshots/single-charging-nl-annotated.png)
 <!-- language:nl:end -->

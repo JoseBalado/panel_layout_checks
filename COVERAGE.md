@@ -21,7 +21,7 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `single-ready` | 25 languages with 0 | None |
 | `dual-ready` | 25 languages with 0 | None; remote playlist pixels were inspected and opaque white image padding was excluded |
 | `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
-| `single-charging` | 23 languages with 0; `nl` and `hu` with 1 | Dutch and Hungarian charging headings visibly intersect the details button; the previous simulation-label and Lithuanian vehicle-limit/mobile-link findings disappeared in the non-simulated capture |
+| `single-charging` | 23 languages with 0; `nl` and `hu` with 1 | The Hungarian charging heading visibly intersects the details button; the Dutch heading only enters its baked-in drop shadow and is labeled shadow-only. The previous simulation-label and Lithuanian vehicle-limit/mobile-link findings disappeared in the non-simulated capture |
 | `dual-charging` | 25 languages with 0 | None; representative screenshots from languages flagged by the earlier detector were reviewed |
 | `single-ended` | 25 languages with 0 | None; the previous findings all involved the simulation label and disappeared in the non-simulated capture |
 | `single-cable-detected` | 25 languages with 0 | None; renders the hold-the-plug-steady instruction and first CCS progress step |

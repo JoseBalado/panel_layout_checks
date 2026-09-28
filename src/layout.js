@@ -2,6 +2,8 @@ export function measureLayout() {
     const overflowTolerance = 1;
     const intersectionTolerance = 1;
     const paintedPixelTolerance = 8;
+    const lowOpacityLimit = 16;
+    const shadowContrastLimit = 32;
 
     function boundsOf(rect) {
         return {
@@ -242,6 +244,7 @@ export function measureLayout() {
             let paintedPixelCount = 0;
             let maxAlpha = 0;
             let maxTextAlpha = 0;
+            let maxBackgroundContrast = 0;
             for (let row = top; row < bottom; row += 1) {
                 for (let column = left; column < right; column += 1) {
                     const imagePixelStart = ((row - top) * (right - left) + column - left) * 4;
@@ -259,6 +262,14 @@ export function measureLayout() {
                         paintedPixelCount += 1;
                         maxAlpha = Math.max(maxAlpha, imageAlpha);
                         maxTextAlpha = Math.max(maxTextAlpha, textAlpha ?? 255);
+                        if (background) {
+                            for (let channel = 0; channel < 3; channel += 1) {
+                                maxBackgroundContrast = Math.max(
+                                    maxBackgroundContrast,
+                                    Math.abs(pixels[imagePixelStart + channel] - background[channel])
+                                );
+                            }
+                        }
                     }
                 }
             }
@@ -268,7 +279,11 @@ export function measureLayout() {
                     paintedPixelCount,
                     maxAlpha,
                     maxTextAlpha,
-                    lowOpacityOnly: paintedPixelCount > 0 && maxAlpha <= 16,
+                    lowOpacityOnly: paintedPixelCount > 0 && maxAlpha <= lowOpacityLimit,
+                    ...(background && {
+                        maxBackgroundContrast,
+                        shadowOnly: paintedPixelCount > 0 && maxBackgroundContrast <= shadowContrastLimit,
+                    }),
                 },
             };
         } catch {

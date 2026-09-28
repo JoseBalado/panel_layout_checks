@@ -112,7 +112,7 @@ The current `triple-charging` matrix reports two AC supplementary-note/Type2 con
 
 The current `dual-charging` matrix reports zero findings in all 25 languages. Representative screenshots from Danish, Croatian, Dutch, and Slovak were reviewed because those languages had candidates under the earlier detector; the current captures are visually clean. The scenario still covers only left ready plus right charging, not mirrored or simultaneous charging.
 
-The non-simulated `single-charging` matrix reports zero findings in 23 languages. Dutch and Hungarian charging headings intersect the details button; the annotated screenshots confirm a clear Hungarian overlap and a marginal Dutch contact. The earlier simulation-label and Lithuanian vehicle-limit/mobile-link findings no longer appear.
+The non-simulated `single-charging` matrix reports zero findings in 23 languages. The Hungarian charging heading clearly overlaps the details button. The Dutch heading does not touch the button circle; it enters only the faint outer edge of the drop shadow baked into `show_button_more.png` and is labeled shadow-only. The earlier simulation-label and Lithuanian vehicle-limit/mobile-link findings no longer appear.
 
 The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
 

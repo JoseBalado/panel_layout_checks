@@ -35,3 +35,38 @@ test('rejects an unknown matrix scenario and lists available names', async () =>
         }
     );
 });
+
+test('filters a dry-run matrix by language', async () => {
+    const { stdout } = await executeFile(process.execPath, [
+        matrixScript,
+        '--dry-run',
+        '--scenario',
+        'single-charging',
+        '--language',
+        'nl',
+    ]);
+
+    assert.match(stdout, /Layout matrix: 1 captures/);
+    assert.match(stdout, /Would run single-charging\/nl/);
+});
+
+test('rejects a language outside a targeted scenario scope', async () => {
+    await assert.rejects(
+        executeFile(process.execPath, [matrixScript, '--dry-run', '--scenario', 'reference-charging', '--language', 'en']),
+        ({ stderr }) => {
+            assert.match(stderr, /no captures match scenario reference-charging and language en/);
+            return true;
+        }
+    );
+});
+
+test('rejects an unknown language and unknown arguments', async () => {
+    await assert.rejects(executeFile(process.execPath, [matrixScript, '--dry-run', '--language', 'xx']), ({ stderr }) => {
+        assert.match(stderr, /language not found: xx/);
+        return true;
+    });
+    await assert.rejects(executeFile(process.execPath, [matrixScript, '--dry-run', '--langauge', 'nl']), ({ stderr }) => {
+        assert.match(stderr, /Unknown option '--langauge'/);
+        return true;
+    });
+});

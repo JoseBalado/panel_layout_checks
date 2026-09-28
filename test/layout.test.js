@@ -291,6 +291,45 @@ test('ignores uniform opaque image padding while retaining foreground intersecti
     }
 });
 
+test('retains and labels contacts with only a faint shadow on an opaque white image', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; font: 20px monospace; }
+                #shadow-text { left: 10px; top: 20px; }
+                #solid-text { left: 10px; top: 120px; }
+                img { left: 40px; width: 40px; height: 30px; }
+                #shadow-icon { top: 20px; }
+                #solid-icon { top: 120px; }
+            </style>
+            <div id="shadow-text">Shadow</div>
+            <img id="shadow-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='white'/%3E%3Crect x='2' y='2' width='36' height='26' fill='%23e8e8e8'/%3E%3C/svg%3E">
+            <div id="solid-text">Circle</div>
+            <img id="solid-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='white'/%3E%3Crect x='2' y='2' width='36' height='26' fill='%23c0c0c0'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const evidenceByText = Object.fromEntries(
+            report.findings
+                .filter(({ type }) => type === 'text-icon-intersection')
+                .map(({ elementIds, imagePixelEvidence }) => [
+                    report.elements.find(({ id }) => id === elementIds[0]).locator,
+                    imagePixelEvidence,
+                ])
+        );
+
+        assert.equal(evidenceByText['#shadow-text'].shadowOnly, true);
+        assert.equal(evidenceByText['#shadow-text'].maxBackgroundContrast, 23);
+        assert.equal(evidenceByText['#solid-text'].shadowOnly, false);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores line-box contact while retaining visible text ink intersections', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

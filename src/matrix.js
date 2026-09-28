@@ -2,18 +2,21 @@ import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
 const screenshotScript = path.join(projectDirectory, 'src', 'screenshot.js');
 const panelDirectory = path.resolve(projectDirectory, '../charger-node-mono/projects/services/panel');
-const dryRun = process.argv.includes('--dry-run');
-const scenarioIndex = process.argv.indexOf('--scenario');
-const scenarioName = scenarioIndex === -1 ? undefined : process.argv[scenarioIndex + 1];
-
-if (scenarioIndex !== -1 && !scenarioName) {
-    throw new Error('--scenario requires a scenario name');
-}
+const {
+    values: { 'dry-run': dryRun, scenario: scenarioName, language: languageName },
+} = parseArgs({
+    options: {
+        'dry-run': { type: 'boolean', default: false },
+        scenario: { type: 'string' },
+        language: { type: 'string' },
+    },
+});
 
 const scenarios = scenarioName
     ? configuration.scenarios.filter(({ name }) => name === scenarioName)
@@ -25,8 +28,18 @@ if (scenarioName && scenarios.length === 0) {
 }
 
 const combinations = scenarios.flatMap(({ name: scenario, matrixLanguages }) =>
-    (matrixLanguages || configuration.languages).map((language) => ({ scenario, language }))
+    (matrixLanguages || configuration.languages)
+        .filter((language) => !languageName || language === languageName)
+        .map((language) => ({ scenario, language }))
 );
+if (languageName && !configuration.languages.includes(languageName)) {
+    throw new Error(
+        `language not found: ${languageName}. Available languages: ${configuration.languages.join(', ')}`
+    );
+}
+if (combinations.length === 0) {
+    throw new Error(`no captures match scenario ${scenarioName} and language ${languageName}`);
+}
 
 function runCapture({ scenario, language }) {
     return new Promise((resolve, reject) => {

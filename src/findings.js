@@ -36,11 +36,14 @@ export function renderLanguageFindings(report) {
         for (const finding of report.findings) {
             const elements = finding.elementIds.map((id) => describeElement(elementsById.get(id))).join(' and ');
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
-            const evidence = finding.imagePixelEvidence
-                ? finding.imagePixelEvidence.lowOpacityOnly
-                    ? ` (low-opacity-only image contact: ${finding.imagePixelEvidence.paintedPixelCount} painted pixels, max alpha ${finding.imagePixelEvidence.maxAlpha}/255; retained conservatively)`
-                    : ` (visible image contact: ${finding.imagePixelEvidence.paintedPixelCount} painted pixels, max alpha ${finding.imagePixelEvidence.maxAlpha}/255)`
-                : '';
+            const pixelEvidence = finding.imagePixelEvidence;
+            const evidence = !pixelEvidence
+                ? ''
+                : pixelEvidence.lowOpacityOnly
+                  ? ` (low-opacity-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255; retained conservatively)`
+                  : pixelEvidence.shadowOnly
+                    ? ` (shadow-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max contrast ${pixelEvidence.maxBackgroundContrast}/255 against the white image background; retained conservatively)`
+                    : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
             lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${evidence}`);
         }
     }
