@@ -29,10 +29,10 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
 | 2 | `dual-ready` | Two available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Current detector reports zero findings; equivalent dual full-stack comparison remains pending |
 | 3 | `triple-ready` | Three available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Normalized from `triple_ready.json` as ChaDeMo `A` at 40 kW, CCS2 `B` at 40 kW, and AC `C` at 22 kW; equivalent triple full-stack comparison remains pending |
-| 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording; current findings include a repeated simulation-label/400 V badge contact plus language-specific heading and vehicle-limitation contacts |
+| 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording and normalized to a non-simulated session; Dutch and Hungarian charging headings intersect the details button |
 | 5 | `dual-charging` | Left ready, right charging | Current matrix complete in 25 languages | Current detector reports zero findings; it does not cover the mirrored position or both connectors charging |
 | 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
-| 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
+| 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | Ready layout with one unavailable or disabled connector | Missing | Record representative disabled reasons and verify which are user-visible and translated |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
@@ -95,25 +95,24 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Immediate work
 
-1. Run the complete matrix after the explicit `simulated: false` normalization of `single-charging` and `single-ended`. This regenerates all 276 configured captures as one consistent baseline; the existing `single-charging` findings are stale and `single-ended` has no current findings file.
-2. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode. Do not include it in the production-baseline rerun.
-3. Add unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
-4. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
-5. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
+1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
+2. Add unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
+3. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
+4. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
 
 Popup work, including `ChargingDetails`, should wait until these primary screens have representative coverage.
 
 ### Next-session starting point
 
-Start by running `npm run analyze:matrix`. This runs 11 baseline scenarios in all 25 languages plus the Hungarian-only `reference-charging` check, for 276 captures total. `single-charging` and `single-ended` now publish `simulated: false`; the existing `single-charging` findings describe the prior simulated captures, and `single-ended` has no current findings file. Review the new outliers and update this roadmap and `COVERAGE.md`; then begin tracing representative connector-unavailable reasons.
+The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline. Start by tracing representative connector-unavailable reasons.
 
-The previous `single-ended` matrix covered a stopped CCS session while its cable remained connected but inherited simulation mode from the source fixture. Every reported finding involved that test-only label. The scenario is now non-simulated and awaits a replacement matrix; it remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
+The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 
 The current `triple-charging` matrix reports two AC supplementary-note/Type2 contacts in every language. Dutch, Danish, and Croatian also report an available-label/400 V badge contact, while Hungarian reports a low-opacity charging-heading/battery contact. Representative English, Danish, Croatian, and Hungarian annotated screenshots confirm these as visible review candidates. The scenario remains fixture-dependent until an equivalent triple full-stack state is available.
 
 The current `dual-charging` matrix reports zero findings in all 25 languages. Representative screenshots from Danish, Croatian, Dutch, and Slovak were reviewed because those languages had candidates under the earlier detector; the current captures are visually clean. The scenario still covers only left ready plus right charging, not mirrored or simultaneous charging.
 
-The previous `single-charging` matrix reports a simulation-label/400 V badge contact in every language. Dutch and Hungarian also report the charging heading against the details button, while Lithuanian reports vehicle-limitation text against the mobile-link icon. The scenario is now non-simulated and awaits a replacement matrix to determine which production-facing findings remain.
+The non-simulated `single-charging` matrix reports zero findings in 23 languages. Dutch and Hungarian charging headings intersect the details button; the annotated screenshots confirm a clear Hungarian overlap and a marginal Dutch contact. The earlier simulation-label and Lithuanian vehicle-limit/mobile-link findings no longer appear.
 
 The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
 
