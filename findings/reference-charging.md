@@ -5,9 +5,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:hu:start -->
 ## `hu`
 
-**5 automatic findings**
+**7 automatic findings**
 
 - `text-clipping`: text `Connector CCS or something`
+- `text-overflow`: text `Kövesse a töltést mobilon` (text ink 147 x 83 px extends 23 px beyond its 225 x 63 px box)
+- `text-overflow`: text `Connector CCS or something` (text ink 436 x 143 px extends 27.5 px beyond its 512 x 88 px box)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `show_button_more.png` (visible image contact: 2806 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Demo mód - Szimuláció` and image `400v_middle.png` (visible image contact: 76 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Connector CCS or something` and image `icon_limit_001_car.gif` (visible image contact: 37 painted pixels, max alpha 255/255)

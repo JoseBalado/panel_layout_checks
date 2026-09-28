@@ -4,6 +4,7 @@ export function measureLayout() {
     const paintedPixelTolerance = 8;
     const lowOpacityLimit = 16;
     const shadowContrastLimit = 32;
+    const minorOverflowFontRatio = 0.25;
 
     function boundsOf(rect) {
         return {
@@ -136,7 +137,7 @@ export function measureLayout() {
             x: left,
             y: top,
             width: right - left,
-            height: inkHeight,
+            height: bottom - top,
             top,
             right,
             bottom,
@@ -153,6 +154,22 @@ export function measureLayout() {
             return undefined;
         }
         return boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left });
+    }
+
+    function paddingBoxOf(element) {
+        const rect = element.getBoundingClientRect();
+        const left = rect.left + element.clientLeft;
+        const top = rect.top + element.clientTop;
+        return boundsOf({
+            x: left,
+            y: top,
+            width: element.clientWidth,
+            height: element.clientHeight,
+            top,
+            right: left + element.clientWidth,
+            bottom: top + element.clientHeight,
+            left,
+        });
     }
 
     function contains(first, second) {
@@ -303,6 +320,7 @@ export function measureLayout() {
                 text: directText(element),
                 bounds,
                 inkBounds: bounds && textInkBounds(element, bounds),
+                boxBounds: paddingBoxOf(element),
                 clientSize: { width: element.clientWidth, height: element.clientHeight },
                 scrollSize: { width: element.scrollWidth, height: element.scrollHeight },
                 overflow: { x: style.overflowX, y: style.overflowY },
@@ -322,7 +340,7 @@ export function measureLayout() {
             const source = element.getAttribute('src') || '';
             const isDecorative =
                 element.classList.contains('background') ||
-                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar|icon_power\.png$)/.test(source);
+                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar)/.test(source);
             return !isDecorative && isVisible(element);
         })
         .map((element, index) => ({
@@ -364,6 +382,36 @@ export function measureLayout() {
                 bounds: text.bounds,
                 horizontal,
                 vertical,
+            });
+        }
+    }
+
+    for (const text of textElements) {
+        const { inkBounds: ink, boxBounds: box } = text;
+        const horizontal =
+            text.overflow.x === 'visible' &&
+            box.width > 0 &&
+            (ink.left < box.left - overflowTolerance || ink.right > box.right + overflowTolerance);
+        const vertical =
+            text.overflow.y === 'visible' &&
+            box.height > 0 &&
+            (ink.top < box.top - overflowTolerance || ink.bottom > box.bottom + overflowTolerance);
+        if (horizontal || vertical) {
+            const overflowDistance = Math.max(
+                horizontal ? Math.max(box.left - ink.left, ink.right - box.right) : 0,
+                vertical ? Math.max(box.top - ink.top, ink.bottom - box.bottom) : 0
+            );
+            findings.push({
+                id: `finding-${findings.length + 1}`,
+                type: 'text-overflow',
+                elementIds: [text.id],
+                bounds: text.bounds,
+                horizontal,
+                vertical,
+                inkBounds: ink,
+                boxBounds: box,
+                overflowDistance: Math.round(overflowDistance * 100) / 100,
+                minor: overflowDistance <= parseFloat(text.typography.fontSize) * minorOverflowFontRatio,
             });
         }
     }

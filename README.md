@@ -113,12 +113,14 @@ MQTT determines the state rendered by panel-ui. Puppeteer controls the temporary
 
 ## Layout detector
 
-The detector examines visible direct text nodes and semantic `img`/`svg` elements. Reports include text, DOM locators, bounds, client and scroll sizes, overflow, typography, and each detected intersection or clipping condition.
+The detector examines visible direct text nodes and semantic `img`/`svg` elements. Reports include text, DOM locators, bounds, client and scroll sizes, overflow, typography, and each detected intersection, clipping, or overflow condition.
+
+`text-clipping` reports text hidden by an `overflow` other than `visible` or cut by the viewport. `text-overflow` reports visible text ink that extends beyond its element's padding box, such as a heading that wraps below a fixed-height slot and spills onto neighboring content. Overflow of at most a quarter of the font size, typically a diacritic above a tight line box, remains a finding but is labeled minor. Text drawn over other text is not compared directly.
 
 To reduce known geometric false positives without hiding real contacts, it:
 
 - Uses measured font ink instead of the full CSS line box, and compares single-line image contacts against rasterized glyph pixels.
-- Ignores hidden, zero-area, fully off-screen, contained, and known decorative elements.
+- Ignores hidden, zero-area, fully off-screen, contained, and known decorative elements. The power (lightning) icon is not treated as decorative; pixel inspection decides its contacts.
 - Checks raster alpha values so transparent image margins do not count as collisions.
 - Ignores uniform opaque white image padding when all four corners establish that background, while retaining differently colored foreground pixels.
 - Ignores contacts of eight or fewer coincident glyph/image pixels to remove isolated raster-edge noise.

@@ -52,6 +52,35 @@ test('renders factual finding details from referenced report elements', () => {
     assert.match(markdown, /single-ready-hu-annotated\.png/);
 });
 
+test('renders overflowing content and box sizes', () => {
+    const markdown = renderLanguageFindings(
+        createReport('hu', [
+            {
+                type: 'text-overflow',
+                elementIds: ['text-1'],
+                inkBounds: { left: 638, top: 121, right: 942, bottom: 213 },
+                boxBounds: { left: 638, top: 112, right: 942, bottom: 171 },
+                overflowDistance: 42,
+                minor: false,
+            },
+            {
+                type: 'text-overflow',
+                elementIds: ['text-1'],
+                inkBounds: { left: 37, top: 108.5, right: 246, bottom: 162.5 },
+                boxBounds: { left: 37, top: 112, right: 246, bottom: 152 },
+                overflowDistance: 3.5,
+                minor: true,
+            },
+        ])
+    );
+
+    assert.match(markdown, /`text-overflow`: text `Available` \(text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box\)/);
+    assert.match(
+        markdown,
+        /\(minor overflow: text ink extends 3\.5 px beyond its 209 x 40 px box, such as a diacritic above a tight line box; retained conservatively\)/
+    );
+});
+
 test('replaces only the captured language and removes its stale findings', () => {
     const english = renderLanguageFindings(createReport('en'));
     const oldHungarian = renderLanguageFindings(

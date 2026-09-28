@@ -29,7 +29,9 @@ No automatic findings.
 <!-- language:se:start -->
 ## `se`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Håll fast laddhandsken stadigt` (minor overflow: text ink extends 2 px beyond its 950 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-cable-detected-se.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-se-annotated.png)
 <!-- language:se:end -->

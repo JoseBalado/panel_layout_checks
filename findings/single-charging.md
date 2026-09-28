@@ -161,7 +161,9 @@ No automatic findings.
 <!-- language:sk:start -->
 ## `sk`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Nabíjanie` (minor overflow: text ink extends 3.5 px beyond its 209 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-charging-sk.json) | [Annotated screenshot](../output/screenshots/single-charging-sk-annotated.png)
 <!-- language:sk:end -->
@@ -201,7 +203,9 @@ No automatic findings.
 <!-- language:cs:start -->
 ## `cs`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Nabíjení` (minor overflow: text ink extends 3.5 px beyond its 182 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-charging-cs.json) | [Annotated screenshot](../output/screenshots/single-charging-cs-annotated.png)
 <!-- language:cs:end -->

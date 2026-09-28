@@ -21,7 +21,9 @@ No automatic findings.
 <!-- language:no:start -->
 ## `no`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Lås opp bil og frakoble ladekabel` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-no.json) | [Annotated screenshot](../output/screenshots/single-ended-no-annotated.png)
 <!-- language:no:end -->
@@ -29,7 +31,9 @@ No automatic findings.
 <!-- language:se:start -->
 ## `se`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Lås upp bilen och lösgör laddningskabeln` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-se.json) | [Annotated screenshot](../output/screenshots/single-ended-se-annotated.png)
 <!-- language:se:end -->
@@ -85,7 +89,9 @@ No automatic findings.
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Край на зареждането` (minor overflow: text ink extends 4 px beyond its 305 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-bg.json) | [Annotated screenshot](../output/screenshots/single-ended-bg-annotated.png)
 <!-- language:bg:end -->
@@ -117,7 +123,9 @@ No automatic findings.
 <!-- language:hu:start -->
 ## `hu`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Töltés befejezve` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-hu.json) | [Annotated screenshot](../output/screenshots/single-ended-hu-annotated.png)
 <!-- language:hu:end -->
@@ -133,7 +141,9 @@ No automatic findings.
 <!-- language:da:start -->
 ## `da`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Lås køretøjet op og afbryd kabel` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-da.json) | [Annotated screenshot](../output/screenshots/single-ended-da-annotated.png)
 <!-- language:da:end -->
@@ -149,7 +159,9 @@ No automatic findings.
 <!-- language:is:start -->
 ## `is`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Ýtt á "STOP" hnappinn á hleðslustöð` (minor overflow: text ink extends 2 px beyond its 405 x 60 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-is.json) | [Annotated screenshot](../output/screenshots/single-ended-is-annotated.png)
 <!-- language:is:end -->
@@ -157,7 +169,9 @@ No automatic findings.
 <!-- language:sk:start -->
 ## `sk`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Nabíjanie ukončené` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-sk.json) | [Annotated screenshot](../output/screenshots/single-ended-sk-annotated.png)
 <!-- language:sk:end -->
@@ -181,7 +195,9 @@ No automatic findings.
 <!-- language:sl:start -->
 ## `sl`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Polnjenje je končano` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-sl.json) | [Annotated screenshot](../output/screenshots/single-ended-sl-annotated.png)
 <!-- language:sl:end -->
@@ -189,7 +205,9 @@ No automatic findings.
 <!-- language:hr:start -->
 ## `hr`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Punjenje završeno` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-hr.json) | [Annotated screenshot](../output/screenshots/single-ended-hr-annotated.png)
 <!-- language:hr:end -->
@@ -197,7 +215,9 @@ No automatic findings.
 <!-- language:cs:start -->
 ## `cs`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-overflow`: text `Nabíjení ukončeno` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
 
 [JSON report](../output/reports/single-ended-cs.json) | [Annotated screenshot](../output/screenshots/single-ended-cs-annotated.png)
 <!-- language:cs:end -->

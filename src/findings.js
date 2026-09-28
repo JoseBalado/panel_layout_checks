@@ -7,6 +7,10 @@ function inlineCode(value) {
     return `\`${String(value).replaceAll('`', "'").replaceAll(/\s+/g, ' ').trim()}\``;
 }
 
+function formatSpan(bounds) {
+    return `${Math.round(bounds.right - bounds.left)} x ${Math.round(bounds.bottom - bounds.top)} px`;
+}
+
 function describeElement(element) {
     if (!element) {
         return 'unknown element';
@@ -36,6 +40,12 @@ export function renderLanguageFindings(report) {
         for (const finding of report.findings) {
             const elements = finding.elementIds.map((id) => describeElement(elementsById.get(id))).join(' and ');
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
+            const overflow =
+                finding.type === 'text-overflow'
+                    ? finding.minor
+                        ? ` (minor overflow: text ink extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box, such as a diacritic above a tight line box; retained conservatively)`
+                        : ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box)`
+                    : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence
                 ? ''
@@ -44,7 +54,7 @@ export function renderLanguageFindings(report) {
                   : pixelEvidence.shadowOnly
                     ? ` (shadow-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max contrast ${pixelEvidence.maxBackgroundContrast}/255 against the white image background; retained conservatively)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${evidence}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}`);
         }
     }
 

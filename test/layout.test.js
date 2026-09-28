@@ -70,6 +70,66 @@ test('measures clipping and suspicious text/icon intersections without hidden or
     }
 });
 
+test('reports wrapped text that visibly overflows a fixed-height box', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; left: 10px; width: 120px; height: 24px; font: 20px/24px monospace; }
+                #wrapped { top: 20px; }
+                #fits { top: 100px; }
+                #clipped { top: 180px; overflow: hidden; }
+                #tall-line { top: 240px; width: 200px; height: 36px; font: 40px/36px monospace; }
+            </style>
+            <div id="wrapped">Charging in progress</div>
+            <div id="fits">Charging</div>
+            <div id="clipped">Charging in progress</div>
+            <div id="tall-line">19</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const locatorsByType = (type) =>
+            report.findings
+                .filter((finding) => finding.type === type)
+                .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
+
+        assert.deepEqual(locatorsByType('text-overflow'), ['#wrapped']);
+        assert.deepEqual(locatorsByType('text-clipping'), ['#clipped']);
+        const overflow = report.findings.find(({ type }) => type === 'text-overflow');
+        assert.equal(overflow.vertical, true);
+        assert.equal(overflow.horizontal, false);
+        assert.equal(overflow.minor, false);
+        assert.equal(overflow.boxBounds.bottom, 44);
+        assert.equal(overflow.inkBounds.bottom > 44, true);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('labels a small diacritic overshoot as minor overflow', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; left: 10px; top: 40px; height: 30px; font: 40px/30px Arial; text-transform: uppercase; }
+            </style>
+            <div>Nabíjanie</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const overflow = report.findings.find(({ type }) => type === 'text-overflow');
+
+        assert.equal(overflow.minor, true);
+        assert.equal(overflow.overflowDistance > 0 && overflow.overflowDistance <= 10, true);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores decorative image bounds without hiding visible intersections', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
@@ -82,7 +142,7 @@ test('ignores decorative image bounds without hiding visible intersections', asy
                 #real-text, #real-icon { left: 10px; top: 100px; width: 40px; height: 20px; }
             </style>
             <div id="power-text">38 kW</div>
-            <img id="power-icon" src="assets/images/icon_power.png">
+            <img id="power-icon" src="assets/images/charging_bgr.png">
             <div id="real-text">Collision</div>
             <img id="real-icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
         `);
