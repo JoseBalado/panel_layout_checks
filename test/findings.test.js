@@ -27,28 +27,13 @@ test('renders factual finding details from referenced report elements', () => {
                 elementIds: ['text-1', 'icon-1'],
                 imagePixelEvidence: { paintedPixelCount: 223, maxAlpha: 255, lowOpacityOnly: false },
             },
-            {
-                type: 'text-icon-intersection',
-                elementIds: ['text-1', 'icon-1'],
-                imagePixelEvidence: {
-                    paintedPixelCount: 959,
-                    maxAlpha: 255,
-                    lowOpacityOnly: false,
-                    maxBackgroundContrast: 14,
-                    shadowOnly: true,
-                },
-            },
         ])
     );
 
-    assert.match(markdown, /\*\*3 automatic findings\*\*/);
+    assert.match(markdown, /\*\*2 automatic findings\*\*/);
     assert.match(markdown, /`text-icon-intersection`: text `Available` and image `plug_transparent_ccs2\.png`/);
     assert.match(markdown, /\(low-opacity-only image contact: 73 painted pixels, max alpha 2\/255; retained conservatively\)/);
     assert.match(markdown, /\(visible image contact: 223 painted pixels, max alpha 255\/255\)/);
-    assert.match(
-        markdown,
-        /\(shadow-only image contact: 959 painted pixels, max contrast 14\/255 against the white image background; retained conservatively\)/
-    );
     assert.match(markdown, /single-ready-hu-annotated\.png/);
 });
 
@@ -61,24 +46,49 @@ test('renders overflowing content and box sizes', () => {
                 inkBounds: { left: 638, top: 121, right: 942, bottom: 213 },
                 boxBounds: { left: 638, top: 112, right: 942, bottom: 171 },
                 overflowDistance: 42,
-                minor: false,
             },
+        ])
+    );
+
+    assert.match(markdown, /`text-overflow`: text `Available` \(text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box\)/);
+});
+
+test('names elements reached by overflowing text', () => {
+    const markdown = renderLanguageFindings(
+        createReport('hu', [
             {
                 type: 'text-overflow',
                 elementIds: ['text-1'],
                 inkBounds: { left: 37, top: 108.5, right: 246, bottom: 162.5 },
                 boxBounds: { left: 37, top: 112, right: 246, bottom: 152 },
                 overflowDistance: 3.5,
-                minor: true,
+                touchedElementIds: ['icon-1'],
             },
         ])
     );
 
-    assert.match(markdown, /`text-overflow`: text `Available` \(text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box\)/);
-    assert.match(
-        markdown,
-        /\(minor overflow: text ink extends 3\.5 px beyond its 209 x 40 px box, such as a diacritic above a tight line box; retained conservatively\)/
-    );
+    assert.match(markdown, /extends 3\.5 px beyond its 209 x 40 px box and reaches image `plug_transparent_ccs2\.png`\)/);
+});
+
+test('summarizes ignored candidates by rule', () => {
+    const report = createReport('cs');
+    report.ignoredFindings = [
+        { type: 'text-overflow', ignoredReason: 'minor-overflow' },
+        { type: 'text-overflow', ignoredReason: 'minor-overflow' },
+        { type: 'text-icon-intersection', ignoredReason: 'shadow-only' },
+    ];
+
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(markdown, /No automatic findings\.\n\nIgnored by rule: 2 `minor-overflow`, 1 `shadow-only`\./);
+    assert.doesNotMatch(renderLanguageFindings(createReport('en')), /Ignored by rule/);
+});
+
+test('links the clean screenshot when nothing was annotated', () => {
+    const markdown = renderLanguageFindings(createReport('en'));
+
+    assert.match(markdown, /\[Screenshot\]\(\.\.\/output\/screenshots\/single-ready-en\.png\)/);
+    assert.doesNotMatch(markdown, /annotated/);
 });
 
 test('replaces only the captured language and removes its stale findings', () => {

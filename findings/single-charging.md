@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-en.json) | [Annotated screenshot](../output/screenshots/single-charging-en-annotated.png)
+[JSON report](../output/reports/single-charging-en.json) | [Screenshot](../output/screenshots/single-charging-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-fi.json) | [Annotated screenshot](../output/screenshots/single-charging-fi-annotated.png)
+[JSON report](../output/reports/single-charging-fi.json) | [Screenshot](../output/screenshots/single-charging-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-no.json) | [Annotated screenshot](../output/screenshots/single-charging-no-annotated.png)
+[JSON report](../output/reports/single-charging-no.json) | [Screenshot](../output/screenshots/single-charging-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-se.json) | [Annotated screenshot](../output/screenshots/single-charging-se-annotated.png)
+[JSON report](../output/reports/single-charging-se.json) | [Screenshot](../output/screenshots/single-charging-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-de.json) | [Annotated screenshot](../output/screenshots/single-charging-de-annotated.png)
+[JSON report](../output/reports/single-charging-de.json) | [Screenshot](../output/screenshots/single-charging-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-it.json) | [Annotated screenshot](../output/screenshots/single-charging-it-annotated.png)
+[JSON report](../output/reports/single-charging-it.json) | [Screenshot](../output/screenshots/single-charging-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-fr.json) | [Annotated screenshot](../output/screenshots/single-charging-fr-annotated.png)
+[JSON report](../output/reports/single-charging-fr.json) | [Screenshot](../output/screenshots/single-charging-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -63,17 +63,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-es.json) | [Annotated screenshot](../output/screenshots/single-charging-es-annotated.png)
+[JSON report](../output/reports/single-charging-es.json) | [Screenshot](../output/screenshots/single-charging-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
 ## `nl`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `Laadproces actief` and image `show_button_more.png` (shadow-only image contact: 959 painted pixels, max contrast 26/255 against the white image background; retained conservatively)
+Ignored by rule: 1 `shadow-only`.
 
-[JSON report](../output/reports/single-charging-nl.json) | [Annotated screenshot](../output/screenshots/single-charging-nl-annotated.png)
+[JSON report](../output/reports/single-charging-nl.json) | [Screenshot](../output/screenshots/single-charging-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -81,7 +81,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-ru.json) | [Annotated screenshot](../output/screenshots/single-charging-ru-annotated.png)
+[JSON report](../output/reports/single-charging-ru.json) | [Screenshot](../output/screenshots/single-charging-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -89,7 +89,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-bg.json) | [Annotated screenshot](../output/screenshots/single-charging-bg-annotated.png)
+[JSON report](../output/reports/single-charging-bg.json) | [Screenshot](../output/screenshots/single-charging-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -97,7 +97,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-lt.json) | [Annotated screenshot](../output/screenshots/single-charging-lt-annotated.png)
+[JSON report](../output/reports/single-charging-lt.json) | [Screenshot](../output/screenshots/single-charging-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -105,7 +105,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-pl.json) | [Annotated screenshot](../output/screenshots/single-charging-pl-annotated.png)
+[JSON report](../output/reports/single-charging-pl.json) | [Screenshot](../output/screenshots/single-charging-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -113,7 +113,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-ro.json) | [Annotated screenshot](../output/screenshots/single-charging-ro-annotated.png)
+[JSON report](../output/reports/single-charging-ro.json) | [Screenshot](../output/screenshots/single-charging-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -131,7 +131,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-lb.json) | [Annotated screenshot](../output/screenshots/single-charging-lb-annotated.png)
+[JSON report](../output/reports/single-charging-lb.json) | [Screenshot](../output/screenshots/single-charging-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -139,7 +139,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-da.json) | [Annotated screenshot](../output/screenshots/single-charging-da-annotated.png)
+[JSON report](../output/reports/single-charging-da.json) | [Screenshot](../output/screenshots/single-charging-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -147,7 +147,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-ca.json) | [Annotated screenshot](../output/screenshots/single-charging-ca-annotated.png)
+[JSON report](../output/reports/single-charging-ca.json) | [Screenshot](../output/screenshots/single-charging-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -155,17 +155,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-is.json) | [Annotated screenshot](../output/screenshots/single-charging-is-annotated.png)
+[JSON report](../output/reports/single-charging-is.json) | [Screenshot](../output/screenshots/single-charging-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjanie` (minor overflow: text ink extends 3.5 px beyond its 209 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-charging-sk.json) | [Annotated screenshot](../output/screenshots/single-charging-sk-annotated.png)
+[JSON report](../output/reports/single-charging-sk.json) | [Screenshot](../output/screenshots/single-charging-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -173,7 +173,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-et.json) | [Annotated screenshot](../output/screenshots/single-charging-et-annotated.png)
+[JSON report](../output/reports/single-charging-et.json) | [Screenshot](../output/screenshots/single-charging-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -181,7 +181,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-lv.json) | [Annotated screenshot](../output/screenshots/single-charging-lv-annotated.png)
+[JSON report](../output/reports/single-charging-lv.json) | [Screenshot](../output/screenshots/single-charging-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -189,7 +189,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-sl.json) | [Annotated screenshot](../output/screenshots/single-charging-sl-annotated.png)
+[JSON report](../output/reports/single-charging-sl.json) | [Screenshot](../output/screenshots/single-charging-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -197,15 +197,15 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-charging-hr.json) | [Annotated screenshot](../output/screenshots/single-charging-hr-annotated.png)
+[JSON report](../output/reports/single-charging-hr.json) | [Screenshot](../output/screenshots/single-charging-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
 ## `cs`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjení` (minor overflow: text ink extends 3.5 px beyond its 182 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-charging-cs.json) | [Annotated screenshot](../output/screenshots/single-charging-cs-annotated.png)
+[JSON report](../output/reports/single-charging-cs.json) | [Screenshot](../output/screenshots/single-charging-cs.png)
 <!-- language:cs:end -->

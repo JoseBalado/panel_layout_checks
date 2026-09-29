@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-en.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-en-annotated.png)
+[JSON report](../output/reports/single-insulation-test-en.json) | [Screenshot](../output/screenshots/single-insulation-test-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-fi.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-fi-annotated.png)
+[JSON report](../output/reports/single-insulation-test-fi.json) | [Screenshot](../output/screenshots/single-insulation-test-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-no.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-no-annotated.png)
+[JSON report](../output/reports/single-insulation-test-no.json) | [Screenshot](../output/screenshots/single-insulation-test-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-se.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-se-annotated.png)
+[JSON report](../output/reports/single-insulation-test-se.json) | [Screenshot](../output/screenshots/single-insulation-test-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-de.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-de-annotated.png)
+[JSON report](../output/reports/single-insulation-test-de.json) | [Screenshot](../output/screenshots/single-insulation-test-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-it.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-it-annotated.png)
+[JSON report](../output/reports/single-insulation-test-it.json) | [Screenshot](../output/screenshots/single-insulation-test-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-fr.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-fr-annotated.png)
+[JSON report](../output/reports/single-insulation-test-fr.json) | [Screenshot](../output/screenshots/single-insulation-test-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -63,7 +63,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-es.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-es-annotated.png)
+[JSON report](../output/reports/single-insulation-test-es.json) | [Screenshot](../output/screenshots/single-insulation-test-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -71,7 +71,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-nl.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-nl-annotated.png)
+[JSON report](../output/reports/single-insulation-test-nl.json) | [Screenshot](../output/screenshots/single-insulation-test-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -79,7 +79,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-ru.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-ru-annotated.png)
+[JSON report](../output/reports/single-insulation-test-ru.json) | [Screenshot](../output/screenshots/single-insulation-test-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -87,7 +87,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-bg.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-bg-annotated.png)
+[JSON report](../output/reports/single-insulation-test-bg.json) | [Screenshot](../output/screenshots/single-insulation-test-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -95,7 +95,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-lt.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-lt-annotated.png)
+[JSON report](../output/reports/single-insulation-test-lt.json) | [Screenshot](../output/screenshots/single-insulation-test-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -103,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-pl.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-pl-annotated.png)
+[JSON report](../output/reports/single-insulation-test-pl.json) | [Screenshot](../output/screenshots/single-insulation-test-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -111,7 +111,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-ro.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-ro-annotated.png)
+[JSON report](../output/reports/single-insulation-test-ro.json) | [Screenshot](../output/screenshots/single-insulation-test-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -119,7 +119,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-hu.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-hu-annotated.png)
+[JSON report](../output/reports/single-insulation-test-hu.json) | [Screenshot](../output/screenshots/single-insulation-test-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -127,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-lb.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-lb-annotated.png)
+[JSON report](../output/reports/single-insulation-test-lb.json) | [Screenshot](../output/screenshots/single-insulation-test-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -135,7 +135,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-da.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-da-annotated.png)
+[JSON report](../output/reports/single-insulation-test-da.json) | [Screenshot](../output/screenshots/single-insulation-test-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -143,7 +143,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-ca.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-ca-annotated.png)
+[JSON report](../output/reports/single-insulation-test-ca.json) | [Screenshot](../output/screenshots/single-insulation-test-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -151,7 +151,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-is.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-is-annotated.png)
+[JSON report](../output/reports/single-insulation-test-is.json) | [Screenshot](../output/screenshots/single-insulation-test-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
@@ -159,7 +159,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-sk.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-sk-annotated.png)
+[JSON report](../output/reports/single-insulation-test-sk.json) | [Screenshot](../output/screenshots/single-insulation-test-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -167,7 +167,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-et.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-et-annotated.png)
+[JSON report](../output/reports/single-insulation-test-et.json) | [Screenshot](../output/screenshots/single-insulation-test-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -175,7 +175,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-lv.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-lv-annotated.png)
+[JSON report](../output/reports/single-insulation-test-lv.json) | [Screenshot](../output/screenshots/single-insulation-test-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -183,7 +183,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-sl.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-sl-annotated.png)
+[JSON report](../output/reports/single-insulation-test-sl.json) | [Screenshot](../output/screenshots/single-insulation-test-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -191,7 +191,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-hr.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-hr-annotated.png)
+[JSON report](../output/reports/single-insulation-test-hr.json) | [Screenshot](../output/screenshots/single-insulation-test-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
@@ -199,5 +199,5 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-insulation-test-cs.json) | [Annotated screenshot](../output/screenshots/single-insulation-test-cs-annotated.png)
+[JSON report](../output/reports/single-insulation-test-cs.json) | [Screenshot](../output/screenshots/single-insulation-test-cs.png)
 <!-- language:cs:end -->

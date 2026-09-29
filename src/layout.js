@@ -352,6 +352,7 @@ export function measureLayout() {
         }));
 
     const findings = [];
+    const ignoredFindings = [];
     for (const icon of iconElements) {
         const iconElement = document.querySelector(icon.locator);
         if (iconElement instanceof HTMLImageElement && (!iconElement.complete || !iconElement.naturalWidth)) {
@@ -386,6 +387,44 @@ export function measureLayout() {
         }
     }
 
+    function overflowRegions(ink, box) {
+        return [
+            { left: ink.left, top: ink.top, right: ink.right, bottom: Math.min(ink.bottom, box.top) },
+            { left: ink.left, top: Math.max(ink.top, box.bottom), right: ink.right, bottom: ink.bottom },
+            { left: ink.left, top: ink.top, right: Math.min(ink.right, box.left), bottom: ink.bottom },
+            { left: Math.max(ink.left, box.right), top: ink.top, right: ink.right, bottom: ink.bottom },
+        ].filter((region) => region.right > region.left && region.bottom > region.top);
+    }
+
+    function overflowContacts(text, regions) {
+        const textElement = document.querySelector(text.locator);
+        const related = (other) =>
+            other === textElement || other?.contains(textElement) || textElement?.contains(other);
+        const contacts = [];
+        for (const other of textElements) {
+            if (
+                !related(document.querySelector(other.locator)) &&
+                regions.some((region) => intersection(region, other.inkBounds))
+            ) {
+                contacts.push(other.id);
+            }
+        }
+        for (const icon of iconElements) {
+            const iconElement = document.querySelector(icon.locator);
+            if (related(iconElement)) {
+                continue;
+            }
+            const touches = regions.some((region) => {
+                const overlap = intersection(region, icon.bounds);
+                return overlap && inspectPaintedImagePixels(iconElement, textElement, overlap).intersects;
+            });
+            if (touches) {
+                contacts.push(icon.id);
+            }
+        }
+        return contacts;
+    }
+
     for (const text of textElements) {
         const { inkBounds: ink, boxBounds: box } = text;
         const horizontal =
@@ -401,8 +440,12 @@ export function measureLayout() {
                 horizontal ? Math.max(box.left - ink.left, ink.right - box.right) : 0,
                 vertical ? Math.max(box.top - ink.top, ink.bottom - box.bottom) : 0
             );
-            findings.push({
-                id: `finding-${findings.length + 1}`,
+            const small = overflowDistance <= parseFloat(text.typography.fontSize) * minorOverflowFontRatio;
+            const touchedElementIds = small ? overflowContacts(text, overflowRegions(ink, box)) : [];
+            const minor = small && touchedElementIds.length === 0;
+            const target = minor ? ignoredFindings : findings;
+            target.push({
+                id: `${minor ? 'ignored' : 'finding'}-${target.length + 1}`,
                 type: 'text-overflow',
                 elementIds: [text.id],
                 bounds: text.bounds,
@@ -411,7 +454,8 @@ export function measureLayout() {
                 inkBounds: ink,
                 boxBounds: box,
                 overflowDistance: Math.round(overflowDistance * 100) / 100,
-                minor: overflowDistance <= parseFloat(text.typography.fontSize) * minorOverflowFontRatio,
+                ...(touchedElementIds.length > 0 && { touchedElementIds }),
+                ...(minor && { ignoredReason: 'minor-overflow' }),
             });
         }
     }
@@ -436,9 +480,12 @@ export function measureLayout() {
 
             const inspection = inspectPaintedImagePixels(iconElement, textElement, overlap);
             if (inspection.intersects) {
-                findings.push({
-                    id: `finding-${findings.length + 1}`,
+                const shadowOnly = inspection.imagePixelEvidence?.shadowOnly === true;
+                const target = shadowOnly ? ignoredFindings : findings;
+                target.push({
+                    id: `${shadowOnly ? 'ignored' : 'finding'}-${target.length + 1}`,
                     type: 'text-icon-intersection',
+                    ...(shadowOnly && { ignoredReason: 'shadow-only' }),
                     elementIds: [text.id, icon.id],
                     bounds: overlap,
                     ...(inspection.pixelInspection && { pixelInspection: inspection.pixelInspection }),
@@ -448,7 +495,7 @@ export function measureLayout() {
         }
     }
 
-    return { elements: [...textElements, ...iconElements], findings };
+    return { elements: [...textElements, ...iconElements], findings, ignoredFindings };
 }
 
 export function drawLayoutAnnotations(findings) {

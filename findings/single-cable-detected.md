@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-en.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-en-annotated.png)
+[JSON report](../output/reports/single-cable-detected-en.json) | [Screenshot](../output/screenshots/single-cable-detected-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-fi.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-fi-annotated.png)
+[JSON report](../output/reports/single-cable-detected-fi.json) | [Screenshot](../output/screenshots/single-cable-detected-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,17 +23,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-no.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-no-annotated.png)
+[JSON report](../output/reports/single-cable-detected-no.json) | [Screenshot](../output/screenshots/single-cable-detected-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
 ## `se`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Håll fast laddhandsken stadigt` (minor overflow: text ink extends 2 px beyond its 950 x 40 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-cable-detected-se.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-se-annotated.png)
+[JSON report](../output/reports/single-cable-detected-se.json) | [Screenshot](../output/screenshots/single-cable-detected-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -41,7 +41,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-de.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-de-annotated.png)
+[JSON report](../output/reports/single-cable-detected-de.json) | [Screenshot](../output/screenshots/single-cable-detected-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -49,7 +49,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-it.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-it-annotated.png)
+[JSON report](../output/reports/single-cable-detected-it.json) | [Screenshot](../output/screenshots/single-cable-detected-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -57,7 +57,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-fr.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-fr-annotated.png)
+[JSON report](../output/reports/single-cable-detected-fr.json) | [Screenshot](../output/screenshots/single-cable-detected-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -65,7 +65,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-es.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-es-annotated.png)
+[JSON report](../output/reports/single-cable-detected-es.json) | [Screenshot](../output/screenshots/single-cable-detected-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -73,7 +73,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-nl.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-nl-annotated.png)
+[JSON report](../output/reports/single-cable-detected-nl.json) | [Screenshot](../output/screenshots/single-cable-detected-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -81,7 +81,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-ru.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-ru-annotated.png)
+[JSON report](../output/reports/single-cable-detected-ru.json) | [Screenshot](../output/screenshots/single-cable-detected-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -89,7 +89,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-bg.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-bg-annotated.png)
+[JSON report](../output/reports/single-cable-detected-bg.json) | [Screenshot](../output/screenshots/single-cable-detected-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -97,7 +97,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-lt.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-lt-annotated.png)
+[JSON report](../output/reports/single-cable-detected-lt.json) | [Screenshot](../output/screenshots/single-cable-detected-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -105,7 +105,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-pl.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-pl-annotated.png)
+[JSON report](../output/reports/single-cable-detected-pl.json) | [Screenshot](../output/screenshots/single-cable-detected-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -113,7 +113,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-ro.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-ro-annotated.png)
+[JSON report](../output/reports/single-cable-detected-ro.json) | [Screenshot](../output/screenshots/single-cable-detected-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -121,7 +121,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-hu.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-hu-annotated.png)
+[JSON report](../output/reports/single-cable-detected-hu.json) | [Screenshot](../output/screenshots/single-cable-detected-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -129,7 +129,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-lb.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-lb-annotated.png)
+[JSON report](../output/reports/single-cable-detected-lb.json) | [Screenshot](../output/screenshots/single-cable-detected-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -137,7 +137,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-da.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-da-annotated.png)
+[JSON report](../output/reports/single-cable-detected-da.json) | [Screenshot](../output/screenshots/single-cable-detected-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -145,7 +145,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-ca.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-ca-annotated.png)
+[JSON report](../output/reports/single-cable-detected-ca.json) | [Screenshot](../output/screenshots/single-cable-detected-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -153,7 +153,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-is.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-is-annotated.png)
+[JSON report](../output/reports/single-cable-detected-is.json) | [Screenshot](../output/screenshots/single-cable-detected-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
@@ -161,7 +161,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-sk.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-sk-annotated.png)
+[JSON report](../output/reports/single-cable-detected-sk.json) | [Screenshot](../output/screenshots/single-cable-detected-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -169,7 +169,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-et.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-et-annotated.png)
+[JSON report](../output/reports/single-cable-detected-et.json) | [Screenshot](../output/screenshots/single-cable-detected-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -177,7 +177,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-lv.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-lv-annotated.png)
+[JSON report](../output/reports/single-cable-detected-lv.json) | [Screenshot](../output/screenshots/single-cable-detected-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -185,7 +185,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-sl.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-sl-annotated.png)
+[JSON report](../output/reports/single-cable-detected-sl.json) | [Screenshot](../output/screenshots/single-cable-detected-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -193,7 +193,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-hr.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-hr-annotated.png)
+[JSON report](../output/reports/single-cable-detected-hr.json) | [Screenshot](../output/screenshots/single-cable-detected-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
@@ -201,5 +201,5 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-cable-detected-cs.json) | [Annotated screenshot](../output/screenshots/single-cable-detected-cs-annotated.png)
+[JSON report](../output/reports/single-cable-detected-cs.json) | [Screenshot](../output/screenshots/single-cable-detected-cs.png)
 <!-- language:cs:end -->

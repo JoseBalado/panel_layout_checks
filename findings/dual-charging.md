@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-en.json) | [Annotated screenshot](../output/screenshots/dual-charging-en-annotated.png)
+[JSON report](../output/reports/dual-charging-en.json) | [Screenshot](../output/screenshots/dual-charging-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-fi.json) | [Annotated screenshot](../output/screenshots/dual-charging-fi-annotated.png)
+[JSON report](../output/reports/dual-charging-fi.json) | [Screenshot](../output/screenshots/dual-charging-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-no.json) | [Annotated screenshot](../output/screenshots/dual-charging-no-annotated.png)
+[JSON report](../output/reports/dual-charging-no.json) | [Screenshot](../output/screenshots/dual-charging-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-se.json) | [Annotated screenshot](../output/screenshots/dual-charging-se-annotated.png)
+[JSON report](../output/reports/dual-charging-se.json) | [Screenshot](../output/screenshots/dual-charging-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-de.json) | [Annotated screenshot](../output/screenshots/dual-charging-de-annotated.png)
+[JSON report](../output/reports/dual-charging-de.json) | [Screenshot](../output/screenshots/dual-charging-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-it.json) | [Annotated screenshot](../output/screenshots/dual-charging-it-annotated.png)
+[JSON report](../output/reports/dual-charging-it.json) | [Screenshot](../output/screenshots/dual-charging-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-fr.json) | [Annotated screenshot](../output/screenshots/dual-charging-fr-annotated.png)
+[JSON report](../output/reports/dual-charging-fr.json) | [Screenshot](../output/screenshots/dual-charging-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -63,7 +63,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-es.json) | [Annotated screenshot](../output/screenshots/dual-charging-es-annotated.png)
+[JSON report](../output/reports/dual-charging-es.json) | [Screenshot](../output/screenshots/dual-charging-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -71,7 +71,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-nl.json) | [Annotated screenshot](../output/screenshots/dual-charging-nl-annotated.png)
+[JSON report](../output/reports/dual-charging-nl.json) | [Screenshot](../output/screenshots/dual-charging-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -79,7 +79,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-ru.json) | [Annotated screenshot](../output/screenshots/dual-charging-ru-annotated.png)
+[JSON report](../output/reports/dual-charging-ru.json) | [Screenshot](../output/screenshots/dual-charging-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -87,7 +87,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-bg.json) | [Annotated screenshot](../output/screenshots/dual-charging-bg-annotated.png)
+[JSON report](../output/reports/dual-charging-bg.json) | [Screenshot](../output/screenshots/dual-charging-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -95,7 +95,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-lt.json) | [Annotated screenshot](../output/screenshots/dual-charging-lt-annotated.png)
+[JSON report](../output/reports/dual-charging-lt.json) | [Screenshot](../output/screenshots/dual-charging-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -103,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-pl.json) | [Annotated screenshot](../output/screenshots/dual-charging-pl-annotated.png)
+[JSON report](../output/reports/dual-charging-pl.json) | [Screenshot](../output/screenshots/dual-charging-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -111,7 +111,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-ro.json) | [Annotated screenshot](../output/screenshots/dual-charging-ro-annotated.png)
+[JSON report](../output/reports/dual-charging-ro.json) | [Screenshot](../output/screenshots/dual-charging-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -119,7 +119,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-hu.json) | [Annotated screenshot](../output/screenshots/dual-charging-hu-annotated.png)
+[JSON report](../output/reports/dual-charging-hu.json) | [Screenshot](../output/screenshots/dual-charging-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -127,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-lb.json) | [Annotated screenshot](../output/screenshots/dual-charging-lb-annotated.png)
+[JSON report](../output/reports/dual-charging-lb.json) | [Screenshot](../output/screenshots/dual-charging-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -135,7 +135,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-da.json) | [Annotated screenshot](../output/screenshots/dual-charging-da-annotated.png)
+[JSON report](../output/reports/dual-charging-da.json) | [Screenshot](../output/screenshots/dual-charging-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -143,7 +143,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-ca.json) | [Annotated screenshot](../output/screenshots/dual-charging-ca-annotated.png)
+[JSON report](../output/reports/dual-charging-ca.json) | [Screenshot](../output/screenshots/dual-charging-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -151,17 +151,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-is.json) | [Annotated screenshot](../output/screenshots/dual-charging-is-annotated.png)
+[JSON report](../output/reports/dual-charging-is.json) | [Screenshot](../output/screenshots/dual-charging-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjanie` (minor overflow: text ink extends 3.5 px beyond its 209 x 85 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/dual-charging-sk.json) | [Annotated screenshot](../output/screenshots/dual-charging-sk-annotated.png)
+[JSON report](../output/reports/dual-charging-sk.json) | [Screenshot](../output/screenshots/dual-charging-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -169,7 +169,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-et.json) | [Annotated screenshot](../output/screenshots/dual-charging-et-annotated.png)
+[JSON report](../output/reports/dual-charging-et.json) | [Screenshot](../output/screenshots/dual-charging-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -177,7 +177,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-lv.json) | [Annotated screenshot](../output/screenshots/dual-charging-lv-annotated.png)
+[JSON report](../output/reports/dual-charging-lv.json) | [Screenshot](../output/screenshots/dual-charging-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -185,7 +185,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-sl.json) | [Annotated screenshot](../output/screenshots/dual-charging-sl-annotated.png)
+[JSON report](../output/reports/dual-charging-sl.json) | [Screenshot](../output/screenshots/dual-charging-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -193,15 +193,15 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-charging-hr.json) | [Annotated screenshot](../output/screenshots/dual-charging-hr-annotated.png)
+[JSON report](../output/reports/dual-charging-hr.json) | [Screenshot](../output/screenshots/dual-charging-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
 ## `cs`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjení` (minor overflow: text ink extends 3.5 px beyond its 182 x 85 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/dual-charging-cs.json) | [Annotated screenshot](../output/screenshots/dual-charging-cs-annotated.png)
+[JSON report](../output/reports/dual-charging-cs.json) | [Screenshot](../output/screenshots/dual-charging-cs.png)
 <!-- language:cs:end -->

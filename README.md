@@ -85,14 +85,14 @@ An analyzed capture writes:
 
 ```text
 output/screenshots/<scenario>-<language>.png
-output/screenshots/<scenario>-<language>-annotated.png
+output/screenshots/<scenario>-<language>-annotated.png   (only when there are findings)
 output/reports/<scenario>-<language>.json
 findings/<scenario>.md
 ```
 
 The clean and annotated screenshots and detailed JSON reports are gitignored. The scenario Markdown file is source-controlled and contains one generated section per successfully analyzed language. A later capture replaces only that language section, including replacing stale findings with `No automatic findings.` It contains detector output only; human review can be recorded separately if a durable review ledger becomes useful.
 
-A successful analyzed rerun overwrites both the clean and annotated PNG for that scenario and language, retaining only the latest successful pair.
+A successful analyzed rerun overwrites the clean PNG for that scenario and language. It writes the annotated PNG only when there are findings and deletes any older annotated PNG otherwise; the findings Markdown then links the clean screenshot.
 
 `references/reference-charging-hu.png` is a source-controlled 720 x 422 visual target, not a pixel-exact golden file. The tool captures at 1024 x 600, and the QR payload is intentionally nondeterministic. A current Hungarian capture has been reviewed against it; the validation result is recorded in [COVERAGE.md](COVERAGE.md).
 
@@ -106,7 +106,7 @@ For each synthetic capture, the tool:
 4. Waits for the expected component and visible state.
 5. Selects the requested language through the real panel controls.
 6. Waits for images, validates scenario-specific geometry, and saves the clean screenshot.
-7. Measures the rendered DOM, writes the JSON report, draws annotations, and saves the annotated screenshot.
+7. Measures the rendered DOM, writes the JSON report, and, when there are findings, draws annotations and saves the annotated screenshot.
 8. Updates only that language in the generated scenario findings file.
 
 MQTT determines the state rendered by panel-ui. Puppeteer controls the temporary Chromium browser that displays and measures that state.
@@ -115,7 +115,7 @@ MQTT determines the state rendered by panel-ui. Puppeteer controls the temporary
 
 The detector examines visible direct text nodes and semantic `img`/`svg` elements. Reports include text, DOM locators, bounds, client and scroll sizes, overflow, typography, and each detected intersection, clipping, or overflow condition.
 
-`text-clipping` reports text hidden by an `overflow` other than `visible` or cut by the viewport. `text-overflow` reports visible text ink that extends beyond its element's padding box, such as a heading that wraps below a fixed-height slot and spills onto neighboring content. Overflow of at most a quarter of the font size, typically a diacritic above a tight line box, remains a finding but is labeled minor. Text drawn over other text is not compared directly.
+`text-clipping` reports text hidden by an `overflow` other than `visible` or cut by the viewport. `text-overflow` reports visible text ink that extends beyond its element's padding box, such as a heading that wraps below a fixed-height slot and spills onto neighboring content. Overflow of at most a quarter of the font size, typically a diacritic above a tight line box, is not a finding when the spilled ink reaches no other text or painted image pixels; it is recorded under `ignoredFindings` in the JSON report with `ignoredReason: "minor-overflow"`. A small overflow that does reach another element stays a finding and lists it in `touchedElementIds`. Each language section in `findings/<scenario>.md` ends with an `Ignored by rule` count when any candidates were ignored. Text drawn over other text is not compared directly.
 
 To reduce known geometric false positives without hiding real contacts, it:
 
@@ -125,7 +125,7 @@ To reduce known geometric false positives without hiding real contacts, it:
 - Ignores uniform opaque white image padding when all four corners establish that background, while retaining differently colored foreground pixels.
 - Ignores contacts of eight or fewer coincident glyph/image pixels to remove isolated raster-edge noise.
 - Records the painted-pixel count and maximum alpha for image intersections. Larger contacts made only by low-opacity pixels remain findings but are labeled for conservative review.
-- Records the maximum color contrast against the white background of opaque white-background images. Contacts no more than 32/255 darker than that background, such as a baked-in drop shadow, remain findings but are labeled shadow-only.
+- Records the maximum color contrast against the white background of opaque white-background images. Contacts no more than 32/255 darker than that background, such as a baked-in drop shadow, are not findings; they are recorded under `ignoredFindings` with `ignoredReason: "shadow-only"`.
 - Conservatively reports the bounds overlap when image pixels cannot be inspected.
 
 ### Remote playlist images

@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-en.json) | [Annotated screenshot](../output/screenshots/single-ended-en-annotated.png)
+[JSON report](../output/reports/single-ended-en.json) | [Screenshot](../output/screenshots/single-ended-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,27 +15,27 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-fi.json) | [Annotated screenshot](../output/screenshots/single-ended-fi-annotated.png)
+[JSON report](../output/reports/single-ended-fi.json) | [Screenshot](../output/screenshots/single-ended-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
 ## `no`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Lås opp bil og frakoble ladekabel` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-no.json) | [Annotated screenshot](../output/screenshots/single-ended-no-annotated.png)
+[JSON report](../output/reports/single-ended-no.json) | [Screenshot](../output/screenshots/single-ended-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
 ## `se`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Lås upp bilen och lösgör laddningskabeln` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-se.json) | [Annotated screenshot](../output/screenshots/single-ended-se-annotated.png)
+[JSON report](../output/reports/single-ended-se.json) | [Screenshot](../output/screenshots/single-ended-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -43,7 +43,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-de.json) | [Annotated screenshot](../output/screenshots/single-ended-de-annotated.png)
+[JSON report](../output/reports/single-ended-de.json) | [Screenshot](../output/screenshots/single-ended-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -51,7 +51,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-it.json) | [Annotated screenshot](../output/screenshots/single-ended-it-annotated.png)
+[JSON report](../output/reports/single-ended-it.json) | [Screenshot](../output/screenshots/single-ended-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -59,7 +59,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-fr.json) | [Annotated screenshot](../output/screenshots/single-ended-fr-annotated.png)
+[JSON report](../output/reports/single-ended-fr.json) | [Screenshot](../output/screenshots/single-ended-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -67,7 +67,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-es.json) | [Annotated screenshot](../output/screenshots/single-ended-es-annotated.png)
+[JSON report](../output/reports/single-ended-es.json) | [Screenshot](../output/screenshots/single-ended-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -75,7 +75,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-nl.json) | [Annotated screenshot](../output/screenshots/single-ended-nl-annotated.png)
+[JSON report](../output/reports/single-ended-nl.json) | [Screenshot](../output/screenshots/single-ended-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -83,17 +83,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-ru.json) | [Annotated screenshot](../output/screenshots/single-ended-ru-annotated.png)
+[JSON report](../output/reports/single-ended-ru.json) | [Screenshot](../output/screenshots/single-ended-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
 ## `bg`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Край на зареждането` (minor overflow: text ink extends 4 px beyond its 305 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-bg.json) | [Annotated screenshot](../output/screenshots/single-ended-bg-annotated.png)
+[JSON report](../output/reports/single-ended-bg.json) | [Screenshot](../output/screenshots/single-ended-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -101,7 +101,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-lt.json) | [Annotated screenshot](../output/screenshots/single-ended-lt-annotated.png)
+[JSON report](../output/reports/single-ended-lt.json) | [Screenshot](../output/screenshots/single-ended-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -109,7 +109,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-pl.json) | [Annotated screenshot](../output/screenshots/single-ended-pl-annotated.png)
+[JSON report](../output/reports/single-ended-pl.json) | [Screenshot](../output/screenshots/single-ended-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -117,17 +117,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-ro.json) | [Annotated screenshot](../output/screenshots/single-ended-ro-annotated.png)
+[JSON report](../output/reports/single-ended-ro.json) | [Screenshot](../output/screenshots/single-ended-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
 ## `hu`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Töltés befejezve` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-hu.json) | [Annotated screenshot](../output/screenshots/single-ended-hu-annotated.png)
+[JSON report](../output/reports/single-ended-hu.json) | [Screenshot](../output/screenshots/single-ended-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -135,17 +135,17 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-lb.json) | [Annotated screenshot](../output/screenshots/single-ended-lb-annotated.png)
+[JSON report](../output/reports/single-ended-lb.json) | [Screenshot](../output/screenshots/single-ended-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
 ## `da`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Lås køretøjet op og afbryd kabel` (minor overflow: text ink extends 2 px beyond its 315 x 130 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-da.json) | [Annotated screenshot](../output/screenshots/single-ended-da-annotated.png)
+[JSON report](../output/reports/single-ended-da.json) | [Screenshot](../output/screenshots/single-ended-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -153,27 +153,27 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-ca.json) | [Annotated screenshot](../output/screenshots/single-ended-ca-annotated.png)
+[JSON report](../output/reports/single-ended-ca.json) | [Screenshot](../output/screenshots/single-ended-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
 ## `is`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Ýtt á "STOP" hnappinn á hleðslustöð` (minor overflow: text ink extends 2 px beyond its 405 x 60 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-is.json) | [Annotated screenshot](../output/screenshots/single-ended-is-annotated.png)
+[JSON report](../output/reports/single-ended-is.json) | [Screenshot](../output/screenshots/single-ended-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjanie ukončené` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-sk.json) | [Annotated screenshot](../output/screenshots/single-ended-sk-annotated.png)
+[JSON report](../output/reports/single-ended-sk.json) | [Screenshot](../output/screenshots/single-ended-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -181,7 +181,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-et.json) | [Annotated screenshot](../output/screenshots/single-ended-et-annotated.png)
+[JSON report](../output/reports/single-ended-et.json) | [Screenshot](../output/screenshots/single-ended-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -189,35 +189,35 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ended-lv.json) | [Annotated screenshot](../output/screenshots/single-ended-lv-annotated.png)
+[JSON report](../output/reports/single-ended-lv.json) | [Screenshot](../output/screenshots/single-ended-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
 ## `sl`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Polnjenje je končano` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-sl.json) | [Annotated screenshot](../output/screenshots/single-ended-sl-annotated.png)
+[JSON report](../output/reports/single-ended-sl.json) | [Screenshot](../output/screenshots/single-ended-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
 ## `hr`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Punjenje završeno` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-hr.json) | [Annotated screenshot](../output/screenshots/single-ended-hr-annotated.png)
+[JSON report](../output/reports/single-ended-hr.json) | [Screenshot](../output/screenshots/single-ended-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
 ## `cs`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-overflow`: text `Nabíjení ukončeno` (minor overflow: text ink extends 3.5 px beyond its 261 x 80 px box, such as a diacritic above a tight line box; retained conservatively)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-ended-cs.json) | [Annotated screenshot](../output/screenshots/single-ended-cs-annotated.png)
+[JSON report](../output/reports/single-ended-cs.json) | [Screenshot](../output/screenshots/single-ended-cs.png)
 <!-- language:cs:end -->

@@ -28,7 +28,10 @@ export function renderLanguageFindings(report) {
     const startMarker = languageMarker(report.language, 'start');
     const endMarker = languageMarker(report.language, 'end');
     const reportPath = `../output/reports/${report.scenario}-${report.language}.json`;
-    const screenshotPath = `../output/screenshots/${report.scenario}-${report.language}-annotated.png`;
+    const screenshotLink =
+        report.findings.length > 0
+            ? `[Annotated screenshot](../output/screenshots/${report.scenario}-${report.language}-annotated.png)`
+            : `[Screenshot](../output/screenshots/${report.scenario}-${report.language}.png)`;
     const lines = [startMarker, `## ${inlineCode(report.language)}`, ''];
 
     if (report.findings.length === 0) {
@@ -42,23 +45,30 @@ export function renderLanguageFindings(report) {
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
             const overflow =
                 finding.type === 'text-overflow'
-                    ? finding.minor
-                        ? ` (minor overflow: text ink extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box, such as a diacritic above a tight line box; retained conservatively)`
-                        : ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box)`
+                    ? ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box${
+                          finding.touchedElementIds
+                              ? ` and reaches ${finding.touchedElementIds.map((id) => describeElement(elementsById.get(id))).join(' and ')}`
+                              : ''
+                      })`
                     : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence
                 ? ''
                 : pixelEvidence.lowOpacityOnly
                   ? ` (low-opacity-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255; retained conservatively)`
-                  : pixelEvidence.shadowOnly
-                    ? ` (shadow-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max contrast ${pixelEvidence.maxBackgroundContrast}/255 against the white image background; retained conservatively)`
-                    : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
+                  : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
             lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}`);
         }
     }
 
-    lines.push('', `[JSON report](${reportPath}) | [Annotated screenshot](${screenshotPath})`, endMarker);
+    const ignoredCounts = Object.entries(
+        Object.groupBy(report.ignoredFindings ?? [], ({ ignoredReason }) => ignoredReason)
+    ).map(([reason, ignored]) => `${ignored.length} ${inlineCode(reason)}`);
+    if (ignoredCounts.length > 0) {
+        lines.push('', `Ignored by rule: ${ignoredCounts.join(', ')}.`);
+    }
+
+    lines.push('', `[JSON report](${reportPath}) | ${screenshotLink}`, endMarker);
     return lines.join('\n');
 }
 

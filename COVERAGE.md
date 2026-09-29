@@ -21,17 +21,17 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `single-ready` | 25 languages with 0 | None |
 | `dual-ready` | 25 languages with 0 | None; remote playlist pixels were inspected and opaque white image padding was excluded |
 | `triple-ready` | 22 languages with 2; `nl` and `da` with 3; `hr` with 5 | AC supplementary note visibly intersects the middle Type2 icon in every language; Dutch, Danish, and Croatian retain voltage-badge candidates, while Croatian also has a low-opacity CCS2 contact |
-| `single-charging` | 21 languages with 0; `nl`, `hu`, `sk`, and `cs` with 1 | The Hungarian charging heading visibly intersects the details button; the Dutch heading only enters its baked-in drop shadow and is labeled shadow-only. Slovak and Czech report minor overflow from the accented capital in the heading. The previous simulation-label and Lithuanian vehicle-limit/mobile-link findings disappeared in the non-simulated capture |
-| `dual-charging` | 23 languages with 0; `sk` and `cs` with 1 | Minor overflow from the accented capital in the charging heading only |
-| `single-ended` | 15 languages with 0; 10 with 1 | Minor overflow of 2-4 px from diacritics in the ended heading or unplug instruction only |
-| `single-cable-detected` | 24 languages with 0; `se` with 1 | Swedish instruction has minor diacritic overflow only; renders the hold-the-plug-steady instruction and first CCS progress step |
+| `single-charging` | 24 languages with 0; `hu` with 1 | The Hungarian charging heading visibly intersects the details button. The Dutch heading only enters the baked-in drop shadow of the details button, and Slovak and Czech headings have a minor accented-capital overflow; both are ignored by rule after visual review. The previous simulation-label and Lithuanian vehicle-limit/mobile-link findings disappeared in the non-simulated capture |
+| `dual-charging` | 25 languages with 0 | None; Slovak and Czech minor diacritic overflow is ignored by rule |
+| `single-ended` | 25 languages with 0 | None; minor 2-4 px diacritic overflow in 10 languages is ignored by rule |
+| `single-cable-detected` | 25 languages with 0 | None; Swedish minor diacritic overflow is ignored by rule; renders the hold-the-plug-steady instruction and first CCS progress step |
 | `single-ev-detected` | 25 languages with 0 | None; renders the preparing instruction and second CCS progress step |
 | `single-insulation-test` | 25 languages with 0 | None; renders the preparing instruction and third CCS progress step |
 | `single-preparing` | 25 languages with 0 | None; renders the preparing instruction and fourth CCS progress step |
 | `reference-charging` | Targeted `hu` recheck has 7 | Long connector-name stress findings, including its overflow, Hungarian heading/button intersection, mobile-follow text overflow, and simulation-label/400 V badge contact; not part of the 25-language baseline |
 | `triple-charging` | 19 languages with 2; `da` and `hr` with 3; `ru` and `lb` with 4; `nl` and `hu` with 5 | AC supplementary note visibly intersects the Type2 icon in every language. In Dutch, Russian, Hungarian, and Luxembourgish the charging heading wraps below its 59 px slot, overflows by about 40 px, and covers the lightning icon and power value. Dutch, Danish, and Croatian available labels intersect the 400 V badge; the Hungarian heading also touches the battery outline |
 
-These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection.
+These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection. Minor diacritic overflow that reaches no other element and shadow-only image contacts were visually confirmed invisible and are ignored by rule; they are counted in the findings Markdown and listed in the JSON reports.
 
 The latest detector output for each analyzed language is generated under `findings/<scenario>.md`. It is not a human-reviewed issue list.
 
@@ -48,10 +48,10 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | `single-ready` | One ready CCS connector | Synthetic MQTT from `dual_ready.json` | Verified in all 25 languages |
 | `dual-ready` | Two ready CCS2 connectors | Synthetic MQTT from `dual_ready.json` | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
 | `triple-ready` | Three ready connectors: ChaDeMo, AC, and CCS2 | Synthetic MQTT from `triple_ready.json` with explicit current metadata | Rendered in all 25 languages; fixture-dependent, full-stack equivalence pending |
-| `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json`, explicitly normalized to a non-simulated session | Rendered in all 25 languages; Dutch and Hungarian heading/button candidates reviewed |
-| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages; Slovak and Czech minor diacritic overflow only; mirrored and simultaneous charging remain unvalidated |
-| `single-ended` | One stopped CCS session with its cable still connected | Charging state from `dual_charging.json` transformed with sessmgr's stopped-session fields, non-simulated mode, and deterministic ended-view settings | Rendered in all 25 languages; minor diacritic overflow only; equivalent full-stack comparison pending |
-| `single-cable-detected` | Connected CCS plug at progress step 1 | Static sessmgr `CableDetected` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages; Swedish minor diacritic overflow only |
+| `single-charging` | One focused charging connector | Synthetic MQTT from `dual_charging.json`, explicitly normalized to a non-simulated session | Rendered in all 25 languages; Hungarian heading/button finding reviewed; Dutch shadow-only contact ignored |
+| `dual-charging` | Two connectors, one ready and one charging | Synthetic MQTT from `dual_charging.json` | Current detector rendered all 25 languages with zero findings; mirrored and simultaneous charging remain unvalidated |
+| `single-ended` | One stopped CCS session with its cable still connected | Charging state from `dual_charging.json` transformed with sessmgr's stopped-session fields, non-simulated mode, and deterministic ended-view settings | Rendered in all 25 languages with zero findings; equivalent full-stack comparison pending |
+| `single-cable-detected` | Connected CCS plug at progress step 1 | Static sessmgr `CableDetected` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
 | `single-ev-detected` | EV communication established at progress step 2 | Static sessmgr `EVDetected` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
 | `single-insulation-test` | CCS insulation test at progress step 3 | Static sessmgr `InsulationTest` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |
 | `single-preparing` | CCS ready to start charging at progress step 4 | Static sessmgr `PrepareToCharge` fields applied to the recorded ready CCS connector | Rendered and reviewed in all 25 languages with zero findings |

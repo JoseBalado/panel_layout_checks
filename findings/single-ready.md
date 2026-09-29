@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-bg.json) | [Annotated screenshot](../output/screenshots/single-ready-bg-annotated.png)
+[JSON report](../output/reports/single-ready-bg.json) | [Screenshot](../output/screenshots/single-ready-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:ca:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-ca.json) | [Annotated screenshot](../output/screenshots/single-ready-ca-annotated.png)
+[JSON report](../output/reports/single-ready-ca.json) | [Screenshot](../output/screenshots/single-ready-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:cs:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-cs.json) | [Annotated screenshot](../output/screenshots/single-ready-cs-annotated.png)
+[JSON report](../output/reports/single-ready-cs.json) | [Screenshot](../output/screenshots/single-ready-cs.png)
 <!-- language:cs:end -->
 
 <!-- language:da:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-da.json) | [Annotated screenshot](../output/screenshots/single-ready-da-annotated.png)
+[JSON report](../output/reports/single-ready-da.json) | [Screenshot](../output/screenshots/single-ready-da.png)
 <!-- language:da:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-de.json) | [Annotated screenshot](../output/screenshots/single-ready-de-annotated.png)
+[JSON report](../output/reports/single-ready-de.json) | [Screenshot](../output/screenshots/single-ready-de.png)
 <!-- language:de:end -->
 
 <!-- language:en:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-en.json) | [Annotated screenshot](../output/screenshots/single-ready-en-annotated.png)
+[JSON report](../output/reports/single-ready-en.json) | [Screenshot](../output/screenshots/single-ready-en.png)
 <!-- language:en:end -->
 
 <!-- language:es:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-es.json) | [Annotated screenshot](../output/screenshots/single-ready-es-annotated.png)
+[JSON report](../output/reports/single-ready-es.json) | [Screenshot](../output/screenshots/single-ready-es.png)
 <!-- language:es:end -->
 
 <!-- language:et:start -->
@@ -63,7 +63,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-et.json) | [Annotated screenshot](../output/screenshots/single-ready-et-annotated.png)
+[JSON report](../output/reports/single-ready-et.json) | [Screenshot](../output/screenshots/single-ready-et.png)
 <!-- language:et:end -->
 
 <!-- language:fi:start -->
@@ -71,7 +71,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-fi.json) | [Annotated screenshot](../output/screenshots/single-ready-fi-annotated.png)
+[JSON report](../output/reports/single-ready-fi.json) | [Screenshot](../output/screenshots/single-ready-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:fr:start -->
@@ -79,7 +79,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-fr.json) | [Annotated screenshot](../output/screenshots/single-ready-fr-annotated.png)
+[JSON report](../output/reports/single-ready-fr.json) | [Screenshot](../output/screenshots/single-ready-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:hr:start -->
@@ -87,7 +87,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-hr.json) | [Annotated screenshot](../output/screenshots/single-ready-hr-annotated.png)
+[JSON report](../output/reports/single-ready-hr.json) | [Screenshot](../output/screenshots/single-ready-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:hu:start -->
@@ -95,7 +95,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-hu.json) | [Annotated screenshot](../output/screenshots/single-ready-hu-annotated.png)
+[JSON report](../output/reports/single-ready-hu.json) | [Screenshot](../output/screenshots/single-ready-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:is:start -->
@@ -103,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-is.json) | [Annotated screenshot](../output/screenshots/single-ready-is-annotated.png)
+[JSON report](../output/reports/single-ready-is.json) | [Screenshot](../output/screenshots/single-ready-is.png)
 <!-- language:is:end -->
 
 <!-- language:it:start -->
@@ -111,7 +111,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-it.json) | [Annotated screenshot](../output/screenshots/single-ready-it-annotated.png)
+[JSON report](../output/reports/single-ready-it.json) | [Screenshot](../output/screenshots/single-ready-it.png)
 <!-- language:it:end -->
 
 <!-- language:lb:start -->
@@ -119,7 +119,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-lb.json) | [Annotated screenshot](../output/screenshots/single-ready-lb-annotated.png)
+[JSON report](../output/reports/single-ready-lb.json) | [Screenshot](../output/screenshots/single-ready-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:lt:start -->
@@ -127,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-lt.json) | [Annotated screenshot](../output/screenshots/single-ready-lt-annotated.png)
+[JSON report](../output/reports/single-ready-lt.json) | [Screenshot](../output/screenshots/single-ready-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:lv:start -->
@@ -135,7 +135,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-lv.json) | [Annotated screenshot](../output/screenshots/single-ready-lv-annotated.png)
+[JSON report](../output/reports/single-ready-lv.json) | [Screenshot](../output/screenshots/single-ready-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:nl:start -->
@@ -143,7 +143,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-nl.json) | [Annotated screenshot](../output/screenshots/single-ready-nl-annotated.png)
+[JSON report](../output/reports/single-ready-nl.json) | [Screenshot](../output/screenshots/single-ready-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:no:start -->
@@ -151,7 +151,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-no.json) | [Annotated screenshot](../output/screenshots/single-ready-no-annotated.png)
+[JSON report](../output/reports/single-ready-no.json) | [Screenshot](../output/screenshots/single-ready-no.png)
 <!-- language:no:end -->
 
 <!-- language:pl:start -->
@@ -159,7 +159,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-pl.json) | [Annotated screenshot](../output/screenshots/single-ready-pl-annotated.png)
+[JSON report](../output/reports/single-ready-pl.json) | [Screenshot](../output/screenshots/single-ready-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -167,7 +167,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-ro.json) | [Annotated screenshot](../output/screenshots/single-ready-ro-annotated.png)
+[JSON report](../output/reports/single-ready-ro.json) | [Screenshot](../output/screenshots/single-ready-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:ru:start -->
@@ -175,7 +175,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-ru.json) | [Annotated screenshot](../output/screenshots/single-ready-ru-annotated.png)
+[JSON report](../output/reports/single-ready-ru.json) | [Screenshot](../output/screenshots/single-ready-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:se:start -->
@@ -183,7 +183,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-se.json) | [Annotated screenshot](../output/screenshots/single-ready-se-annotated.png)
+[JSON report](../output/reports/single-ready-se.json) | [Screenshot](../output/screenshots/single-ready-se.png)
 <!-- language:se:end -->
 
 <!-- language:sk:start -->
@@ -191,7 +191,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-sk.json) | [Annotated screenshot](../output/screenshots/single-ready-sk-annotated.png)
+[JSON report](../output/reports/single-ready-sk.json) | [Screenshot](../output/screenshots/single-ready-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:sl:start -->
@@ -199,5 +199,5 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ready-sl.json) | [Annotated screenshot](../output/screenshots/single-ready-sl-annotated.png)
+[JSON report](../output/reports/single-ready-sl.json) | [Screenshot](../output/screenshots/single-ready-sl.png)
 <!-- language:sl:end -->

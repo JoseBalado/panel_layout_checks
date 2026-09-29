@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
@@ -229,14 +229,20 @@ try {
         const annotatedPath = path.join(screenshotDirectory, `${scenario.name}-${language}-annotated.png`);
         await mkdir(reportDirectory, { recursive: true });
         await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-        await page.evaluate(drawLayoutAnnotations, measurement.findings);
-        await page.screenshot({
-            path: annotatedPath,
-            clip: { x: 0, y: 0, ...configuration.viewport },
-        });
+        if (measurement.findings.length > 0) {
+            await page.evaluate(drawLayoutAnnotations, measurement.findings);
+            await page.screenshot({
+                path: annotatedPath,
+                clip: { x: 0, y: 0, ...configuration.viewport },
+            });
+        } else {
+            await rm(annotatedPath, { force: true });
+        }
         const findingsPath = await updateScenarioFindings(report, findingsDirectory);
         console.log(`Layout report saved: ${reportPath} (${measurement.findings.length} findings)`);
-        console.log(`Annotated screenshot saved: ${annotatedPath}`);
+        if (measurement.findings.length > 0) {
+            console.log(`Annotated screenshot saved: ${annotatedPath}`);
+        }
         console.log(`Findings summary updated: ${findingsPath} (${language})`);
     }
 } finally {

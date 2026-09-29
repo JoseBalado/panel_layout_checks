@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-en.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-en-annotated.png)
+[JSON report](../output/reports/single-ev-detected-en.json) | [Screenshot](../output/screenshots/single-ev-detected-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-fi.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-fi-annotated.png)
+[JSON report](../output/reports/single-ev-detected-fi.json) | [Screenshot](../output/screenshots/single-ev-detected-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-no.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-no-annotated.png)
+[JSON report](../output/reports/single-ev-detected-no.json) | [Screenshot](../output/screenshots/single-ev-detected-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-se.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-se-annotated.png)
+[JSON report](../output/reports/single-ev-detected-se.json) | [Screenshot](../output/screenshots/single-ev-detected-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-de.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-de-annotated.png)
+[JSON report](../output/reports/single-ev-detected-de.json) | [Screenshot](../output/screenshots/single-ev-detected-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-it.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-it-annotated.png)
+[JSON report](../output/reports/single-ev-detected-it.json) | [Screenshot](../output/screenshots/single-ev-detected-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-fr.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-fr-annotated.png)
+[JSON report](../output/reports/single-ev-detected-fr.json) | [Screenshot](../output/screenshots/single-ev-detected-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -63,7 +63,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-es.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-es-annotated.png)
+[JSON report](../output/reports/single-ev-detected-es.json) | [Screenshot](../output/screenshots/single-ev-detected-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -71,7 +71,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-nl.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-nl-annotated.png)
+[JSON report](../output/reports/single-ev-detected-nl.json) | [Screenshot](../output/screenshots/single-ev-detected-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -79,7 +79,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-ru.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-ru-annotated.png)
+[JSON report](../output/reports/single-ev-detected-ru.json) | [Screenshot](../output/screenshots/single-ev-detected-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -87,7 +87,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-bg.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-bg-annotated.png)
+[JSON report](../output/reports/single-ev-detected-bg.json) | [Screenshot](../output/screenshots/single-ev-detected-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -95,7 +95,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-lt.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-lt-annotated.png)
+[JSON report](../output/reports/single-ev-detected-lt.json) | [Screenshot](../output/screenshots/single-ev-detected-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -103,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-pl.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-pl-annotated.png)
+[JSON report](../output/reports/single-ev-detected-pl.json) | [Screenshot](../output/screenshots/single-ev-detected-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -111,7 +111,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-ro.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-ro-annotated.png)
+[JSON report](../output/reports/single-ev-detected-ro.json) | [Screenshot](../output/screenshots/single-ev-detected-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -119,7 +119,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-hu.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-hu-annotated.png)
+[JSON report](../output/reports/single-ev-detected-hu.json) | [Screenshot](../output/screenshots/single-ev-detected-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -127,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-lb.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-lb-annotated.png)
+[JSON report](../output/reports/single-ev-detected-lb.json) | [Screenshot](../output/screenshots/single-ev-detected-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -135,7 +135,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-da.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-da-annotated.png)
+[JSON report](../output/reports/single-ev-detected-da.json) | [Screenshot](../output/screenshots/single-ev-detected-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -143,7 +143,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-ca.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-ca-annotated.png)
+[JSON report](../output/reports/single-ev-detected-ca.json) | [Screenshot](../output/screenshots/single-ev-detected-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -151,7 +151,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-is.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-is-annotated.png)
+[JSON report](../output/reports/single-ev-detected-is.json) | [Screenshot](../output/screenshots/single-ev-detected-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
@@ -159,7 +159,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-sk.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-sk-annotated.png)
+[JSON report](../output/reports/single-ev-detected-sk.json) | [Screenshot](../output/screenshots/single-ev-detected-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -167,7 +167,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-et.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-et-annotated.png)
+[JSON report](../output/reports/single-ev-detected-et.json) | [Screenshot](../output/screenshots/single-ev-detected-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -175,7 +175,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-lv.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-lv-annotated.png)
+[JSON report](../output/reports/single-ev-detected-lv.json) | [Screenshot](../output/screenshots/single-ev-detected-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -183,7 +183,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-sl.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-sl-annotated.png)
+[JSON report](../output/reports/single-ev-detected-sl.json) | [Screenshot](../output/screenshots/single-ev-detected-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -191,7 +191,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-hr.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-hr-annotated.png)
+[JSON report](../output/reports/single-ev-detected-hr.json) | [Screenshot](../output/screenshots/single-ev-detected-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
@@ -199,5 +199,5 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/single-ev-detected-cs.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-cs-annotated.png)
+[JSON report](../output/reports/single-ev-detected-cs.json) | [Screenshot](../output/screenshots/single-ev-detected-cs.png)
 <!-- language:cs:end -->

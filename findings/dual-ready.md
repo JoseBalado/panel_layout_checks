@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-en.json) | [Annotated screenshot](../output/screenshots/dual-ready-en-annotated.png)
+[JSON report](../output/reports/dual-ready-en.json) | [Screenshot](../output/screenshots/dual-ready-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
@@ -15,7 +15,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-fi.json) | [Annotated screenshot](../output/screenshots/dual-ready-fi-annotated.png)
+[JSON report](../output/reports/dual-ready-fi.json) | [Screenshot](../output/screenshots/dual-ready-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
@@ -23,7 +23,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-no.json) | [Annotated screenshot](../output/screenshots/dual-ready-no-annotated.png)
+[JSON report](../output/reports/dual-ready-no.json) | [Screenshot](../output/screenshots/dual-ready-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -31,7 +31,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-se.json) | [Annotated screenshot](../output/screenshots/dual-ready-se-annotated.png)
+[JSON report](../output/reports/dual-ready-se.json) | [Screenshot](../output/screenshots/dual-ready-se.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
@@ -39,7 +39,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-de.json) | [Annotated screenshot](../output/screenshots/dual-ready-de-annotated.png)
+[JSON report](../output/reports/dual-ready-de.json) | [Screenshot](../output/screenshots/dual-ready-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
@@ -47,7 +47,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-it.json) | [Annotated screenshot](../output/screenshots/dual-ready-it-annotated.png)
+[JSON report](../output/reports/dual-ready-it.json) | [Screenshot](../output/screenshots/dual-ready-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
@@ -55,7 +55,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-fr.json) | [Annotated screenshot](../output/screenshots/dual-ready-fr-annotated.png)
+[JSON report](../output/reports/dual-ready-fr.json) | [Screenshot](../output/screenshots/dual-ready-fr.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -63,7 +63,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-es.json) | [Annotated screenshot](../output/screenshots/dual-ready-es-annotated.png)
+[JSON report](../output/reports/dual-ready-es.json) | [Screenshot](../output/screenshots/dual-ready-es.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -71,7 +71,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-nl.json) | [Annotated screenshot](../output/screenshots/dual-ready-nl-annotated.png)
+[JSON report](../output/reports/dual-ready-nl.json) | [Screenshot](../output/screenshots/dual-ready-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -79,7 +79,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-ru.json) | [Annotated screenshot](../output/screenshots/dual-ready-ru-annotated.png)
+[JSON report](../output/reports/dual-ready-ru.json) | [Screenshot](../output/screenshots/dual-ready-ru.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
@@ -87,7 +87,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-bg.json) | [Annotated screenshot](../output/screenshots/dual-ready-bg-annotated.png)
+[JSON report](../output/reports/dual-ready-bg.json) | [Screenshot](../output/screenshots/dual-ready-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -95,7 +95,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-lt.json) | [Annotated screenshot](../output/screenshots/dual-ready-lt-annotated.png)
+[JSON report](../output/reports/dual-ready-lt.json) | [Screenshot](../output/screenshots/dual-ready-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -103,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-pl.json) | [Annotated screenshot](../output/screenshots/dual-ready-pl-annotated.png)
+[JSON report](../output/reports/dual-ready-pl.json) | [Screenshot](../output/screenshots/dual-ready-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -111,7 +111,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-ro.json) | [Annotated screenshot](../output/screenshots/dual-ready-ro-annotated.png)
+[JSON report](../output/reports/dual-ready-ro.json) | [Screenshot](../output/screenshots/dual-ready-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
@@ -119,7 +119,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-hu.json) | [Annotated screenshot](../output/screenshots/dual-ready-hu-annotated.png)
+[JSON report](../output/reports/dual-ready-hu.json) | [Screenshot](../output/screenshots/dual-ready-hu.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
@@ -127,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-lb.json) | [Annotated screenshot](../output/screenshots/dual-ready-lb-annotated.png)
+[JSON report](../output/reports/dual-ready-lb.json) | [Screenshot](../output/screenshots/dual-ready-lb.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -135,7 +135,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-da.json) | [Annotated screenshot](../output/screenshots/dual-ready-da-annotated.png)
+[JSON report](../output/reports/dual-ready-da.json) | [Screenshot](../output/screenshots/dual-ready-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
@@ -143,7 +143,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-ca.json) | [Annotated screenshot](../output/screenshots/dual-ready-ca-annotated.png)
+[JSON report](../output/reports/dual-ready-ca.json) | [Screenshot](../output/screenshots/dual-ready-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -151,7 +151,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-is.json) | [Annotated screenshot](../output/screenshots/dual-ready-is-annotated.png)
+[JSON report](../output/reports/dual-ready-is.json) | [Screenshot](../output/screenshots/dual-ready-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
@@ -159,7 +159,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-sk.json) | [Annotated screenshot](../output/screenshots/dual-ready-sk-annotated.png)
+[JSON report](../output/reports/dual-ready-sk.json) | [Screenshot](../output/screenshots/dual-ready-sk.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
@@ -167,7 +167,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-et.json) | [Annotated screenshot](../output/screenshots/dual-ready-et-annotated.png)
+[JSON report](../output/reports/dual-ready-et.json) | [Screenshot](../output/screenshots/dual-ready-et.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -175,7 +175,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-lv.json) | [Annotated screenshot](../output/screenshots/dual-ready-lv-annotated.png)
+[JSON report](../output/reports/dual-ready-lv.json) | [Screenshot](../output/screenshots/dual-ready-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -183,7 +183,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-sl.json) | [Annotated screenshot](../output/screenshots/dual-ready-sl-annotated.png)
+[JSON report](../output/reports/dual-ready-sl.json) | [Screenshot](../output/screenshots/dual-ready-sl.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
@@ -191,7 +191,7 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-hr.json) | [Annotated screenshot](../output/screenshots/dual-ready-hr-annotated.png)
+[JSON report](../output/reports/dual-ready-hr.json) | [Screenshot](../output/screenshots/dual-ready-hr.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
@@ -199,5 +199,5 @@ No automatic findings.
 
 No automatic findings.
 
-[JSON report](../output/reports/dual-ready-cs.json) | [Annotated screenshot](../output/screenshots/dual-ready-cs-annotated.png)
+[JSON report](../output/reports/dual-ready-cs.json) | [Screenshot](../output/screenshots/dual-ready-cs.png)
 <!-- language:cs:end -->

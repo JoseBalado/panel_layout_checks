@@ -100,7 +100,7 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
         const overflow = report.findings.find(({ type }) => type === 'text-overflow');
         assert.equal(overflow.vertical, true);
         assert.equal(overflow.horizontal, false);
-        assert.equal(overflow.minor, false);
+        assert.equal(overflow.ignoredReason, undefined);
         assert.equal(overflow.boxBounds.bottom, 44);
         assert.equal(overflow.inkBounds.bottom > 44, true);
     } finally {
@@ -108,7 +108,7 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
     }
 });
 
-test('labels a small diacritic overshoot as minor overflow', async () => {
+test('ignores a small diacritic overshoot as minor overflow', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
         const page = await browser.newPage();
@@ -121,10 +121,39 @@ test('labels a small diacritic overshoot as minor overflow', async () => {
         `);
 
         const report = await page.evaluate(measureLayout);
-        const overflow = report.findings.find(({ type }) => type === 'text-overflow');
+        const overflow = report.ignoredFindings.find(({ type }) => type === 'text-overflow');
 
-        assert.equal(overflow.minor, true);
+        assert.equal(report.findings.some(({ type }) => type === 'text-overflow'), false);
+        assert.equal(overflow.ignoredReason, 'minor-overflow');
         assert.equal(overflow.overflowDistance > 0 && overflow.overflowDistance <= 10, true);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('reports a small overflow whose spilled ink reaches neighboring text', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; left: 10px; }
+                #heading { top: 40px; height: 30px; font: 40px/30px Arial; text-transform: uppercase; }
+                #neighbor { top: 30px; height: 20px; font: 20px/20px Arial; }
+            </style>
+            <div id="heading">Nabíjanie</div>
+            <div id="neighbor">HHHH</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const overflow = report.findings.find(({ type }) => type === 'text-overflow');
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+
+        assert.ok(overflow);
+        assert.equal(locatorOf(overflow.elementIds[0]), '#heading');
+        assert.deepEqual(overflow.touchedElementIds.map(locatorOf), ['#neighbor']);
+        assert.equal(report.ignoredFindings.some(({ type }) => type === 'text-overflow'), false);
     } finally {
         await browser.close();
     }
@@ -351,7 +380,7 @@ test('ignores uniform opaque image padding while retaining foreground intersecti
     }
 });
 
-test('retains and labels contacts with only a faint shadow on an opaque white image', async () => {
+test('ignores contacts with only a faint shadow on an opaque white image', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
         const page = await browser.newPage();
@@ -373,18 +402,23 @@ test('retains and labels contacts with only a faint shadow on an opaque white im
         await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
 
         const report = await page.evaluate(measureLayout);
-        const evidenceByText = Object.fromEntries(
-            report.findings
-                .filter(({ type }) => type === 'text-icon-intersection')
-                .map(({ elementIds, imagePixelEvidence }) => [
-                    report.elements.find(({ id }) => id === elementIds[0]).locator,
-                    imagePixelEvidence,
-                ])
-        );
+        const evidenceByText = (list) =>
+            Object.fromEntries(
+                list
+                    .filter(({ type }) => type === 'text-icon-intersection')
+                    .map(({ elementIds, imagePixelEvidence }) => [
+                        report.elements.find(({ id }) => id === elementIds[0]).locator,
+                        imagePixelEvidence,
+                    ])
+            );
+        const reported = evidenceByText(report.findings);
+        const ignored = evidenceByText(report.ignoredFindings);
 
-        assert.equal(evidenceByText['#shadow-text'].shadowOnly, true);
-        assert.equal(evidenceByText['#shadow-text'].maxBackgroundContrast, 23);
-        assert.equal(evidenceByText['#solid-text'].shadowOnly, false);
+        assert.deepEqual(Object.keys(reported), ['#solid-text']);
+        assert.equal(reported['#solid-text'].shadowOnly, false);
+        assert.deepEqual(Object.keys(ignored), ['#shadow-text']);
+        assert.equal(ignored['#shadow-text'].shadowOnly, true);
+        assert.equal(ignored['#shadow-text'].maxBackgroundContrast, 23);
     } finally {
         await browser.close();
     }
