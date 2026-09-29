@@ -5,6 +5,7 @@ const FIXTURE_DIRECTORY = 'projects/tools/panel-screenshot/recordedStates';
 const FIXTURE_FILES = {
     'dual-charging': 'dual_charging.json',
     'dual-ready': 'dual_ready.json',
+    'dual-unavailable': 'dual_ready.json',
     'reference-charging': 'dual_charging.json',
     'single-cable-detected': 'dual_ready.json',
     'single-charging': 'dual_charging.json',
@@ -85,6 +86,16 @@ function configureReadyState(state, scenario, language) {
     session.maxPowerkW = connector.maxPowerKw;
     session.maxPowerkWPresent = connector.maxPowerKw;
     session.maxPowerKwWithoutDynamicLimit = connector.maxPowerKw;
+
+    if (connector.disabledReason) {
+        // Mirrors sessmgr connectorstatus availability for a disabled connector without hardware faults.
+        Object.assign(session, {
+            available: false,
+            disabled: true,
+            disabledReason: connector.disabledReason,
+            unavailableReason: ['DISABLED'],
+        });
+    }
 
     return configuredState;
 }
@@ -256,7 +267,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configurePreparingState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (scenario.name === 'dual-ready' || scenario.name === 'triple-ready') {
+    } else if (scenario.name === 'dual-ready' || scenario.name === 'dual-unavailable' || scenario.name === 'triple-ready') {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
         systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
     } else if (scenario.name === 'single-charging' || scenario.name === 'single-ended' || scenario.name === 'reference-charging') {

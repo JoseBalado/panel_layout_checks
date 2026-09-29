@@ -48,6 +48,31 @@ test('normalizes dual ready into two current CCS connector publications', async 
     );
 });
 
+test('disables only the right connector of dual unavailable with a remote reason', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'dual-unavailable');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+
+    const states = publications
+        .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+        .map(({ message }) => JSON.parse(message).session);
+
+    assert.deepEqual(
+        states.map(({ connectorId, available, disabled, disabledReason, unavailableReason }) => ({
+            connectorId,
+            available,
+            disabled,
+            disabledReason,
+            unavailableReason,
+        })),
+        [
+            { connectorId: 1, available: true, disabled: false, disabledReason: undefined, unavailableReason: [] },
+            { connectorId: 2, available: false, disabled: true, disabledReason: 'REMOTE', unavailableReason: ['DISABLED'] },
+        ]
+    );
+    assert.equal(states.every(({ session }) => session.active === false), true);
+});
+
 test('normalizes triple ready while preserving its recorded topology and routing', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'triple-ready');

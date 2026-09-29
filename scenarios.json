@@ -313,6 +313,34 @@
             ],
             "expectedVisibleText": ["38", "19"],
             "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "dual-unavailable",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "1",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "disabledReason": "REMOTE",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-dual-ready",
+            "expectedVisibleText": ["REMOTE"],
+            "mobileQrCode": false,
+            "plugTypeIcon": true,
+            "productCode": "T500P40CC5CS"
         }
     ]
 }

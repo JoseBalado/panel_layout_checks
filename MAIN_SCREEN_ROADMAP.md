@@ -33,7 +33,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 5 | `dual-charging` | Left ready, right charging | Current matrix complete in 25 languages | Current detector reports zero findings; it does not cover the mirrored position or both connectors charging |
 | 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
-| 8 | Connector unavailable | Ready layout with one unavailable or disabled connector | Missing | Record representative disabled reasons and verify which are user-visible and translated |
+| 8 | `dual-unavailable` | Left ready, right connector disabled (`REMOTE`) | Synthetic matrix complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped by the right screen edge in `bg`, `pl`, and `ca`; triple layout and other reasons remain pending |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
@@ -49,6 +49,29 @@ These states are related but not pixel-equivalent. Panel-ui shows a distinct pro
 None of the existing `dual_ready.json`, `dual_charging.json`, or `triple_ready.json` recordings contains a complete preparing session. The static scenarios therefore start from the recorded ready CCS connector and apply the fields emitted by sessmgr for each phase. The AC state with `isPreparing: true` in `triple_ready.json` has no connected-session or charging-state fields and is not used as evidence for this screen.
 
 The pre-charge baselines use implicit authorization. This is a real free-mode combination and prevents panel-ui's screenshot-mode authorization override from replacing the preparing content with an authentication prompt. Authorization methods and pending/failed authorization remain separate future scenarios.
+
+## Connector unavailable evidence
+
+Sessmgr `connectorstatus.ts` sets `available: false` with `unavailableReason: ['DISABLED']` when a connector is `disabled`, unless every `disabledReason` is a transient one (`SLAC_RETRY`, `SATELLITE_BUSY`, `BUDGET_RESUME_BEB`, `REMOTE_START`, or reservation-only). `REMOTE` is the persisted reason set by OCPP `ChangeAvailability` Inoperative through `kempower/<satellite>/<connector>/request/disable`.
+
+Panel-ui renders an unavailable connector differently by layout:
+
+- Dual and triple: the per-connector ready component takes its maintenance branch. It shows the translated `states.maintenance` heading, the raw untranslated reason codes (`disabledReason`, `commNotReadyReasons`, `hwFailureReasons`), a wrench, and in the dual layout the translated `states.charging_not_available_at_the_moment`. `EVSE_OCCUPIED` shows `states.on_hold` and `FLEX_COOLING_PHASE` shows `states.cooling_down` instead.
+- Single, or every connector disabled: the app-level station maintenance overlay (`states.maintenance_underway`) replaces the screen. That is priority 9, not this scenario.
+
+Reason codes are not translated, so the language-dependent layout risk is the heading and the not-available text. The reason font shrinks from 25 px to 20 or 16 px for longer combined reason strings; only the short `REMOTE` path is covered so far.
+
+`dual-unavailable` reuses the `dual-ready` normalization and applies the sessmgr disabled fields to connector 2. Connector 1 is named `1` so both tabs are labeled as on a real dual station. The local full stack is single-connector, so a disabled connector there produces the station overlay instead of this layout; an equivalent dual full-stack comparison remains pending.
+
+### Design review (manual)
+
+The detector reports only the heading clipping. Visual review of the captures and the panel code found these additional product-design issues for the panel/UX team:
+
+1. The status heading has no width limit or shrink rule, and the right column ends at the screen edge. Long translations of `states.maintenance` (`bg`, `pl`, `ca`) are clipped. The reason line below it does shrink for long text, so the two blocks follow different rules.
+2. Raw internal reason codes (`REMOTE`, `E_METER_ERROR`, or several joined codes) are shown to drivers untranslated. They are useful to technicians, not drivers.
+3. The `Maintenance` label is used for every reason without a dedicated label. `REMOTE` means the operator set the connector Inoperative through OCPP, not that maintenance is happening.
+4. The customer ready image spans both sides and invites the driver to start charging while one side is unavailable. In this fixture the image is `kp_drop_in_qr.png`, whose English text is baked into the operator image rather than a panel translation.
+5. The plug-type icon is hidden on the unavailable side, so only the grey connector tab identifies which physical connector is out of service.
 
 ## Single-ended evidence
 
@@ -96,7 +119,7 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 ## Immediate work
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
-2. Add unavailable, maintenance, and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
+2. Complete connector-unavailable coverage (triple layout, long reason string), then add maintenance and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
 3. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
 4. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
 
@@ -104,7 +127,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline. Start by tracing representative connector-unavailable reasons.
+The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline, and `dual-unavailable` has been added with a separate 25-language run. Start with a triple-layout unavailable connector, which uses `triple-ready` and has no `charging_not_available_at_the_moment` text, then a long hardware-failure reason that exercises the 20 and 16 px reason font paths. Station maintenance (priority 9) follows; it is also what a disabled connector produces on a single-connector station.
 
 The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 
