@@ -101,6 +101,7 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
         assert.equal(overflow.vertical, true);
         assert.equal(overflow.horizontal, false);
         assert.equal(overflow.ignoredReason, undefined);
+        assert.deepEqual(overflow.touchedElementIds, []);
         assert.equal(overflow.boxBounds.bottom, 44);
         assert.equal(overflow.inkBounds.bottom > 44, true);
     } finally {
@@ -154,6 +155,33 @@ test('reports a small overflow whose spilled ink reaches neighboring text', asyn
         assert.equal(locatorOf(overflow.elementIds[0]), '#heading');
         assert.deepEqual(overflow.touchedElementIds.map(locatorOf), ['#neighbor']);
         assert.equal(report.ignoredFindings.some(({ type }) => type === 'text-overflow'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('names neighboring text reached by a large wrapped overflow', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; left: 10px; width: 120px; font: 20px/24px monospace; }
+                #wrapped { top: 20px; height: 24px; }
+                #neighbor { top: 50px; }
+            </style>
+            <div id="wrapped">Charging in progress</div>
+            <div id="neighbor">HHHH</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const overflow = report.findings.find(({ type }) => type === 'text-overflow');
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+
+        assert.equal(locatorOf(overflow.elementIds[0]), '#wrapped');
+        assert.equal(overflow.overflowDistance > 20 * 0.25, true);
+        assert.deepEqual(overflow.touchedElementIds.map(locatorOf), ['#neighbor']);
     } finally {
         await browser.close();
     }

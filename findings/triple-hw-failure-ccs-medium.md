@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -19,7 +19,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -31,7 +31,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -43,7 +43,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -55,7 +55,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -67,7 +67,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -79,7 +79,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -91,7 +91,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -103,7 +103,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -116,7 +116,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -129,7 +129,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 **4 automatic findings**
 
 - `text-clipping`: text `Сервизно обслужване`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -141,7 +141,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -153,7 +153,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -165,7 +165,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -177,7 +177,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -189,7 +189,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -201,7 +201,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 18 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -215,7 +215,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 **4 automatic findings**
 
 - `text-clipping`: text `Manteniment en curs`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -227,7 +227,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -239,7 +239,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -251,7 +251,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -263,7 +263,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -275,7 +275,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -287,7 +287,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 106 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -300,7 +300,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 13.5 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 

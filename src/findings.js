@@ -24,6 +24,17 @@ function describeElement(element) {
     return `SVG ${inlineCode(element.locator)}`;
 }
 
+function describeOverflowContacts(touchedElementIds, elementsById) {
+    if (!touchedElementIds) {
+        return '';
+    }
+    if (touchedElementIds.length === 0) {
+        // CSS borders and backgrounds are not inspected, so this does not mean the area is empty.
+        return ' and reaches no other text or image';
+    }
+    return ` and reaches ${touchedElementIds.map((id) => describeElement(elementsById.get(id))).join(' and ')}`;
+}
+
 export function renderLanguageFindings(report) {
     const startMarker = languageMarker(report.language, 'start');
     const endMarker = languageMarker(report.language, 'end');
@@ -45,11 +56,10 @@ export function renderLanguageFindings(report) {
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
             const overflow =
                 finding.type === 'text-overflow'
-                    ? ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box${
-                          finding.touchedElementIds
-                              ? ` and reaches ${finding.touchedElementIds.map((id) => describeElement(elementsById.get(id))).join(' and ')}`
-                              : ''
-                      })`
+                    ? ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box${describeOverflowContacts(
+                          finding.touchedElementIds,
+                          elementsById
+                      )})`
                     : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence

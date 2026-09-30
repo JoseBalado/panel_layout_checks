@@ -441,7 +441,7 @@ export function measureLayout() {
                 vertical ? Math.max(box.top - ink.top, ink.bottom - box.bottom) : 0
             );
             const small = overflowDistance <= parseFloat(text.typography.fontSize) * minorOverflowFontRatio;
-            const touchedElementIds = small ? overflowContacts(text, overflowRegions(ink, box)) : [];
+            const touchedElementIds = overflowContacts(text, overflowRegions(ink, box));
             const minor = small && touchedElementIds.length === 0;
             const target = minor ? ignoredFindings : findings;
             target.push({
@@ -454,7 +454,7 @@ export function measureLayout() {
                 inkBounds: ink,
                 boxBounds: box,
                 overflowDistance: Math.round(overflowDistance * 100) / 100,
-                ...(touchedElementIds.length > 0 && { touchedElementIds }),
+                touchedElementIds,
                 ...(minor && { ignoredReason: 'minor-overflow' }),
             });
         }

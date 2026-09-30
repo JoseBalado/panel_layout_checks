@@ -95,7 +95,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **5 automatic findings**
 
-- `text-overflow`: text `Laadproces actief` (text ink 261 x 83 px extends 37.5 px beyond its 261 x 59 px box)
+- `text-overflow`: text `Laadproces actief` (text ink 261 x 83 px extends 37.5 px beyond its 261 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png`)
 - `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -109,7 +109,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `Идет зарядка` (text ink 190 x 92 px extends 42 px beyond its 250 x 59 px box)
+- `text-overflow`: text `Идет зарядка` (text ink 190 x 92 px extends 42 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png`)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Идет зарядка` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
@@ -166,7 +166,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **5 automatic findings**
 
-- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box)
+- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and image `battery_anim05.png`)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
@@ -180,7 +180,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `Gëtt gelueden` (text ink 211 x 92 px extends 42 px beyond its 250 x 59 px box)
+- `text-overflow`: text `Gëtt gelueden` (text ink 211 x 92 px extends 42 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png`)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Gëtt gelueden` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)

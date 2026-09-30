@@ -53,6 +53,24 @@ test('renders overflowing content and box sizes', () => {
     assert.match(markdown, /`text-overflow`: text `Available` \(text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box\)/);
 });
 
+test('labels an overflow that reaches no other text or image without hiding it', () => {
+    const markdown = renderLanguageFindings(
+        createReport('en', [
+            {
+                type: 'text-overflow',
+                elementIds: ['text-1'],
+                inkBounds: { left: 739, top: 167.5, right: 959, bottom: 205.5 },
+                boxBounds: { left: 694, top: 167, right: 1004, bottom: 192 },
+                overflowDistance: 13.5,
+                touchedElementIds: [],
+            },
+        ])
+    );
+
+    assert.match(markdown, /\*\*1 automatic finding\*\*/);
+    assert.match(markdown, /extends 13\.5 px beyond its 310 x 25 px box and reaches no other text or image\)/);
+});
+
 test('names elements reached by overflowing text', () => {
     const markdown = renderLanguageFindings(
         createReport('hu', [
