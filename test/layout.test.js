@@ -28,6 +28,38 @@ test('draws a visible rectangle for a narrow finding', async () => {
     }
 });
 
+test('excludes elements only when an opaque layer covers them completely', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; }
+                #covered { left: 20px; top: 20px; }
+                #partial { left: 20px; top: 120px; }
+                #under-transparent { left: 20px; top: 220px; }
+                #opaque { left: 0; top: 0; width: 400px; height: 60px; background: #fff; }
+                #partial-cover { left: 0; top: 110px; width: 40px; height: 40px; background: #fff; }
+                #transparent { left: 0; top: 200px; width: 400px; height: 100px; background: rgba(255, 255, 255, 0.5); }
+            </style>
+            <div id="covered">Covered text</div>
+            <div id="partial">Partially covered text</div>
+            <div id="under-transparent">Text under transparent layer</div>
+            <div id="opaque"><span>Overlay text</span></div>
+            <div id="partial-cover"></div>
+            <div id="transparent"></div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const texts = report.elements.map(({ text }) => text).filter(Boolean);
+
+        assert.deepEqual(texts.sort(), ['Overlay text', 'Partially covered text', 'Text under transparent layer']);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

@@ -477,6 +477,20 @@
             "mobileQrCode": true,
             "plugTypeIcon": true,
             "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "single-maintenance",
+            "authorizationMethods": [],
+            "chargerSerialNumber": "ABC123",
+            "connectorName": "2",
+            "disabledReason": "REMOTE",
+            "expectedSelector": ".maintenance",
+            "expectedVisibleText": ["REMOTE"],
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
         }
     ]
 }

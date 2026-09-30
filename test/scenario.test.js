@@ -73,6 +73,39 @@ test('disables only the right connector of dual unavailable with a remote reason
     assert.equal(states.every(({ session }) => session.active === false), true);
 });
 
+test('disables the only connector of single maintenance so the station overlay is shown', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-maintenance');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+
+    const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+    const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const { session } = JSON.parse(statePublications[0].message);
+
+    assert.deepEqual(
+        structure.outputs.flatMap(({ connectors }) => connectors.map(({ satellite, connector }) => [satellite, connector])),
+        [[1, 2]]
+    );
+    assert.deepEqual(
+        statePublications.map(({ topic }) => topic),
+        ['kempower/panel/state/1/2']
+    );
+    assert.deepEqual(
+        {
+            available: session.available,
+            disabled: session.disabled,
+            disabledReason: session.disabledReason,
+            unavailableReason: session.unavailableReason,
+        },
+        { available: false, disabled: true, disabledReason: 'REMOTE', unavailableReason: ['DISABLED'] }
+    );
+    assert.equal(session.session.active, false);
+    assert.deepEqual(
+        publications.find(({ topic }) => topic === 'kempower/config/external_serialnumber'),
+        { topic: 'kempower/config/external_serialnumber', message: 'ABC123', retain: true }
+    );
+});
+
 for (const [name, disabledConnectorId] of [
     ['triple-unavailable-ac', 3],
     ['triple-unavailable-ccs', 2],

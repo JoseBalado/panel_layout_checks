@@ -38,7 +38,47 @@ export function measureLayout() {
                 return false;
             }
         }
+        return !isFullyCovered(element, bounds);
+    }
+
+    function paintsOpaqueBackground(element) {
+        const [, , , alpha = 1] = (globalThis.getComputedStyle(element).backgroundColor.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+        if (alpha < 1) {
+            return false;
+        }
+        for (let current = element; current; current = current.parentElement) {
+            if (Number(globalThis.getComputedStyle(current).opacity) < 1) {
+                return false;
+            }
+        }
         return true;
+    }
+
+    // Excluded only when an unrelated opaque layer is on top at every sample point, e.g. a full-screen overlay.
+    function isFullyCovered(element, bounds) {
+        if (globalThis.getComputedStyle(element).pointerEvents === 'none') {
+            return false;
+        }
+        const left = Math.max(bounds.left, 0);
+        const top = Math.max(bounds.top, 0);
+        const right = Math.min(bounds.right, globalThis.innerWidth);
+        const bottom = Math.min(bounds.bottom, globalThis.innerHeight);
+        const fractions = [0.1, 0.5, 0.9];
+        return fractions.every((xFraction) =>
+            fractions.every((yFraction) => {
+                const x = left + (right - left) * xFraction;
+                const y = top + (bottom - top) * yFraction;
+                for (const candidate of document.elementsFromPoint(x, y)) {
+                    if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
+                        return false;
+                    }
+                    if (paintsOpaqueBackground(candidate)) {
+                        return true;
+                    }
+                }
+                return false;
+            })
+        );
     }
 
     function createLocator(element) {

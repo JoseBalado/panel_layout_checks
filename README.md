@@ -121,6 +121,7 @@ To reduce known geometric false positives without hiding real contacts, it:
 
 - Uses measured font ink instead of the full CSS line box, and compares single-line image contacts against rasterized glyph pixels.
 - Ignores hidden, zero-area, fully off-screen, contained, and known decorative elements. The power (lightning) icon is not treated as decorative; pixel inspection decides its contacts.
+- Ignores elements that are completely covered by an unrelated fully opaque layer, such as the ready screen that stays in the DOM under the station maintenance overlay. An element is excluded only when a solid `background-color` element without reduced opacity is on top at all nine points of a 3 x 3 sample grid. Partially covered elements, elements under translucent layers, and elements with `pointer-events: none` remain measured.
 - Checks raster alpha values so transparent image margins do not count as collisions.
 - Ignores uniform opaque white image padding when all four corners establish that background, while retaining differently colored foreground pixels.
 - Ignores contacts of eight or fewer coincident glyph/image pixels to remove isolated raster-edge noise.

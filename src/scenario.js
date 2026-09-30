@@ -12,6 +12,7 @@ const FIXTURE_FILES = {
     'single-ended': 'dual_charging.json',
     'single-ev-detected': 'dual_ready.json',
     'single-insulation-test': 'dual_ready.json',
+    'single-maintenance': 'dual_ready.json',
     'single-preparing': 'dual_ready.json',
     'single-ready': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
@@ -41,6 +42,7 @@ const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
 const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
 const DISPLAY_CONTROLLER_TOPIC = 'kempower/config/DisplayCtrlr';
 const TARIFFS_TOPIC = 'kempower/config/tariffs';
+const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
 
 function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
@@ -275,7 +277,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             configureChargingState(state.session.connectorId === 2 ? chargingState : state, scenario, language)
         );
         systemStructure = fixture.systemStructure;
-    } else if (scenario.name === 'single-ready') {
+    } else if (scenario.name === 'single-ready' || scenario.name === 'single-maintenance') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
@@ -328,6 +330,10 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             retain: false,
         })),
     ];
+
+    if (scenario.chargerSerialNumber) {
+        publications.push({ topic: CHARGER_SERIAL_TOPIC, message: scenario.chargerSerialNumber, retain: true });
+    }
 
     if (scenario.tariffCurrency) {
         const tariff = structuredClone(states[0]?.session?.session?.paymentDetails?.readyTariff);

@@ -34,7 +34,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
-| 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
+| 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; full-stack comparison pending |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
@@ -98,6 +98,33 @@ The detector reports only the heading clipping. Visual review of the captures an
 4. The customer ready image spans both sides and invites the driver to start charging while one side is unavailable. In this fixture the image is `kp_drop_in_qr.png`, whose English text is baked into the operator image rather than a panel translation.
 5. The plug-type icon is hidden on the unavailable side, so only the grey connector tab identifies which physical connector is out of service. The triple layout behaves the same for both the middle AC and the right CCS2 connector.
 
+## Station maintenance evidence
+
+The station maintenance screen is an overlay: a `div.maintenance` in `app.component.html` with `position: absolute`, a solid white background, and `z-index: 99999`. It covers the whole 1024 x 600 screen, while the normal ready or charging screen stays in the DOM underneath.
+
+| Trigger | Condition in `app.component.ts` | Reason text | Screenshot mode |
+| --- | --- | --- | --- |
+| Connectors disabled | Every connector has `disabled: true` and a `disabledReason` other than `WAITING_AUTH`, `SLAC_RETRY`, `BUDGET_RESUME_BEB`, `RESERVED`, or `FLEX_COOLING_PHASE` | Connector `commNotReadyReasons`, `hwFailureReasons`, and `disabledReason` codes | Works |
+| Boot grace period | The charger state is still unavailable 35 seconds after boot | Station reasons such as `NO_CHARGER_STATE`, `PANEL_NOT_READY`, or `SATELLITE_1_NOT_FOUND` | Skipped: panel-ui returns before showing the overlay |
+
+Both triggers render the same overlay, so the connector-disabled trigger covers its layout. On a single-connector station, disabling that one connector triggers it. Sessmgr applies `REMOTE` through `kempower/<satellite>/<connector>/request/disable`, patches `disabled: true` and `disabledReason: 'REMOTE'` into the combined state, and `connectorstatus.ts` derives `available: false` and `unavailableReason: ['DISABLED']`.
+
+| Overlay element | Position | Content | Language dependent |
+| --- | --- | --- | --- |
+| Serial number | Top left, 20 px | `kempower/config/external_serialnumber`; the satellite serial field is never assigned | No |
+| Date | Top right, 20 px | `kempower/time` from NCM, or the panel's own clock in italics | No |
+| Heading | Top 100 px, centered with `left: 50%` and `translate(-50%)`, 35 px uppercase | Translated `states.maintenance_underway` | Yes |
+| Wrench | Top 165 px, 225 x 225 px | `image_maintenance_225.png` | No |
+| Reason | Bottom right | Raw untranslated reason codes | No |
+
+`single-maintenance` reuses the `single-ready` normalization and applies the sessmgr disabled fields. It publishes a fixed charger serial, `ABC123` (the value used by the charger-node-mono tests), because no recorded serial exists and the local broker otherwise supplies whatever retained value it has. No `kempower/time` publisher exists in charger-node-mono, so the date is the panel's own clock and changes on every run; its format and width stay the same.
+
+The ready screen under the overlay was initially measured as visible and produced two false intersections with the wrench in English. The detector now excludes elements that an unrelated fully opaque layer covers completely. A complete rerun after that change kept the findings of every earlier capture identical.
+
+Result: an absolutely positioned element at `left: 50%` has only the right half of the screen, 512 px, as its available width, so a longer heading wraps. The wrapped heading is also no longer centered as one line. Hungarian (`Karbantartás folyamatban`) and Lithuanian (`Vykdoma techninė priežiūra`) wrap to two lines, and the second line touches the wrench ring. The other 23 languages fit on one line; Spanish at 492 px and Dutch at 482 px are closest to the limit.
+
+The local full stack is single-connector, so this scenario can be compared with a real disabled connector there. That comparison is pending.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -152,7 +179,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline, and `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` have been added with separate 25-language runs. Start with station maintenance (priority 9); it is also what a disabled connector produces on a single-connector station.
+The complete matrix was rerun on 2026-09-30 as 426 captures: 17 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check. Station maintenance (priority 9) now has its `single-maintenance` baseline. Next, compare it with the local full stack by disabling its connector with `REMOTE`, then continue with authorization and payment (priority 10).
 
 The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 
