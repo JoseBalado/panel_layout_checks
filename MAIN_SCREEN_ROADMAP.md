@@ -33,7 +33,7 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 5 | `dual-charging` | Left ready, right charging | Current matrix complete in 25 languages | Current detector reports zero findings; it does not cover the mirrored position or both connectors charging |
 | 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
-| 8 | Connector unavailable | One connector disabled (`REMOTE`) beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, and `triple-unavailable-ccs` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`; the long hardware-failure reason remains pending |
+| 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | Missing | Trace the minimum connector/system state and validate representative translated reason text |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
@@ -59,7 +59,7 @@ Panel-ui renders an unavailable connector differently by layout:
 - Dual and triple: the per-connector ready component takes its maintenance branch. It shows the translated `states.maintenance` heading, the raw untranslated reason codes (`disabledReason`, `commNotReadyReasons`, `hwFailureReasons`), a wrench, and in the dual layout the translated `states.charging_not_available_at_the_moment`. `EVSE_OCCUPIED` shows `states.on_hold` and `FLEX_COOLING_PHASE` shows `states.cooling_down` instead.
 - Single, or every connector disabled: the app-level station maintenance overlay (`states.maintenance_underway`) replaces the screen. That is priority 9, not this scenario.
 
-Reason codes are not translated, so the language-dependent layout risk is the heading and the not-available text. The reason font shrinks from 25 px to 20 or 16 px for longer combined reason strings; only the short `REMOTE` path is covered so far.
+Reason codes are not translated, so the language-dependent layout risk is the heading and the not-available text. The reason font shrinks from 25 px to 20 or 16 px for longer combined reason strings (`calculateMaintenanceReasonFontSize()` in `dual-ready-base`, shared by the triple components).
 
 `dual-unavailable` reuses the `dual-ready` normalization and applies the sessmgr disabled fields to connector 2. Connector 1 is named `1` so both tabs are labeled as on a real dual station. The local full stack is single-connector, so a disabled connector there produces the station overlay instead of this layout; an equivalent dual full-stack comparison remains pending.
 
@@ -75,6 +75,18 @@ The left ChaDeMo side uses the same `triple-ready` component with a wider 310 px
 Results: the middle AC heading is clipped at the column edge in `bg`, `ca`, `da`, `es`, `it`, `pl`, and `ru`; the Italian heading loses only its final letter. The right CCS2 heading is clipped by the screen edge in `bg` and `ca`. The known AC note/Type2 overlap is absent in `triple-unavailable-ac` because the note is hidden in the maintenance branch, and it remains in every language of `triple-unavailable-ccs`.
 
 Every flagged heading was compared with its full `states.maintenance` translation and is really truncated; every unflagged heading in both scenarios renders completely. Lithuanian and Hungarian fill the middle column almost exactly, and Polish ends about 2 px before the right screen edge, so slightly longer translations would clip.
+
+### Hardware-failure reason length
+
+| Scenario | `hwFailureReasons` on right CCS2 `B` | Combined length | Font size | Lines | Overflow below the 25 px box |
+| --- | --- | --- | --- | --- | --- |
+| `triple-unavailable-ccs` | none (`disabledReason: REMOTE`) | 6 | 25 px | 1 | none |
+| `triple-hw-failure-ccs-medium` | `PARTIALLY_OK`, `RUNTIME_PMC_ERROR` | 30 | 20 px | 2 | 13.5 px |
+| `triple-hw-failure-ccs-long` | `PARTIALLY_OK`, `RUNTIME_PMC_ERROR`, `RT_PMC_TEMPERATURE_SENSOR_BROKEN` | 63 | 16 px | 2 | 6.5 px |
+
+Sessmgr sets `hwFailureReasons` to the system state followed by the connector's finding problems, and marks the connector `available: false`, `hwFailure: true`, `unavailableReason: ['HW_FAILURE']` when a `PARTIALLY_OK` system state has a `BROKEN` finding on it. The scenarios apply those fields to connector 2. The codes come from sessmgr, evsim, and their tests; they are not a recorded field failure.
+
+The reason line has a fixed `height: 25px`, and its shrink rule assumes a single line. In the 310 px right column, both reasons wrap, so the second line is drawn below the box. The overflow falls into the 40 px bottom margin above the wrench and touches nothing, but it is a real `text-overflow` that the detector reports in every language. The 32-character `RT_PMC_TEMPERATURE_SENSOR_BROKEN` cannot wrap and widens the line to 326 px; it still ends 12 px before the screen edge. The heading-to-reason gap stays positive (7 to 14 px) in every language. All other findings are identical to `triple-unavailable-ccs`.
 
 ### Design review (manual)
 
@@ -132,7 +144,7 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 ## Immediate work
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
-2. Complete connector-unavailable coverage (long hardware-failure reason string), then add maintenance and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
+2. Add station maintenance and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
 3. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
 4. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `dual-ready` and `triple-ready` with equivalent full-stack configurations when those configurations are available.
 
@@ -140,7 +152,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline, and `dual-unavailable`, `triple-unavailable-ac`, and `triple-unavailable-ccs` have been added with separate 25-language runs. Start with a long hardware-failure reason on the right CCS2 connector of the triple layout, which exercises the 20 and 16 px reason font paths in the narrowest column. Station maintenance (priority 9) follows; it is also what a disabled connector produces on a single-connector station.
+The complete 276-capture matrix (11 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check) has been run as one consistent baseline, and `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` have been added with separate 25-language runs. Start with station maintenance (priority 9); it is also what a disabled connector produces on a single-connector station.
 
 The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 

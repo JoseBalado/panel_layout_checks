@@ -18,7 +18,18 @@ const FIXTURE_FILES = {
     'triple-ready': 'triple_ready.json',
     'triple-unavailable-ac': 'triple_ready.json',
     'triple-unavailable-ccs': 'triple_ready.json',
+    'triple-hw-failure-ccs-medium': 'triple_ready.json',
+    'triple-hw-failure-ccs-long': 'triple_ready.json',
 };
+const READY_SCENARIOS = [
+    'dual-ready',
+    'dual-unavailable',
+    'triple-ready',
+    'triple-unavailable-ac',
+    'triple-unavailable-ccs',
+    'triple-hw-failure-ccs-medium',
+    'triple-hw-failure-ccs-long',
+];
 const PREPARING_STATE_DETAILS = {
     CableDetected: { cableIsLocked: false, insulationTestStatus: 'NOT_STARTED' },
     EVDetected: { cableIsLocked: true, insulationTestStatus: 'NOT_STARTED' },
@@ -96,6 +107,15 @@ function configureReadyState(state, scenario, language) {
             disabled: true,
             disabledReason: connector.disabledReason,
             unavailableReason: ['DISABLED'],
+        });
+    }
+    if (connector.hwFailureReasons) {
+        // Mirrors sessmgr connectorstatus for a PARTIALLY_OK system state with a BROKEN finding on this connector.
+        Object.assign(session, {
+            available: false,
+            hwFailure: true,
+            hwFailureReasons: connector.hwFailureReasons,
+            unavailableReason: ['HW_FAILURE'],
         });
     }
 
@@ -269,11 +289,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configurePreparingState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (
-        ['dual-ready', 'dual-unavailable', 'triple-ready', 'triple-unavailable-ac', 'triple-unavailable-ccs'].includes(
-            scenario.name
-        )
-    ) {
+    } else if (READY_SCENARIOS.includes(scenario.name)) {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
         systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
     } else if (scenario.name === 'single-charging' || scenario.name === 'single-ended' || scenario.name === 'reference-charging') {

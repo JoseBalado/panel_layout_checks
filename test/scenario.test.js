@@ -111,6 +111,51 @@ for (const [name, disabledConnectorId] of [
     });
 }
 
+for (const [name, expectedReasons] of [
+    ['triple-hw-failure-ccs-medium', ['PARTIALLY_OK', 'RUNTIME_PMC_ERROR']],
+    ['triple-hw-failure-ccs-long', ['PARTIALLY_OK', 'RUNTIME_PMC_ERROR', 'RT_PMC_TEMPERATURE_SENSOR_BROKEN']],
+]) {
+    test(`marks only the right CCS connector of ${name} as a hardware failure`, async () => {
+        const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+
+        const states = publications
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message }) => JSON.parse(message).session);
+
+        assert.deepEqual(
+            states.map(({ connectorId, available, disabled, hwFailure, hwFailureReasons, unavailableReason }) => ({
+                connectorId,
+                available,
+                disabled,
+                hwFailure,
+                hwFailureReasons,
+                unavailableReason,
+            })),
+            [1, 2, 3].map((connectorId) =>
+                connectorId === 2
+                    ? {
+                          connectorId,
+                          available: false,
+                          disabled: false,
+                          hwFailure: true,
+                          hwFailureReasons: expectedReasons,
+                          unavailableReason: ['HW_FAILURE'],
+                      }
+                    : {
+                          connectorId,
+                          available: true,
+                          disabled: false,
+                          hwFailure: false,
+                          hwFailureReasons: [],
+                          unavailableReason: [],
+                      }
+            )
+        );
+    });
+}
+
 test('normalizes triple ready while preserving its recorded topology and routing', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'triple-ready');

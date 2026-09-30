@@ -409,6 +409,74 @@
             "mobileQrCode": true,
             "plugTypeIcon": true,
             "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-hw-failure-ccs-medium",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "hwFailureReasons": ["PARTIALLY_OK", "RUNTIME_PMC_ERROR"],
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedSelector": "app-triple-ready",
+            "expectedVisibleText": ["RUNTIME_PMC_ERROR"],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-hw-failure-ccs-long",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "hwFailureReasons": ["PARTIALLY_OK", "RUNTIME_PMC_ERROR", "RT_PMC_TEMPERATURE_SENSOR_BROKEN"],
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedSelector": "app-triple-ready",
+            "expectedVisibleText": ["RT_PMC_TEMPERATURE_SENSOR_BROKEN"],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4"
         }
     ]
 }
