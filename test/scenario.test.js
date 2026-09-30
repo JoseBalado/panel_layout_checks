@@ -73,6 +73,44 @@ test('disables only the right connector of dual unavailable with a remote reason
     assert.equal(states.every(({ session }) => session.active === false), true);
 });
 
+for (const [name, disabledConnectorId] of [
+    ['triple-unavailable-ac', 3],
+    ['triple-unavailable-ccs', 2],
+]) {
+    test(`disables only connector ${disabledConnectorId} of ${name} with a remote reason`, async () => {
+        const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+
+        const structure = JSON.parse(
+            publications.find(({ topic }) => topic === 'kempower/config/system_structure').message
+        );
+        const states = publications
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message }) => JSON.parse(message).session);
+
+        assert.deepEqual(
+            structure.outputs.flatMap(({ connectors }) => connectors.map(({ type }) => type)),
+            ['chademo', 'ccs', 'ac']
+        );
+        assert.deepEqual(
+            states.map(({ connectorId, available, disabled, disabledReason, unavailableReason }) => ({
+                connectorId,
+                available,
+                disabled,
+                disabledReason,
+                unavailableReason,
+            })),
+            [1, 2, 3].map((connectorId) =>
+                connectorId === disabledConnectorId
+                    ? { connectorId, available: false, disabled: true, disabledReason: 'REMOTE', unavailableReason: ['DISABLED'] }
+                    : { connectorId, available: true, disabled: false, disabledReason: undefined, unavailableReason: [] }
+            )
+        );
+        assert.equal(states.every(({ session }) => session.active === false), true);
+    });
+}
+
 test('normalizes triple ready while preserving its recorded topology and routing', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'triple-ready');

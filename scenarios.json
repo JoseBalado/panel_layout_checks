@@ -341,6 +341,74 @@
             "mobileQrCode": false,
             "plugTypeIcon": true,
             "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "triple-unavailable-ac",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "disabledReason": "REMOTE",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedSelector": "app-triple-ready-middle",
+            "expectedVisibleText": ["REMOTE"],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-unavailable-ccs",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "disabledReason": "REMOTE",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedSelector": "app-triple-ready",
+            "expectedVisibleText": ["REMOTE"],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4"
         }
     ]
 }

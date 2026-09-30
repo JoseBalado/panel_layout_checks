@@ -16,6 +16,8 @@ const FIXTURE_FILES = {
     'single-ready': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
+    'triple-unavailable-ac': 'triple_ready.json',
+    'triple-unavailable-ccs': 'triple_ready.json',
 };
 const PREPARING_STATE_DETAILS = {
     CableDetected: { cableIsLocked: false, insulationTestStatus: 'NOT_STARTED' },
@@ -267,7 +269,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configurePreparingState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (scenario.name === 'dual-ready' || scenario.name === 'dual-unavailable' || scenario.name === 'triple-ready') {
+    } else if (
+        ['dual-ready', 'dual-unavailable', 'triple-ready', 'triple-unavailable-ac', 'triple-unavailable-ccs'].includes(
+            scenario.name
+        )
+    ) {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
         systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
     } else if (scenario.name === 'single-charging' || scenario.name === 'single-ended' || scenario.name === 'reference-charging') {
