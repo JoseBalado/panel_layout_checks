@@ -31,6 +31,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-charging-se.json) | [Screenshot](../output/screenshots/single-charging-se.png)
 <!-- language:se:end -->
 
@@ -61,9 +63,11 @@ No automatic findings.
 <!-- language:es:start -->
 ## `es`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-es.json) | [Screenshot](../output/screenshots/single-charging-es.png)
+- `text-overflow`: text `Siga el estado de la carga en su móvil` (text ink 207 x 90 px extends 26.5 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-es.json) | [Annotated screenshot](../output/screenshots/single-charging-es-annotated.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
@@ -79,33 +83,42 @@ Ignored by rule: 1 `shadow-only`.
 <!-- language:ru:start -->
 ## `ru`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-ru.json) | [Screenshot](../output/screenshots/single-charging-ru.png)
+- `text-overflow`: text `Следить с мобильного устройства` (text ink 193 x 91 px extends 27 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-ru.json) | [Annotated screenshot](../output/screenshots/single-charging-ru-annotated.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-bg.json) | [Screenshot](../output/screenshots/single-charging-bg.png)
+- `text-overflow`: text `Следвай на мобилния телефон` (text ink 181 x 91 px extends 27 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-bg.json) | [Annotated screenshot](../output/screenshots/single-charging-bg-annotated.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
 ## `lt`
 
-No automatic findings.
+**2 automatic findings**
 
-[JSON report](../output/reports/single-charging-lt.json) | [Screenshot](../output/screenshots/single-charging-lt.png)
+- `text-overflow`: text `Sekite instrukcijas mobiliajame telefone` (text ink 187 x 120 px extends 56.5 px beyond its 225 x 63 px box and reaches no other text or image)
+- `text-icon-intersection`: text `Automobilis riboja krovimo galią` and SVG `body > app-root > div > app-panel > section > div:nth-of-type(1) > app-charging > div:nth-of-type(2) > app-mobile-link > div > div:nth-of-type(1) > svg`
+
+[JSON report](../output/reports/single-charging-lt.json) | [Annotated screenshot](../output/screenshots/single-charging-lt-annotated.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
 ## `pl`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-pl.json) | [Screenshot](../output/screenshots/single-charging-pl.png)
+- `text-overflow`: text `Śledź na urządzeniu mobilnym` (text ink 166 x 96 px extends 29.5 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-pl.json) | [Annotated screenshot](../output/screenshots/single-charging-pl-annotated.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -119,8 +132,9 @@ No automatic findings.
 <!-- language:hu:start -->
 ## `hu`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-overflow`: text `Kövesse a töltést mobilon` (text ink 147 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `show_button_more.png` (visible image contact: 2806 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-charging-hu.json) | [Annotated screenshot](../output/screenshots/single-charging-hu-annotated.png)
@@ -129,9 +143,11 @@ No automatic findings.
 <!-- language:lb:start -->
 ## `lb`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-lb.json) | [Screenshot](../output/screenshots/single-charging-lb.png)
+- `text-overflow`: text `Suivéiert den Luedevirgang um Handy` (text ink 203 x 90 px extends 26.5 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-lb.json) | [Annotated screenshot](../output/screenshots/single-charging-lb-annotated.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -139,15 +155,19 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-charging-da.json) | [Screenshot](../output/screenshots/single-charging-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
 ## `ca`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-ca.json) | [Screenshot](../output/screenshots/single-charging-ca.png)
+- `text-overflow`: text `Segueixi l'estat des del seu mòbil` (text ink 207 x 90 px extends 26.5 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-ca.json) | [Annotated screenshot](../output/screenshots/single-charging-ca-annotated.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
@@ -187,17 +207,21 @@ No automatic findings.
 <!-- language:sl:start -->
 ## `sl`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-sl.json) | [Screenshot](../output/screenshots/single-charging-sl.png)
+- `text-overflow`: text `Sledi na mobilnem telefonu` (text ink 152 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-sl.json) | [Annotated screenshot](../output/screenshots/single-charging-sl-annotated.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
 ## `hr`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-charging-hr.json) | [Screenshot](../output/screenshots/single-charging-hr.png)
+- `text-overflow`: text `Pratite na mobilnom uređaju` (text ink 153 x 90 px extends 26.5 px beyond its 225 x 63 px box and reaches no other text or image)
+
+[JSON report](../output/reports/single-charging-hr.json) | [Annotated screenshot](../output/screenshots/single-charging-hr-annotated.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->

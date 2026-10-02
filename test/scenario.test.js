@@ -7,6 +7,29 @@ import { createScenarioPublications } from '../src/scenario.js';
 const projectDirectory = path.resolve(import.meta.dirname, '..');
 const repositoryRoot = path.resolve(projectDirectory, '../charger-node-mono');
 
+test('publishes a plug type for every connector of every scenario', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const sessions = publications
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message }) => JSON.parse(message).session);
+        for (const session of sessions) {
+            assert.ok(session.plugType, `${scenario.name} connector ${session.connectorId} has no plugType`);
+        }
+    }
+});
+
+test('publishes an explicit cloud online status, offline only for the simulated reference', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const status = publications.find(({ topic }) => topic === 'kempower/onlinestatus/0');
+        assert.equal(status.retain, false);
+        assert.equal(JSON.parse(status.message).online, scenario.name !== 'reference-charging', scenario.name);
+    }
+});
+
 test('normalizes dual ready into two current CCS connector publications', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'dual-ready');

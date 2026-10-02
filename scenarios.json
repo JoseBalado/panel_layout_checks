@@ -69,6 +69,8 @@
             "connectorName": "2",
             "maxPowerKw": 40,
             "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
             "plugTypeIcon": true,
             "productCode": "T500P40C5CS",
             "supplementaryNote": "40 kW"
@@ -278,6 +280,7 @@
             ],
             "expectedVisibleText": ["7.2", "21", "0.73"],
             "expectedQrSize": 119,
+            "online": false,
             "productCode": "T500P40C5CS",
             "simulated": true,
             "showTariffsInPanel": true,
@@ -488,6 +491,8 @@
             "expectedVisibleText": ["REMOTE"],
             "maxPowerKw": 40,
             "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
             "plugTypeIcon": true,
             "productCode": "T500P40C5CS",
             "supplementaryNote": "40 kW"

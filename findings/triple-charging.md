@@ -166,11 +166,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **5 automatic findings**
 
-- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and image `battery_anim05.png`)
+- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and image `battery_anim06.png`)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Töltés folyamatban` and image `battery_anim05.png` (visible image contact: 65 painted pixels, max alpha 102/255)
+- `text-icon-intersection`: text `Töltés folyamatban` and image `battery_anim06.png` (visible image contact: 79 painted pixels, max alpha 102/255)
 
 [JSON report](../output/reports/triple-charging-hu.json) | [Annotated screenshot](../output/screenshots/triple-charging-hu-annotated.png)
 <!-- language:hu:end -->

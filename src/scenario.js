@@ -43,6 +43,7 @@ const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
 const DISPLAY_CONTROLLER_TOPIC = 'kempower/config/DisplayCtrlr';
 const TARIFFS_TOPIC = 'kempower/config/tariffs';
 const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
+const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
 
 function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
@@ -85,6 +86,9 @@ function configureReadyState(state, scenario, language) {
 
     if (!connector) {
         throw new Error(`ready connector configuration was not found: ${session.connectorId}`);
+    }
+    if (!connector.plugType) {
+        throw new Error(`plugType is not configured for ${scenario.name} connector ${session.connectorId}`);
     }
 
     configureLanguage(settings.DisplayCtrlr, language);
@@ -329,6 +333,17 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             message: JSON.stringify(state),
             retain: false,
         })),
+        {
+            // Panel-ui treats cloud 0 as online only if this was published within the last 60 seconds.
+            topic: ONLINE_STATUS_TOPIC,
+            message: JSON.stringify({
+                config: { enabled: true },
+                number: '0',
+                online: scenario.online !== false,
+                timestamp: new Date().toISOString(),
+            }),
+            retain: false,
+        },
     ];
 
     if (scenario.chargerSerialNumber) {

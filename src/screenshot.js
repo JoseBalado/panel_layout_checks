@@ -20,6 +20,7 @@ const scenario = configuration.scenarios.find(({ name }) => name === scenarioNam
 const captureOnly = process.argv.includes('--capture-only');
 const analyze = process.argv.includes('--analyze');
 const language = languageIndex === -1 ? 'hu' : process.argv[languageIndex + 1];
+const selectsLanguage = !captureOnly || languageIndex !== -1;
 const panelUrl = new URL(configuration.panelUrl);
 const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot;
 
@@ -91,7 +92,7 @@ async function waitForScenario(page) {
                 );
                 return isVisible && progressStepIsVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
             });
-        }, scenario);
+        }, captureOnly ? { ...scenario, expectedVisibleText: [] } : scenario);
         if (scenarioIsVisible) {
             return;
         }
@@ -122,27 +123,41 @@ async function selectLanguage(page) {
     }
 
     await delay(1_100);
-    const languageButtonFound = await page.evaluate(() => {
-        const languageIcon = document.querySelector('app-top-buttons img.icon[src*="icon_language.png"]');
-        const clickArea = languageIcon?.closest('.button')?.querySelector('.click-area');
-        clickArea?.dispatchEvent(new Event('touchstart', { bubbles: true }));
-        return Boolean(clickArea);
-    });
-    if (!languageButtonFound) {
-        return;
+    // Touches are occasionally ignored while the panel is still settling, so retry the whole selection.
+    for (let attempt = 1; ; attempt += 1) {
+        try {
+            const menuIsOpen = await page.evaluate(() => Boolean(document.querySelector('app-language-menu.open')));
+            if (!menuIsOpen) {
+                const languageButtonFound = await page.evaluate(() => {
+                    const languageIcon = document.querySelector('app-top-buttons img.icon[src*="icon_language.png"]');
+                    const clickArea = languageIcon?.closest('.button')?.querySelector('.click-area');
+                    clickArea?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+                    return Boolean(clickArea);
+                });
+                if (!languageButtonFound) {
+                    return;
+                }
+                await page.waitForSelector('app-language-menu.open', { timeout: 5_000 });
+            }
+            await delay(300);
+            const languageNames = await page.evaluate((name) => {
+                const elements = [...document.querySelectorAll('.language-with-text')];
+                const option = elements.find((element) => element.textContent.trim() === name);
+                option?.dispatchEvent(new Event('touchstart', { bubbles: true }));
+                return elements.map((element) => element.textContent.trim());
+            }, nativeName);
+            if (!languageNames.includes(nativeName)) {
+                throw new Error(`${nativeName} language option was not found. Available options: ${languageNames.join(', ')}`);
+            }
+            await page.waitForFunction(() => !document.querySelector('app-language-menu.open'), { timeout: 5_000 });
+            return;
+        } catch (error) {
+            if (attempt === 3 || error.message.includes('language option was not found')) {
+                throw error;
+            }
+            console.warn(`Language selection failed (attempt ${attempt}): ${error.message}; retrying`);
+        }
     }
-    await page.waitForSelector('app-language-menu.open', { timeout: 5_000 });
-    await delay(300);
-    const languageNames = await page.evaluate((name) => {
-        const elements = [...document.querySelectorAll('.language-with-text')];
-        const option = elements.find((element) => element.textContent.trim() === name);
-        option?.dispatchEvent(new Event('touchstart', { bubbles: true }));
-        return elements.map((element) => element.textContent.trim());
-    }, nativeName);
-    if (!languageNames.includes(nativeName)) {
-        throw new Error(`${nativeName} language option was not found. Available options: ${languageNames.join(', ')}`);
-    }
-    await page.waitForFunction(() => !document.querySelector('app-language-menu.open'), { timeout: 5_000 });
 }
 
 async function validateScenarioLayout(page) {
@@ -202,11 +217,13 @@ try {
     await page.waitForFunction(() => document.body?.innerText.trim().length > 0, { timeout: 15_000 });
 
     await waitForScenario(page);
-    if (captureOnly) {
-        await waitForVisibleHungarian(page);
-    } else {
+    if (selectsLanguage) {
         await selectLanguage(page);
+    } else {
+        await waitForVisibleHungarian(page);
     }
+    // Playlist images are inserted only after their download finishes, so wait for HTTP traffic to stop.
+    await page.waitForNetworkIdle({ idleTime: 1_000, timeout: 20_000 });
     await delay(1_100);
     await waitForImagesToSettle(page);
     await validateScenarioLayout(page);

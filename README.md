@@ -13,7 +13,7 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
-Current baseline findings are complete in all 25 languages for all 16 baseline scenarios: 11 from one complete 276-capture matrix run plus separate 25-language runs of `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long`. The next work is station maintenance.
+Current baseline findings are complete in all 25 languages for all 17 baseline scenarios, from a complete rerun on 2026-10-02 after the full-stack comparison fixes (plug type, explicit online status, download wait). Full-stack comparison results and the next steps are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
 
 ## Requirements
 
@@ -77,7 +77,7 @@ npm run screenshot:reference-charging -- --language hu --analyze
 npm run screenshot:triple-charging -- --language hu --analyze
 ```
 
-`screenshot:minimal` captures `single-ready`. `screenshot:full` captures the current full-stack panel without publishing synthetic MQTT or changing its language.
+`screenshot:minimal` captures `single-ready`. `screenshot:full` captures the current full-stack panel without publishing synthetic MQTT. Without `--language` it leaves the language unchanged and expects Hungarian ready text; with `--language` it selects that language through the panel menu, which requires it in the stack's `AvailableUiLanguages`. Its output is `output/screenshots/full-<scenario>-<language>.png`.
 
 ## Generated artifacts
 
@@ -101,11 +101,11 @@ A successful analyzed rerun overwrites the clean PNG for that scenario and langu
 For each synthetic capture, the tool:
 
 1. Loads a recorded fixture and applies explicit scenario transformations.
-2. Publishes retained configuration and repeatedly publishes transient connector states through MQTT.
+2. Publishes retained configuration and repeatedly publishes transient connector states and the scenario's cloud online status (`kempower/onlinestatus/0`, online unless the scenario sets `"online": false`) through MQTT.
 3. Opens panel-ui in its supported `screenShotMode=true` path.
 4. Waits for the expected component and visible state.
-5. Selects the requested language through the real panel controls.
-6. Waits for images, validates scenario-specific geometry, and saves the clean screenshot.
+5. Selects the requested language through the real panel controls, retrying up to three times because touches are occasionally ignored.
+6. Waits until HTTP traffic is idle (playlist images are inserted only after their download finishes), waits for images, validates scenario-specific geometry, and saves the clean screenshot.
 7. Measures the rendered DOM, writes the JSON report, and, when there are findings, draws annotations and saves the annotated screenshot.
 8. Updates only that language in the generated scenario findings file.
 
@@ -138,6 +138,21 @@ The temporary Puppeteer browser therefore runs with `--disable-web-security`. Th
 This behavior was verified against `kp_drop_in_qr.png` in `dual-ready`. The image contains opaque white padding below its visible QR artwork. Bounds-only and alpha-only checks reported the instruction text as intersecting that padding in every language. The current corner-derived white-background check removes those false positives while regression tests retain intersections with actual foreground pixels.
 
 Implemented scenario status and language results belong in [COVERAGE.md](COVERAGE.md). Fixture-reuse policy and the order for adding `triple-ready` and later main screens belong in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
+
+## Full-stack comparison
+
+`src/fullstack.js` compares a synthetic scenario with the real charger services on a local stack:
+
+```bash
+node src/fullstack.js backup                                        # save retained kempower/config/#
+node src/fullstack.js apply --scenario single-ready --language en   # publish the scenario's settings
+npm run screenshot:full -- --scenario single-ready --language en    # real stack capture
+node src/screenshot.js --scenario single-ready --language en --analyze
+node src/fullstack.js compare --scenario single-ready --language en # pixel diff + diff image
+node src/fullstack.js restore                                       # put the stack config back
+```
+
+The step-by-step procedure, the local stacks, and the results are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
 
 ## Automated tests
 

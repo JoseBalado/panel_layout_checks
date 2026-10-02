@@ -22,6 +22,58 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 - Record the result in this roadmap and update [COVERAGE.md](COVERAGE.md) from missing to reviewed only after the screenshots have been inspected.
 - When an equivalent full-stack state cannot be produced, label the scenario fixture-dependent and record the missing validation explicitly.
 
+### Local full stacks
+
+The start scripts live in `~/Documents/Documentation/Kempower/charger_applications/general_start_scripts/`. Each runs sessmgr, NCM, the OCPP simulator, panel-ui, evsim, and SECC containers in a tmux session; only one stack can run at a time.
+
+| Start script | Structure script | Connectors | Can reproduce |
+| --- | --- | --- | --- |
+| `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance (compared), charging, ended, and pre-charge states through evsim |
+| `start_all_apps_dual_2.0.sh`, `start_all_apps_dual_1.6.sh`, `start_all_apps_dual_2.0CE_template.sh` | `defaultMovableStructure2CCS.sh` | Two CCS2, `1/1` and `1/2` | Dual ready, unavailable, and charging |
+| None | `devCStation2CCS1AC.sh` | Two CCS and one AC | Not equivalent to the ChaDeMo, CCS2, and AC triple fixture; AC simulation is unverified |
+
+Static states (ready, unavailable, maintenance) can be compared pixel for pixel. Charging, ended, and pre-charge states contain live or short-lived values, so their comparison must exclude those regions or pause the simulator.
+
+### How to run a full-stack comparison
+
+Outside screenshot mode, panel-ui reads station settings from retained `kempower/config/*` topics and connector state from sessmgr's `kempower/<satellite>/<connector>/session`. In screenshot mode both arrive inside our synthetic `kempower/panel/state/<satellite>/<connector>` message. `src/fullstack.js` publishes the scenario's settings into the config topics, so the only remaining difference is the real connector state, which is what the comparison validates.
+
+| Step | Command | What it does |
+| --- | --- | --- |
+| 1 | Start a local stack | See the table above |
+| 2 | `node src/fullstack.js backup` | Saves every retained `kempower/config/#` topic to `output/fullstack/retained-config-backup.json`; refuses to overwrite an existing backup |
+| 3 | `node src/fullstack.js apply --scenario <name> --language <code>` | Publishes the scenario's `playlist`, `productcode`, `DisplayCtrlr`, `AuthCtrlr`, `TariffCostCtrlr`, serial, and `evse/<satellite*10+connector>/DisplayMessageCtrlr`; never `system_structure`. Rerun it for each language, because only that language is added to the language list |
+| 4 | Put the real stack in the state: `kempower/<sat>/<conn>/request/disable` `{"reason":"REMOTE"}`, or evsim `kempower/<sat>/<conn>/evsim/run` `{"command":"plugin"\|"stop"\|"unplug"}` | Real sessmgr state |
+| 5 | `npm run screenshot:full -- --scenario <name> --language <code>` | Full-stack capture `output/screenshots/full-<name>-<code>.png` |
+| 6 | `node src/screenshot.js --scenario <name> --language <code> --analyze` | Synthetic capture on the same panel build |
+| 7 | `node src/fullstack.js compare --scenario <name> --language <code>` | Counts differing decoded pixels and writes `diff-<name>-<code>.png` with differences in red |
+| 8 | Undo step 4, then `node src/fullstack.js restore` | Republishes the backup, clears topics that did not exist before, verifies every topic, and deletes the backup |
+
+To compare session fields instead of pixels, record sessmgr while the stack runs: `mosquitto_sub -t kempower/1/2/session -F '%j' > output/fullstack/session-1-2.jsonl`.
+
+### Single-stack comparison results (2026-10-02)
+
+| Scenario | Method | Result |
+| --- | --- | --- |
+| `single-maintenance` | Pixels, `en`/`hu`/`lt` | Identical outside the date line |
+| `single-ready` | Pixels, `en` | Identical (0 differing pixels) after the plug-type fix below |
+| `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing` | Session fields recorded during a real evsim free-mode session | `chargingState`, `cableIsLocked`, `insulationTestStatus`, `isPreparing`, `authorized`, `authorizationMethod: IMPLICIT`, and `startReason` match each scenario; the real `checkConnection` and `insulationTestFailed` are `undefined` where the scenarios use `false`, which renders the same |
+| `single-charging` | Pixels, `en`/`hu` | Same layout. Expected differences: live kWh, the evsim `Demo mode` label (`simulated: true`), and the live limitation reason. The real stack also showed the mobile QR, which exposed the online-status dependency below |
+| `single-ended` | Pixels and session fields, `en` | Same layout and stopped-session fields. Expected differences: values, end reason (evsim EV stop gives `Other`, the scenario uses `Local`), and `simulated`. The real stats column put minutes after SoC because the stack's leftover `reference-charging` tariff has a TIME dimension (`paymentDetails.activeTariff`); the baseline has no tariff |
+
+### Problems the comparison found
+
+| Problem | Effect before the fix | Fix |
+| --- | --- | --- |
+| `single-ready` and `single-maintenance` published `plugType: undefined`, because those scenarios defined no plug type and `configureReadyState()` overwrote the fixture's `CCS` | `single-ready` had no plug icon and no `CCS2` text in all 25 languages; the maintenance overlay hid the problem | Both scenarios declare `CCS`/`CCS2`; a ready scenario without a plug type now fails; a test checks every connector of every scenario |
+| Panel-ui counts cloud 0 as online only when `kempower/onlinestatus/0` was published within 60 seconds. Matrix runs used whatever the broker held, so results depended on whether a stack was running | Non-simulated `single-charging` hid the mobile QR; the Hungarian `Kövesse a töltést mobilon` overflow (23 px) was missed | Every scenario publishes its own `kempower/onlinestatus/0` with each transient publication: online by default like a cloud-connected charger, `"online": false` for `reference-charging`, whose reviewed reference uses the offline demo QR |
+| Playlist images are inserted into the DOM only after their download finishes, so "all images loaded" was true before the customer image existed | An early capture showed the plug icon instead of the customer image | Captures wait until HTTP traffic has been idle for one second |
+| The language menu occasionally ignores the first touch | Intermittent capture failures | Up to three attempts |
+
+### Panel-ui finding from the comparison
+
+The triple layout can never show the operator's customer image. `showMiddleImage` in `triple-panel.component.ts` requires `AuthCtrlr.Enabled` and `!AuthCtrlr.Enabled` at the same time, so it is always false. The triple captures render what the panel really shows and remain valid.
+
 ## Priority order
 
 | Order | Scenario | Main screen | Status | Source and next evidence |
@@ -29,12 +81,12 @@ Panel-ui chooses single, dual, or triple layout from the published system struct
 | 1 | `single-ready` | One available CCS connector | Reviewed in 25 languages | Derived from connector 2 in `dual_ready.json`; synthetic and equivalent full-stack captures were visually identical after normalization |
 | 2 | `dual-ready` | Two available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Current detector reports zero findings; equivalent dual full-stack comparison remains pending |
 | 3 | `triple-ready` | Three available connectors | Synthetic matrix complete in 25 languages; fixture-dependent | Normalized from `triple_ready.json` as ChaDeMo `A` at 40 kW, CCS2 `B` at 40 kW, and AC `C` at 22 kW; equivalent triple full-stack comparison remains pending |
-| 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording and normalized to a non-simulated session; the Hungarian charging heading intersects the details button |
+| 4 | `single-charging` | One charging CCS2 connector | Current matrix complete in 25 languages | Derived from the validated charging recording and normalized to a non-simulated, cloud-online session; the Hungarian charging heading intersects the details button, and the mobile-QR text overflows its box in 10 languages |
 | 5 | `dual-charging` | Left ready, right charging | Current matrix complete in 25 languages | Current detector reports zero findings; it does not cover the mirrored position or both connectors charging |
 | 6 | CCS pre-charge states | Connected and authorized but not yet charging | Four static matrices complete in 25 languages | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, and `single-preparing` each report zero findings |
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
-| 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; full-stack comparison pending |
+| 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages; full-stack equivalent in `en`, `hu`, and `lt` | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; every pixel outside the run-dependent date line matches a real `REMOTE`-disabled connector |
 | 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
@@ -61,7 +113,7 @@ Panel-ui renders an unavailable connector differently by layout:
 
 Reason codes are not translated, so the language-dependent layout risk is the heading and the not-available text. The reason font shrinks from 25 px to 20 or 16 px for longer combined reason strings (`calculateMaintenanceReasonFontSize()` in `dual-ready-base`, shared by the triple components).
 
-`dual-unavailable` reuses the `dual-ready` normalization and applies the sessmgr disabled fields to connector 2. Connector 1 is named `1` so both tabs are labeled as on a real dual station. The local full stack is single-connector, so a disabled connector there produces the station overlay instead of this layout; an equivalent dual full-stack comparison remains pending.
+`dual-unavailable` reuses the `dual-ready` normalization and applies the sessmgr disabled fields to connector 2. Connector 1 is named `1` so both tabs are labeled as on a real dual station. The local dual stack (`start_all_apps_dual_2.0.sh`, two CCS2 connectors) can produce this state by disabling connector `1/2`; that comparison has not been run.
 
 The triple layout uses two different components, so it is covered by two scenarios that reuse the `triple-ready` normalization:
 
@@ -117,13 +169,31 @@ Both triggers render the same overlay, so the connector-disabled trigger covers 
 | Wrench | Top 165 px, 225 x 225 px | `image_maintenance_225.png` | No |
 | Reason | Bottom right | Raw untranslated reason codes | No |
 
-`single-maintenance` reuses the `single-ready` normalization and applies the sessmgr disabled fields. It publishes a fixed charger serial, `ABC123` (the value used by the charger-node-mono tests), because no recorded serial exists and the local broker otherwise supplies whatever retained value it has. No `kempower/time` publisher exists in charger-node-mono, so the date is the panel's own clock and changes on every run; its format and width stay the same.
+`single-maintenance` reuses the `single-ready` normalization and applies the sessmgr disabled fields. It publishes a fixed charger serial, `ABC123` (the value used by the charger-node-mono tests), because no recorded serial exists and the local broker otherwise supplies whatever retained value it has. The date changes on every run. NCM publishes `kempower/time` every 5 seconds; until the panel receives it, or when NCM is not running, the panel shows its own clock in italics. A capture can therefore show either style.
 
 The ready screen under the overlay was initially measured as visible and produced two false intersections with the wrench in English. The detector now excludes elements that an unrelated fully opaque layer covers completely. A complete rerun after that change kept the findings of every earlier capture identical.
 
 Result: an absolutely positioned element at `left: 50%` has only the right half of the screen, 512 px, as its available width, so a longer heading wraps. The wrapped heading is also no longer centered as one line. Hungarian (`Karbantartás folyamatban`) and Lithuanian (`Vykdoma techninė priežiūra`) wrap to two lines, and the second line touches the wrench ring. The other 23 languages fit on one line; Spanish at 492 px and Dutch at 482 px are closest to the limit.
 
-The local full stack is single-connector, so this scenario can be compared with a real disabled connector there. That comparison is pending.
+### Full-stack comparison (2026-10-02)
+
+| Step | Full stack | Synthetic |
+| --- | --- | --- |
+| Station | `start_all_apps_single_2.0.sh`: sessmgr, NCM, evsim, and SECC with one CCS connector `1/2` | `single-maintenance` publications in `screenShotMode=true` |
+| Disable | `kempower/1/2/request/disable` `{"reason":"REMOTE"}`; sessmgr derived `disabled: true`, `disabledReason: REMOTE`, `available: false`, `unavailableReason: ['DISABLED']` | Same four fields applied to the recorded ready state |
+| Serial | Retained `ABC123` published for the capture | `ABC123` |
+| Languages | Local `DisplayCtrlr` enables only `en,fi,se,cs`; `hu,lt` added for the capture, then selected through the panel menu | Requested language added to `AvailableUiLanguages`, then selected through the panel menu |
+| Capture | `npm run screenshot:full -- --scenario single-maintenance --language <lang>` | `node src/screenshot.js --scenario single-maintenance --language <lang> --analyze` |
+
+| Language | Differing decoded pixels | Bounding box of differences | Outside the date line |
+| --- | --- | --- | --- |
+| `en` | 2456 | x 719-1010, y 14-29 | 0 |
+| `hu` | 2434 | x 719-1010, y 14-29 | 0 |
+| `lt` | 431 | x 874-952, y 15-28 | 0 |
+
+The heading, its Hungarian and Lithuanian wrap, the wrench contact, the serial, and the `REMOTE` reason are pixel-identical. Only the date differs: its time value always changes, and in `en` and `hu` the full-stack capture still showed the italic own-clock style because NCM's first `kempower/time` message had not yet reached the panel. The fresh synthetic captures reproduced the earlier findings exactly (`en` 0, `hu` 1, `lt` 1).
+
+The stack's retained `DisplayCtrlr`, `system_structure`, `productcode`, and `playlist` were saved before the synthetic captures and republished afterwards, the serial was restored to `JOSEDEV123`, and connector `1/2` was re-enabled with `kempower/1/2/request/enable` `{"reason":"REMOTE"}`.
 
 ## Single-ended evidence
 
@@ -166,7 +236,7 @@ Apply these rules to every scenario:
 6. Do not create a charging state for one plug type by relabeling another plug type's payload.
 7. Treat a configured or dry-run matrix entry as unverified until screenshots are rendered and reviewed.
 
-For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states, but the local full stack currently exposes only one CCS connector, so the equivalent dual comparison remains pending.
+For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states. The local dual stack (`start_all_apps_dual_2.0.sh`) runs the same two-CCS2 topology, but the equivalent dual comparison has not been run.
 
 ## Immediate work
 
@@ -179,7 +249,23 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-The complete matrix was rerun on 2026-09-30 as 426 captures: 17 baseline scenarios in 25 languages plus the Hungarian-only `reference-charging` check. Station maintenance (priority 9) now has its `single-maintenance` baseline. Next, compare it with the local full stack by disabling its connector with `REMOTE`, then continue with authorization and payment (priority 10).
+On 2026-10-02 the single-connector scenarios were compared with the local single full stack (see "Single-stack comparison results" above). The comparison found and fixed a missing plug type in `single-ready`/`single-maintenance`, a hidden dependency on the broker's online status, and a playlist-download race; the complete matrix was then rerun under the fixed conditions. Only `single-charging` changed: the cloud-online mobile QR text now overflows in 10 languages.
+
+Next session, in this order:
+
+| Step | Action | Notes |
+| --- | --- | --- |
+| 1 | Stop the single stack and start `start_all_apps_dual_2.0.sh` | Two CCS2 connectors, `1/1` and `1/2` |
+| 2 | `node src/fullstack.js backup` | Fails if an old backup still exists; restore or delete it first |
+| 3 | `dual-ready`: `apply`, `screenshot:full`, synthetic capture, `compare` in `en` and one long language such as `hu` | Static screen, expect 0 differing pixels |
+| 4 | `dual-unavailable`: disable `1/2` with `{"reason":"REMOTE"}`, then the same steps | Static; re-enable afterwards with `request/enable` |
+| 5 | `dual-charging`: evsim `plugin` on `kempower/1/2/evsim/run`, then the same steps | Live values and the evsim `Demo mode` label are expected differences |
+| 6 | `node src/fullstack.js restore`, record the results here and in [COVERAGE.md](COVERAGE.md) | |
+| 7 | Continue with authorization and payment (priority 10) | |
+
+Triple scenarios cannot be compared: no local stack has the ChaDeMo, CCS2, and AC topology.
+
+The language menu sometimes ignores touches during long matrix runs, more often while a full stack is running. Captures retry the whole selection up to three times; during the 2026-10-02 rerun one capture still failed after three attempts and passed when run again. If this recurs, capture a screenshot at the failure to find what blocks the touch.
 
 The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 
@@ -187,7 +273,7 @@ The current `triple-charging` matrix reports two AC supplementary-note/Type2 con
 
 The current `dual-charging` matrix reports zero findings in all 25 languages. Representative screenshots from Danish, Croatian, Dutch, and Slovak were reviewed because those languages had candidates under the earlier detector; the current captures are visually clean. The scenario still covers only left ready plus right charging, not mirrored or simultaneous charging.
 
-The non-simulated `single-charging` matrix reports zero findings in 24 languages. The Hungarian charging heading clearly overlaps the details button. The Dutch heading does not touch the button circle; it enters only the faint outer edge of the drop shadow baked into `show_button_more.png`, which is now ignored by the shadow-only rule. The earlier simulation-label and Lithuanian vehicle-limit/mobile-link findings no longer appear.
+The non-simulated, cloud-online `single-charging` matrix shows the mobile QR. Its `Follow the charging on mobile` text overflows the 63 px box by 23 to 56.5 px in `bg`, `ca`, `es`, `hr`, `hu`, `lb`, `lt`, `pl`, `ru`, and `sl`, and the Lithuanian vehicle-limit text touches the QR. The Hungarian charging heading clearly overlaps the details button. The Dutch heading does not touch the button circle; it enters only the faint outer edge of the drop shadow baked into `show_button_more.png`, which is ignored by the shadow-only rule.
 
 The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
 
