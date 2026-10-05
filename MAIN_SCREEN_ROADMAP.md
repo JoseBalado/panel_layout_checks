@@ -269,7 +269,7 @@ Next session, in this order:
 
 | Step | Action | Notes |
 | --- | --- | --- |
-| 1 | Decide how to handle the `single-charging` mobile-QR overflow (see below) | The detector reports it in 10 languages, but only Lithuanian hides text |
+| 1 | Finish the hidden-text check for overflowing text (see below): phase 4, rerun every capture with a `text-overflow` and compare with the baseline | Phases 1 to 3 are done; only labels may change, never counts |
 | 2 | Continue with authorization and payment (priority 10) | Inventory the rendered states first |
 
 Triple scenarios cannot be compared: no local stack has the ChaDeMo, CCS2, and AC topology.
@@ -279,9 +279,16 @@ Visual review of the `single-charging` mobile-QR overflow (2026-10-05). The `.hi
 | Lines | Languages | What is visible | Verdict |
 | --- | --- | --- | --- |
 | 3 | `bg`, `ca`, `es`, `hr`, `hu`, `lb`, `pl`, `ru`, `sl` | Third line fully readable on empty white space, just above the STOP corner | Cosmetic |
-| 4 | `lt` | Fourth line `telefone` hidden behind the STOP button; separately, the vehicle-limit line `galią` is hidden behind the QR | Real, text hidden |
+| 4 | `lt` | Fourth line `telefone` hidden behind the STOP button image; separately, the vehicle-limit line `galią` is hidden behind the QR | Real, text hidden |
 
-The `lt` overflow is labeled "reaches no other text or image" because the STOP button is drawn with CSS, which the detector cannot see. Options: keep as is, add a hidden-ink check that compares expected text pixels with the final screenshot, or ignore overflow that stays fully visible on empty space (this would reverse the 2026-09-30 decision).
+Decision (2026-10-05): keep reporting every overflow, and add a hidden-text label so the real case stands out without hiding the cosmetic ones.
+
+| Phase | Work | Result |
+| --- | --- | --- |
+| 1. Check | Find what covers `telefone` | Not CSS. `app-soft-buttons` (absolute, `z-index: 10000`) draws `img.button-image` = `button_bottom_right.png` (522 x 125). Its top ~22 rows are a soft shadow (alpha at most 35/255), then opaque white and light grey. The detector skipped it as decorative (`button_bottom_`), so `lt` said "reaches no other text or image" |
+| 2. Implement | `text-overflow` gets `hiddenByElementIds`: images in front of the spilled text (hit-test order) with alpha at least 200/255 at sampled points, decorative images included | 49 tests pass |
+| 3. Verify `lt` | Rerun `single-charging` `lt` and `hu` | `lt`: "is partly hidden behind image `button_bottom_right.png`", still 2 findings. `hu`: unchanged, its third line ends in the shadow (~7 px above the opaque band) |
+| 4. Regression | Rerun every capture with a `text-overflow` | Pending |
 
 The language menu sometimes ignores touches during long matrix runs, more often while a full stack is running. Captures retry the whole selection up to three times; during the 2026-10-02 rerun one capture still failed after three attempts and passed when run again. If this recurs, capture a screenshot at the failure to find what blocks the touch.
 

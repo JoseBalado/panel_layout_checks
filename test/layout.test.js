@@ -219,6 +219,51 @@ test('names neighboring text reached by a large wrapped overflow', async () => {
     }
 });
 
+test('names an opaque decorative image painted in front of overflowing text', async () => {
+    const opaque = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+    const transparent = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; top: 20px; width: 120px; height: 24px; font: 20px/24px monospace; }
+                img { position: absolute; top: 50px; width: 140px; height: 60px; }
+                #in-front, #in-front-text { left: 10px; }
+                #behind, #behind-text { left: 200px; }
+                #clear, #clear-text { left: 390px; }
+                #in-front, #clear { z-index: 5; }
+                #behind { z-index: -1; }
+            </style>
+            <div id="in-front-text">Charging in progress</div>
+            <div id="behind-text">Charging in progress</div>
+            <div id="clear-text">Charging in progress</div>
+            <img id="in-front" class="background" src="${opaque}">
+            <img id="behind" class="background" src="${opaque}">
+            <img id="clear" class="background" src="${transparent}">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const overflows = Object.fromEntries(
+            report.findings
+                .filter(({ type }) => type === 'text-overflow')
+                .map((finding) => [locatorOf(finding.elementIds[0]), finding])
+        );
+
+        assert.deepEqual(Object.keys(overflows).sort(), ['#behind-text', '#clear-text', '#in-front-text']);
+        assert.deepEqual(overflows['#in-front-text'].hiddenByElementIds.map(locatorOf), ['#in-front']);
+        assert.deepEqual(overflows['#in-front-text'].touchedElementIds, []);
+        assert.deepEqual(overflows['#behind-text'].hiddenByElementIds, []);
+        assert.deepEqual(overflows['#clear-text'].hiddenByElementIds, []);
+        assert.equal(report.findings.some(({ type }) => type === 'text-icon-intersection'), false);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores decorative image bounds without hiding visible intersections', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

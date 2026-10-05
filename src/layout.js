@@ -5,6 +5,8 @@ export function measureLayout() {
     const lowOpacityLimit = 16;
     const shadowContrastLimit = 32;
     const minorOverflowFontRatio = 0.25;
+    const hidingAlphaThreshold = 200;
+    const hiddenSampleStep = 4;
 
     function boundsOf(rect) {
         return {
@@ -465,6 +467,84 @@ export function measureLayout() {
         return contacts;
     }
 
+    const coverElements = [];
+    const alphaReaders = new Map();
+
+    function readImageAlpha(image, x, y) {
+        if (!alphaReaders.has(image)) {
+            let reader = () => undefined;
+            if (image.complete && image.naturalWidth) {
+                try {
+                    const bounds = image.getBoundingClientRect();
+                    const width = Math.max(1, Math.ceil(bounds.width));
+                    const height = Math.max(1, Math.ceil(bounds.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const context = canvas.getContext('2d', { willReadFrequently: true });
+                    context.drawImage(image, 0, 0, width, height);
+                    const pixels = context.getImageData(0, 0, width, height).data;
+                    reader = (pointX, pointY) => {
+                        const column = Math.floor(pointX - bounds.left);
+                        const row = Math.floor(pointY - bounds.top);
+                        return column >= 0 && column < width && row >= 0 && row < height
+                            ? pixels[(row * width + column) * 4 + 3]
+                            : undefined;
+                    };
+                } catch {
+                    // Unreadable pixels cannot prove that the text is hidden.
+                }
+            }
+            alphaReaders.set(image, reader);
+        }
+        return alphaReaders.get(image)(x, y);
+    }
+
+    // Decorative images are skipped as backgrounds, but one painted in front of spilled text hides it.
+    function hidingImageIds(text, regions) {
+        const textElement = document.querySelector(text.locator);
+        const hiding = new Set();
+        for (const region of regions) {
+            for (let y = region.top + hiddenSampleStep / 2; y < region.bottom; y += hiddenSampleStep) {
+                for (let x = region.left + hiddenSampleStep / 2; x < region.right; x += hiddenSampleStep) {
+                    const stack = document.elementsFromPoint(x, y);
+                    const textIndex = stack.findIndex(
+                        (candidate) => candidate === textElement || textElement.contains(candidate)
+                    );
+                    for (const candidate of stack.slice(0, Math.max(textIndex, 0))) {
+                        if (
+                            candidate instanceof HTMLImageElement &&
+                            !hiding.has(candidate) &&
+                            readImageAlpha(candidate, x, y) >= hidingAlphaThreshold
+                        ) {
+                            hiding.add(candidate);
+                        }
+                    }
+                }
+            }
+        }
+        return [...hiding].map((image) => {
+            const icon = iconElements.find(({ locator }) => document.querySelector(locator) === image);
+            if (icon) {
+                return icon.id;
+            }
+            const locator = createLocator(image);
+            let cover = coverElements.find((element) => element.locator === locator);
+            if (!cover) {
+                cover = {
+                    id: `cover-${coverElements.length + 1}`,
+                    type: 'icon',
+                    decorative: true,
+                    locator,
+                    source: image.getAttribute('src'),
+                    bounds: boundsOf(image.getBoundingClientRect()),
+                };
+                coverElements.push(cover);
+            }
+            return cover.id;
+        });
+    }
+
     for (const text of textElements) {
         const { inkBounds: ink, boxBounds: box } = text;
         const horizontal =
@@ -481,8 +561,10 @@ export function measureLayout() {
                 vertical ? Math.max(box.top - ink.top, ink.bottom - box.bottom) : 0
             );
             const small = overflowDistance <= parseFloat(text.typography.fontSize) * minorOverflowFontRatio;
-            const touchedElementIds = overflowContacts(text, overflowRegions(ink, box));
-            const minor = small && touchedElementIds.length === 0;
+            const regions = overflowRegions(ink, box);
+            const touchedElementIds = overflowContacts(text, regions);
+            const hiddenByElementIds = hidingImageIds(text, regions);
+            const minor = small && touchedElementIds.length === 0 && hiddenByElementIds.length === 0;
             const target = minor ? ignoredFindings : findings;
             target.push({
                 id: `${minor ? 'ignored' : 'finding'}-${target.length + 1}`,
@@ -495,6 +577,7 @@ export function measureLayout() {
                 boxBounds: box,
                 overflowDistance: Math.round(overflowDistance * 100) / 100,
                 touchedElementIds,
+                hiddenByElementIds,
                 ...(minor && { ignoredReason: 'minor-overflow' }),
             });
         }
@@ -535,7 +618,7 @@ export function measureLayout() {
         }
     }
 
-    return { elements: [...textElements, ...iconElements], findings, ignoredFindings };
+    return { elements: [...textElements, ...iconElements, ...coverElements], findings, ignoredFindings };
 }
 
 export function drawLayoutAnnotations(findings) {

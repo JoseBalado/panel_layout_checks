@@ -88,6 +88,25 @@ test('names elements reached by overflowing text', () => {
     assert.match(markdown, /extends 3\.5 px beyond its 209 x 40 px box and reaches image `plug_transparent_ccs2\.png`\)/);
 });
 
+test('names the image that hides overflowing text', () => {
+    const report = createReport('lt', [
+        {
+            type: 'text-overflow',
+            elementIds: ['text-1'],
+            inkBounds: { left: 767, top: 399.5, right: 954, bottom: 519.5 },
+            boxBounds: { left: 767, top: 400, right: 992, bottom: 463 },
+            overflowDistance: 56.5,
+            touchedElementIds: [],
+            hiddenByElementIds: ['cover-1'],
+        },
+    ]);
+    report.elements.push({ id: 'cover-1', type: 'icon', decorative: true, source: 'assets/images/button_bottom_right.png' });
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(markdown, /extends 56\.5 px beyond its 225 x 63 px box and is partly hidden behind image `button_bottom_right\.png`\)/);
+    assert.doesNotMatch(markdown, /reaches no other text or image/);
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [

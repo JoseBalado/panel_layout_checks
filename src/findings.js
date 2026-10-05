@@ -24,15 +24,19 @@ function describeElement(element) {
     return `SVG ${inlineCode(element.locator)}`;
 }
 
-function describeOverflowContacts(touchedElementIds, elementsById) {
+function describeOverflowContacts({ touchedElementIds, hiddenByElementIds = [] }, elementsById) {
     if (!touchedElementIds) {
         return '';
     }
-    if (touchedElementIds.length === 0) {
+    if (touchedElementIds.length === 0 && hiddenByElementIds.length === 0) {
         // CSS borders and backgrounds are not inspected, so this does not mean the area is empty.
         return ' and reaches no other text or image';
     }
-    return ` and reaches ${touchedElementIds.map((id) => describeElement(elementsById.get(id))).join(' and ')}`;
+    const describe = (ids) => ids.map((id) => describeElement(elementsById.get(id))).join(' and ');
+    return [
+        touchedElementIds.length > 0 ? ` and reaches ${describe(touchedElementIds)}` : '',
+        hiddenByElementIds.length > 0 ? ` and is partly hidden behind ${describe(hiddenByElementIds)}` : '',
+    ].join('');
 }
 
 export function renderLanguageFindings(report) {
@@ -57,7 +61,7 @@ export function renderLanguageFindings(report) {
             const overflow =
                 finding.type === 'text-overflow'
                     ? ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box${describeOverflowContacts(
-                          finding.touchedElementIds,
+                          finding,
                           elementsById
                       )})`
                     : '';

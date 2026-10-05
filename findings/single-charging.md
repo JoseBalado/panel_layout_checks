@@ -105,7 +105,7 @@ Ignored by rule: 1 `shadow-only`.
 
 **2 automatic findings**
 
-- `text-overflow`: text `Sekite instrukcijas mobiliajame telefone` (text ink 187 x 120 px extends 56.5 px beyond its 225 x 63 px box and reaches no other text or image)
+- `text-overflow`: text `Sekite instrukcijas mobiliajame telefone` (text ink 187 x 120 px extends 56.5 px beyond its 225 x 63 px box and is partly hidden behind image `button_bottom_right.png`)
 - `text-icon-intersection`: text `Automobilis riboja krovimo galią` and SVG `body > app-root > div > app-panel > section > div:nth-of-type(1) > app-charging > div:nth-of-type(2) > app-mobile-link > div > div:nth-of-type(1) > svg`
 
 [JSON report](../output/reports/single-charging-lt.json) | [Annotated screenshot](../output/screenshots/single-charging-lt-annotated.png)
