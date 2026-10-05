@@ -250,6 +250,41 @@ Apply these rules to every scenario:
 
 For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states. The local dual stack (`start_all_apps_dual_2.0.sh`) runs the same two-CCS2 topology; on 2026-10-05 the synthetic and full-stack captures had identical pixels in `en` and `hu`.
 
+## Panel-ui layout patterns and recommended fixes
+
+Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 600 screen, built to match design mockups, and it does not allow for translation length. It works for short strings; the longest languages (`lt`, `hu`, `bg`, `ca`, `pl`) reach its limits first.
+
+| Pattern | Where we saw it | Why it was probably done | Why it breaks |
+| --- | --- | --- | --- |
+| Fixed-size text boxes | `.hint` under the mobile QR (225 x 63 px, two 30 px lines), `.maintenance-reason` (25 px), triple charging heading slot (59 px) | Fixed screen, so every element can be placed exactly | A longer string wraps to an extra line; the box does not grow |
+| `overflow: visible` on those boxes | Same boxes | Text is never cut off | Extra lines spill onto whatever is below them |
+| Absolute positioning | `.mobile-link`, station maintenance heading at `left: 50%` | Exact placement that matches the mockups | Nothing moves out of the way, so text runs into the QR or past the screen edge |
+| Soft buttons on top of everything | `app-soft-buttons`, `z-index: 10000` | Buttons must always be visible and tappable | Anything that spills into the bottom area disappears under them |
+| Opaque white band in the button image | `button_bottom_right.png`, above the visible grey button | Blends the button into the white background | Hidden text looks like empty space, so it is easy to miss (`single-charging` `lt`) |
+| Headings without a width limit or shrink rule | `states.maintenance` in dual/triple unavailable | The reason line below has a shrink rule; the heading was assumed short | Clipped at the column or screen edge |
+
+The main gap is process rather than code:
+
+| Gap | Effect |
+| --- | --- |
+| Layout sized for short strings, probably English | The longest languages hit the limits first |
+| No check of translations against the layout | Problems appear only when every language is reviewed, which this project now does |
+| Some driver-facing text is not translated | Raw reason codes such as `RUNTIME_PMC_ERROR` appear in every language |
+| A few logic bugs | `showMiddleImage` in `triple-panel.component.ts` is always false |
+
+Recommended fixes for the panel team, in order of effort:
+
+| Fix | Solves | Example |
+| --- | --- | --- |
+| Give translators a maximum length per string | Long translations before they reach the screen | `states.maintenance`, mobile-QR hint, charging heading |
+| Shrink the font for long text, or let the box grow | Overflow out of fixed boxes | `.hint`, `.maintenance-reason`, triple charging heading |
+| Add a width limit with shrink or ellipsis to headings | Clipping at column and screen edges | Unavailable `Maintenance` heading |
+| Use flex layouts instead of absolute positioning where content length varies | Elements colliding instead of moving apart | `.mobile-link` and its hint; station maintenance heading and wrench |
+| Keep content clear of the soft-button area, or make the button image transparent outside the visible button | Text hidden behind the STOP button | `single-charging` `lt` |
+| Translate driver-facing reasons; keep raw codes for technicians | Untranslated codes on the driver screen | Unavailable and hardware-failure reasons |
+
+The findings files list exactly where to apply each fix.
+
 ## Immediate work
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
@@ -269,8 +304,22 @@ Next session, in this order:
 
 | Step | Action | Notes |
 | --- | --- | --- |
-| 1 | Finish the hidden-text check for overflowing text (see below): phase 4, rerun every capture with a `text-overflow` and compare with the baseline | Phases 1 to 3 are done; only labels may change, never counts |
+| 1 | Finish the hidden-text check for overflowing text (see below): phase 4, rerun every capture with a `text-overflow` and compare with the baseline | Phases 1 to 3 are done (commit `ca5e2b0`); only labels may change, never counts. Use the committed `findings/*.md` as the baseline: after the rerun, `git diff findings/` may show only changed `text-overflow` labels |
 | 2 | Continue with authorization and payment (priority 10) | Inventory the rendered states first |
+
+Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
+
+| Scenario | Languages |
+| --- | --- |
+| `single-charging` | `bg` `ca` `cs` `da` `es` `hr` `hu` `lb` `lt` `pl` `ru` `se` `sk` `sl` |
+| `single-ended` | `bg` `cs` `da` `hr` `hu` `is` `no` `se` `sk` `sl` |
+| `single-cable-detected` | `se` |
+| `dual-charging` | `cs` `sk` |
+| `dual-unavailable` | `lt` `no` `ro` |
+| `triple-charging` | `hu` `lb` `nl` `ru` |
+| `triple-hw-failure-ccs-medium` | all 25 |
+| `triple-hw-failure-ccs-long` | all 25 |
+| `reference-charging` | `hu` |
 
 Triple scenarios cannot be compared: no local stack has the ChaDeMo, CCS2, and AC topology.
 
