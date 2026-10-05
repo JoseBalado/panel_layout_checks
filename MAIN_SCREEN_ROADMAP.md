@@ -304,8 +304,9 @@ Next session, in this order:
 
 | Step | Action | Notes |
 | --- | --- | --- |
-| 1 | Finish the hidden-text check for overflowing text (see below): phase 4, rerun every capture with a `text-overflow` and compare with the baseline | Phases 1 to 3 are done (commit `ca5e2b0`); only labels may change, never counts. Use the committed `findings/*.md` as the baseline: after the rerun, `git diff findings/` may show only changed `text-overflow` labels |
-| 2 | Continue with authorization and payment (priority 10) | Inventory the rendered states first |
+| 1 | Continue with authorization and payment (priority 10) | Inventory the rendered states first |
+
+The hidden-text check for overflowing text is complete (phases 1 to 4, see below).
 
 Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
 
@@ -337,13 +338,13 @@ Decision (2026-10-05): keep reporting every overflow, and add a hidden-text labe
 | 1. Check | Find what covers `telefone` | Not CSS. `app-soft-buttons` (absolute, `z-index: 10000`) draws `img.button-image` = `button_bottom_right.png` (522 x 125). Its top ~22 rows are a soft shadow (alpha at most 35/255), then opaque white and light grey. The detector skipped it as decorative (`button_bottom_`), so `lt` said "reaches no other text or image" |
 | 2. Implement | `text-overflow` gets `hiddenByElementIds`: images in front of the spilled text (hit-test order) with alpha at least 200/255 at sampled points, decorative images included | 49 tests pass |
 | 3. Verify `lt` | Rerun `single-charging` `lt` and `hu` | `lt`: "is partly hidden behind image `button_bottom_right.png`", still 2 findings. `hu`: unchanged, its third line ends in the shadow (~7 px above the opaque band) |
-| 4. Regression | Rerun every capture with a `text-overflow` | Pending |
+| 4. Regression | Rerun every capture with a `text-overflow` (110 captures, list above) | Done 2026-10-05. No finding added or removed. Only `triple-charging` `nl`, `ru`, `hu`, and `lb` changed: the wrapped charging heading is now labeled "is partly hidden behind image `icon_power.png`" (the lightning bolt is painted over its second line, confirmed visually in `nl`). All ignored minor overflows stayed ignored |
 
 The language menu sometimes ignores touches during long matrix runs, more often while a full stack is running. Captures retry the whole selection up to three times; during the 2026-10-02 rerun one capture still failed after three attempts and passed when run again. If this recurs, capture a screenshot at the failure to find what blocks the touch.
 
 The non-simulated `single-ended` matrix reports zero findings in all 25 languages. The earlier simulated findings all involved the test-only label. The scenario remains fixture-dependent until an equivalent full-stack stopped session is available. Post-unplug receipt and mobile QR content remain separate future coverage.
 
-The current `triple-charging` matrix reports two AC supplementary-note/Type2 contacts in every language. In Dutch, Russian, Hungarian, and Luxembourgish the charging heading wraps to a second line below its 59 px slot, overflows by about 40 px, and covers the lightning icon and the power value; this is reported as `text-overflow` plus a lightning-icon contact. Dutch, Danish, and Croatian also report an available-label/400 V badge contact, and the Hungarian heading touches the battery outline. Representative annotated screenshots confirm these as visible review candidates. The scenario remains fixture-dependent until an equivalent triple full-stack state is available.
+The current `triple-charging` matrix reports two AC supplementary-note/Type2 contacts in every language. In Dutch, Russian, Hungarian, and Luxembourgish the charging heading wraps to a second line below its 59 px slot, overflows by about 40 px, and collides with the lightning icon and the power value; this is reported as `text-overflow` (labeled partly hidden behind `icon_power.png`, which is painted over the second line) plus a lightning-icon contact. Dutch, Danish, and Croatian also report an available-label/400 V badge contact, and the Hungarian heading touches the battery outline. Representative annotated screenshots confirm these as visible review candidates. The scenario remains fixture-dependent until an equivalent triple full-stack state is available.
 
 The current `dual-charging` matrix reports zero findings in all 25 languages. Representative screenshots from Danish, Croatian, Dutch, and Slovak were reviewed because those languages had candidates under the earlier detector; the current captures are visually clean. The scenario still covers only left ready plus right charging, not mirrored or simultaneous charging.
 
