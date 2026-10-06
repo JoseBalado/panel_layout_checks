@@ -362,3 +362,46 @@ test('creates source-backed static states for every CCS pre-charge phase', async
         assert.equal(state.session.session.cableIsLocked, cableIsLocked);
     }
 });
+
+test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenarios = configuration.scenarios.filter(({ authorizationRequired }) => authorizationRequired);
+    assert.equal(scenarios.length, 9);
+
+    for (const scenario of scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const { session, settings } = JSON.parse(statePublications[0].message);
+        const playlist = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/playlist').message);
+        const tariffs = publications.find(({ topic }) => topic === 'kempower/config/tariffs');
+        const emv = scenario.authorizationMethods.includes('emv');
+
+        assert.equal(statePublications.length, 1, scenario.name);
+        assert.equal(settings.AuthCtrlr.Enabled, true, scenario.name);
+        assert.equal(settings.AuthCtrlr.AllowedAuthenticationMethods, scenario.authorizationMethods.join(', '));
+        assert.equal(settings.AuthCtrlr.AuthorizationTimeOut, 0);
+        assert.equal(session.session.active, true);
+        assert.equal(session.session.chargingState, 'CableDetected');
+        assert.equal(session.session.cableIsConnected, true);
+        assert.equal(session.session.authorized, undefined);
+        assert.equal(session.session.authorizationMethod, undefined);
+        assert.equal(session.session.authorizationState, undefined);
+        assert.equal(session.session.mustAuthorizeBeforeTime, undefined);
+        assert.equal(session.session.emvDeviceState, emv ? 'ENABLED' : 'UNKNOWN', scenario.name);
+        for (const position of ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage']) {
+            assert.equal(playlist[position], undefined, `${scenario.name} ${position}`);
+        }
+        assert.ok(playlist.readyImage, scenario.name);
+        assert.equal(tariffs.retain, true);
+        assert.equal(
+            JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/TariffCostCtrlr').message).Enabled,
+            true
+        );
+        if (emv) {
+            assert.equal(settings.TariffCostCtrlr.EmvPreAuthorizationCents, 1000);
+            assert.equal(JSON.parse(tariffs.message).tariffs[0].tariff.currency, 'EUR');
+        } else {
+            assert.equal(tariffs.message, '', scenario.name);
+        }
+    }
+});

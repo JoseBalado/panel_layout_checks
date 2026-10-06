@@ -416,7 +416,11 @@ export function measureLayout() {
         const vertical =
             text.bounds.top < 0 ||
             text.bounds.bottom > globalThis.innerHeight ||
-            (text.overflow.y !== 'visible' && text.scrollSize.height > text.clientSize.height + overflowTolerance);
+            (text.overflow.y !== 'visible' &&
+                text.scrollSize.height > text.clientSize.height + overflowTolerance &&
+                // A line box taller than its slot (line-height 100%) is clipped only if glyph ink reaches past the box.
+                (text.inkBounds.top < text.boxBounds.top - overflowTolerance ||
+                    text.inkBounds.bottom > text.boxBounds.bottom + overflowTolerance));
         if (horizontal || vertical) {
             findings.push({
                 id: `finding-${findings.length + 1}`,

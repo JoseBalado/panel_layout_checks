@@ -15,6 +15,15 @@ const FIXTURE_FILES = {
     'single-maintenance': 'dual_ready.json',
     'single-preparing': 'dual_ready.json',
     'single-ready': 'dual_ready.json',
+    'single-auth-prompt-rfid': 'dual_ready.json',
+    'single-auth-prompt-mobile': 'dual_ready.json',
+    'single-auth-prompt-rfid-mobile': 'dual_ready.json',
+    'single-auth-prompt-emv': 'dual_ready.json',
+    'single-auth-prompt-rfid-emv': 'dual_ready.json',
+    'single-auth-prompt-rfid-emv-terminal': 'dual_ready.json',
+    'single-auth-prompt-mobile-emv': 'dual_ready.json',
+    'single-auth-prompt-rfid-mobile-emv': 'dual_ready.json',
+    'single-auth-prompt-none': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
     'triple-unavailable-ac': 'triple_ready.json',
@@ -37,11 +46,15 @@ const PREPARING_STATE_DETAILS = {
     InsulationTest: { cableIsLocked: true, insulationTestStatus: 'IN_PROGRESS' },
     PrepareToCharge: { cableIsLocked: true, insulationTestStatus: 'PASSED' },
 };
+// Operator content that would replace the panel's translated authorization texts and images.
+const AUTHORIZATION_PLAYLIST_POSITIONS = ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage'];
+const TARIFF_FIXTURE_FILE = 'dual_charging.json';
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
 const PRODUCT_CODE_TOPIC = 'kempower/config/productcode';
 const DISPLAY_CONTROLLER_TOPIC = 'kempower/config/DisplayCtrlr';
 const TARIFFS_TOPIC = 'kempower/config/tariffs';
+const TARIFF_COST_CONTROLLER_TOPIC = 'kempower/config/TariffCostCtrlr';
 const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
 const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
 
@@ -176,6 +189,27 @@ function configurePreparingState(state, scenario, language) {
     return configuredState;
 }
 
+function configureAuthorizationPromptState(state, scenario, language) {
+    const configuredState = configurePreparingState(state, scenario, language);
+    const settings = configuredState.settings;
+    const session = configuredState.session.session;
+
+    settings.AuthCtrlr.Enabled = true;
+    // Sessmgr default; a CCS session then waits before pre-charge without a countdown.
+    settings.AuthCtrlr.AuthorizationTimeOut = 0;
+    if (scenario.emvPreAuthorizationCents !== undefined) {
+        settings.TariffCostCtrlr.EmvPreAuthorizationCents = scenario.emvPreAuthorizationCents;
+    }
+
+    // Sessmgr leaves these unset until a token is presented (ccsSession.ts cable-first session).
+    for (const field of ['authorizationMethod', 'authorizationStartedInFreeMode', 'authorizationState', 'authorized']) {
+        delete session[field];
+    }
+    session.authorizedToPrecharge = false;
+    session.emvDeviceState = scenario.emvDeviceState || 'UNKNOWN';
+    return configuredState;
+}
+
 function configureChargingState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const displayController = configuredState.settings.DisplayCtrlr;
@@ -288,6 +322,13 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configureReadyState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.authorizationRequired) {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configureAuthorizationPromptState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else if (scenario.name.startsWith('single-') && scenario.chargingState) {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
@@ -319,8 +360,15 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         throw new Error(`display controller settings were not found in fixture: ${fixturePath}`);
     }
 
+    const playlist = structuredClone(fixture.playlist || {});
+    if (scenario.authorizationRequired) {
+        for (const position of AUTHORIZATION_PLAYLIST_POSITIONS) {
+            delete playlist[position];
+        }
+    }
+
     const publications = [
-        { topic: PLAYLIST_TOPIC, message: JSON.stringify(fixture.playlist || {}), retain: true },
+        { topic: PLAYLIST_TOPIC, message: JSON.stringify(playlist), retain: true },
         { topic: SYSTEM_STRUCTURE_TOPIC, message: JSON.stringify(systemStructure), retain: true },
         { topic: PRODUCT_CODE_TOPIC, message: scenario.productCode || fixture.productCode || '', retain: true },
         {
@@ -351,14 +399,27 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     }
 
     if (scenario.tariffCurrency) {
-        const tariff = structuredClone(states[0]?.session?.session?.paymentDetails?.readyTariff);
+        const tariffFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, TARIFF_FIXTURE_FILE);
+        const tariffFixture = JSON.parse(await readFile(tariffFixturePath, 'utf8'));
+        const tariff = structuredClone(findSingleCcsState(tariffFixture)?.session?.session?.paymentDetails?.readyTariff);
         if (!tariff) {
-            throw new Error(`ready tariff was not found in fixture: ${fixturePath}`);
+            throw new Error(`ready tariff was not found in fixture: ${tariffFixturePath}`);
         }
         tariff.currency = scenario.tariffCurrency;
         publications.splice(4, 0, {
             topic: TARIFFS_TOPIC,
             message: JSON.stringify({ tariffs: [{ tariff }] }),
+            retain: true,
+        });
+    } else if (scenario.authorizationRequired) {
+        // An empty retained message clears a tariff left on the broker by an earlier scenario.
+        publications.splice(4, 0, { topic: TARIFFS_TOPIC, message: '', retain: true });
+    }
+    if (scenario.authorizationRequired) {
+        // The EMV reservation amount depends on the station-level Enabled flag, not the connector state settings.
+        publications.splice(4, 0, {
+            topic: TARIFF_COST_CONTROLLER_TOPIC,
+            message: JSON.stringify(states[0].settings.TariffCostCtrlr),
             retain: true,
         });
     }

@@ -114,11 +114,13 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
                 #fits { top: 100px; }
                 #clipped { top: 180px; overflow: hidden; }
                 #tall-line { top: 240px; width: 200px; height: 36px; font: 40px/36px monospace; }
+                #tall-hidden-line { top: 240px; left: 220px; width: 160px; height: 26px; font: 30px/26px sans-serif; overflow: hidden; }
             </style>
             <div id="wrapped">Charging in progress</div>
             <div id="fits">Charging</div>
             <div id="clipped">Charging in progress</div>
             <div id="tall-line">19</div>
+            <div id="tall-hidden-line">Bank card</div>
         `);
 
         const report = await page.evaluate(measureLayout);
