@@ -99,7 +99,7 @@ The triple layout can never show the operator's customer image. `showMiddleImage
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages; full-stack equivalent in `en`, `hu`, and `lt` | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; every pixel outside the run-dependent date line matches a real `REMOTE`-disabled connector |
-| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Missing | Inventory materially different rendered states; external payment dependencies may require mocks or the full stack |
+| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Panel-ui inventory done (2026-10-06, see "Authorization and payment evidence"); no scenarios yet | Next: confirm the sessmgr fields for each state, then solve capture timing for the 2-second overlays |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
@@ -207,6 +207,85 @@ The heading, its Hungarian and Lithuanian wrap, the wrench contact, the serial, 
 
 The stack's retained `DisplayCtrlr`, `system_structure`, `productcode`, and `playlist` were saved before the synthetic captures and republished afterwards, the serial was restored to `JOSEDEV123`, and connector `1/2` was re-enabled with `kempower/1/2/request/enable` `{"reason":"REMOTE"}`.
 
+## Authorization and payment evidence
+
+Panel-ui inventory from the source code, 2026-10-06. Paths are relative to `projects/services/panel/src/app/`. Sessmgr fields are not yet confirmed (next-session step 2).
+
+On a dual or triple station, the split screen shows only the ready columns. Once a connector is focused (cable connected or touched), the full-screen single panel `app-panel` takes over (`app.component.html`). All authorization views below are therefore rendered by the single panel in every layout. The split screen also receives `authState` and an RFID side notice; those were not inspected yet.
+
+### Where authorization is rendered
+
+| Element | Component | Driven by | Lifetime | Screenshot mode |
+| --- | --- | --- | --- | --- |
+| Authentication prompt | `states/active` `.auth-container`; replaces the charging-progress column | `AuthCtrlr.Enabled && !session.authorized` (`active.component.ts:326`) | Until authorized | `authEnabled` is forced to `true` in `ngOnInit` (`active.component.ts:196`), so every unauthorized active session shows the prompt. This is why the pre-charge scenarios use `authorized: true` with `IMPLICIT` |
+| Authorization steps overlay | `auth-steps`, mounted in `app.component.html` for the focused connector | `session.authorizationState`, `authorizationReadingCard`, `authorizationMethod`, `active` | 2 s or up to 30 s (table below) | No override; state-driven only |
+| Simple notification | `app-simple-notification` in `app.component.html` | `kempower/<sat>/0/authorizationevent` `{type}` (`app.component.ts:950-990`) | 5 or 10 s | No override; needs an event |
+| Authorize-to-stop overlay | `panel/components/please-auth`, single panel only | Authorization events during charging, or an OCPP display message that requires reauthorization | 4 s to the reauthorization timeout | `forcedPage=authToStop` shows it permanently and navigates to `charging` (`panel.component.ts:264`, `navigation.service.ts:122`) |
+
+### Authentication prompt variants
+
+The prompt text and images depend on `AuthCtrlr.AllowedAuthenticationMethods` (comma-separated `rfid`, `mobile`, `emv`, `rfid_payment_terminal`). `emv` counts only when `session.emvDeviceState` is `ENABLED`, `SESSION`, `VEND_A`, `VEND_B`, or `ONLINE`, or the hardware list has a cloud payment terminal, and there is no reservation (`active.component.ts:423-470`, `emv.service.ts:99`).
+
+| Methods | Instruction key | Images and extra text | Layout risk |
+| --- | --- | --- | --- |
+| `rfid` | `instructions.auth_with_tag` | `image_auth_rfid.png`, hint arrow | Instruction text |
+| `mobile` | `instructions.auth_with_mobile_app` | `image_mobile.png` centered, optional playlist `appImage` | Instruction text; `{{appName}}` from `DisplayCtrlr.AppName` |
+| `rfid`, `mobile` | `instructions.auth_with_tag_or_mobile_app` | RFID and mobile images | Instruction text |
+| `emv` | `instructions.auth_with_credit_card` | `image_auth_bank_card.png`, `payment.bank_card`, `payment.reservation`, formatted reservation amount | Labels and amount box |
+| `rfid`, `emv` | `instructions.auth_with_tag_or_credit_card` | `image_auth_rfid_card_bank_card.png`, `instructions.rfid_card`, `payment.bank_card`, reservation | Three labels in one image area |
+| `rfid`, `emv`, `rfid_payment_terminal` | Same as above | `image_auth_rfid_tag_bank_card.png` instead, no `rfid_card` label | Same |
+| `mobile`, `emv` | `instructions.auth_with_mobile_app_or_credit_card` | Mobile image hidden; bank card and reservation | Instruction text |
+| `rfid`, `mobile`, `emv` | `instructions.auth_with_tag_or_mobile_app_or_credit_card` | RFID and bank card images | Longest instruction text |
+| none | `instructions.auth_required` | `notif_image_user_invalid.png` | Instruction text |
+
+| Modifier | Field | Effect |
+| --- | --- | --- |
+| Smaller instruction font | Instruction length over 45 characters | `.smaller` class; the threshold is in characters, not pixels |
+| No reservation box | `TariffCostCtrlr.AllowExceedingPreAuthorizationCents` | Hides `payment.reservation` and the amount |
+| Reservation font | `TariffCostCtrlr.EmvPreAuthorizationCents` | Smaller font for 100 units or more, or with cents |
+| Countdown | `session.mustAuthorizeBeforeTime`, `AuthCtrlr.AuthorizationTimeOut` | `app-timeout-clock`, moved left for the multi-method sets; live value |
+| Operator text or image | Playlist `authorizationText`, `authorizationImage` | Replaces the built-in text or images |
+
+### Authorization steps overlay
+
+| Display state | Trigger | Text | Image | Visible for |
+| --- | --- | --- | --- | --- |
+| `ReadingTag` | `authorizationReadingCard` becomes `true` | `instructions.reading_card` | `notif_image_rfid.png` with an animated logo and arrow | 2 s |
+| `CheckingTag` | `authorizationState: AUTHORIZATION_PENDING`, method not `EVMAC` | `instructions.checking_tag`; `pnc.png` instead of text for `CONTRACT` (Plug and Charge) | `notif_image_user_rfid.png` with 4-frame progress | Until the state changes, at most 30 s |
+| `CheckingEV` | `AUTHORIZATION_PENDING` with `EVMAC` (Autocharge) | None, transparent background | `notif_image_ev.png` with 4-frame progress | Until the state changes, at most 30 s |
+| `Authenticated` | `authorizationState: AUTHORIZED` and no `chargingStartTime` | `instructions.authenticated` | `notif_image_ev_ok.png` (EVMAC) or `notif_image_user_ok.png` | 2 s |
+| `InvalidAuth` | `AUTHORIZATION_FAILED` or `AUTHORIZATION_ERROR` | `instructions.invalid_authentication_please_try_again` plus `(authorizationFailedDetail)`, untranslated | `notif_image_user_invalid.png` | 2 s; not shown after `CheckingEV` |
+
+The overlay is hidden when `authorizationStartedInFreeMode` is true or the session is simulated with `IMPLICIT`. It reacts to changes of `authorizationState`, not to its current value, and only while `session.active` is true.
+
+### Simple notifications and authorize-to-stop
+
+| Event or condition | Text | Visible for |
+| --- | --- | --- |
+| `AuthorizationReadingCard` | `instructions.reading_card` | 5 s |
+| `AuthorizationChooseConnector`, or `AuthorizationNotEnabled` with no focused connector | `instructions.choose_connector` | 10 s |
+| `AuthorizationNotEnabled` with a focused connector | `instructions.start_charging` | 5 s |
+| Any event after charging ended | `instructions.disconnect_plug` | 5 s |
+| Authorize-to-stop, no event (`forcedPage=authToStop`) | `components.auth.identify_to_stop_charging` or playlist `authToStopText`; RFID or bank-card image by `authorizationMethod` | Permanent in screenshot mode |
+| `WrongAuthorizationToken` | `components.auth.same_identifier_to_stop_charging` (`same_identifier_to_show_message` for a display message) | 4 s |
+| `AuthorizationRefreshed` | `components.auth.authorized_to_stop_charging` | Event timeout |
+| `AuthorizedAndStopping` | `instructions.authenticated` and `components.auth.stopping` | Event timeout |
+| Display message requires reauthorization | `instructions.auth_required` or `same_identifier_to_show_message` | Reauthorization timeout |
+
+### Capture timing
+
+A capture currently publishes the scenario every 500 ms, loads the panel, selects the language, waits for one second of network idle, waits another 1.1 s, and captures. Static states fit this flow. The overlays and notifications do not:
+
+| State group | Problem | Possible approach |
+| --- | --- | --- |
+| Authentication prompt | None; static while `authorized: false` | Plain scenario with `authorizationMethods` and the EMV fields |
+| `CheckingTag`, `CheckingEV` | Disappear 30 s after the first state message; language selection may come close | Publish the pending state only after language selection |
+| `ReadingTag`, `Authenticated`, `InvalidAuth` | Visible for 2 s, gone long before the capture | Publish the triggering state change after language selection and capture inside the 2 s window |
+| Simple notifications | Need an event on `kempower/<sat>/0/authorizationevent`; 5 to 10 s | Publish the event after language selection |
+| Authorize-to-stop | Permanent only with `forcedPage=authToStop`; other notices need events | `forcedPage` for the base view, events for the rest |
+
+Charging cost and payment details on the charging and ended screens come from tariffs (`TariffCostCtrlr`, `paymentDetails`); `reference-charging` already covers one tariff display. They are separate from the authorization flow above.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -305,16 +384,17 @@ State on 2026-10-06: everything is committed and pushed (`7ca98e5` on `origin/ma
 | 2026-10-05 | Hidden-text check for overflowing text, phases 1 to 3 (see below) | `text-overflow` reports images painted in front of the spilled text; `single-charging` `lt` is now labeled hidden behind the STOP button image | `ca5e2b0` |
 | 2026-10-05 | Panel-ui layout patterns and recommended fixes (see the section above) | Documented for the panel team | `931bdec` |
 | 2026-10-05 | Hidden-text check, phase 4: rerun the 110 captures with a `text-overflow` | Counts unchanged; only the `triple-charging` `nl`, `ru`, `hu`, and `lb` heading gained the hidden-behind-`icon_power.png` label | `7ca98e5` |
+| 2026-10-06 | Authorization and payment, step 1: panel-ui inventory | Four rendering places, 9 prompt variants, overlay lifetimes, and the capture-timing problem (see "Authorization and payment evidence") | Inventory commit |
 
 Next session: authorization and payment (priority 10), in this order:
 
 | Step | Action | Notes |
 | --- | --- | --- |
-| 1 | Inventory the rendered authorization and payment states in panel-ui | RFID, mobile, EMV, pending, and failure overlays on the main flow; group states that render the same layout |
-| 2 | Check which fields sessmgr really publishes for each state | `authorized`, `authorizationMethod`, pending and failed authorization; record the source code locations |
-| 3 | Find how to render each state in screenshot mode | Panel-ui's screenshot-mode authorization override replaces the content with an authentication prompt; the pre-charge scenarios avoided it with implicit authorization |
-| 4 | Decide which states need mocks or the full stack | EMV and other external payment dependencies |
-| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Follow the equivalence policy and fixture-reuse rules above |
+| 1 | Inventory the rendered authorization and payment states in panel-ui | Done 2026-10-06, see "Authorization and payment evidence" |
+| 2 | Check which fields sessmgr really publishes for each state | Start in `charger-node-mono/projects/services/sessmgr`. For each panel state in the evidence tables, record the sessmgr source location and the exact values of `authorized`, `authorizationMethod`, `authorizationState`, `authorizationReadingCard`, `authorizationFailedDetail`, `authorizationStartedInFreeMode`, `emvDeviceState`, `mustAuthorizeBeforeTime`, `active`, and `chargingState`, and who publishes `kempower/<sat>/0/authorizationevent` with which `type`. Also check whether evsim or the local single stack can produce RFID, pending, and failed authorization |
+| 3 | Decide the capture mechanism | Authentication prompt: plain static scenario (screenshot mode already forces `authEnabled`). Overlays and notifications: add a trigger publication after language selection and capture inside the 2-second window; authorize-to-stop: `forcedPage=authToStop` |
+| 4 | Decide which states need mocks or the full stack | EMV needs `emvDeviceState` or a cloud-terminal hardware entry; check whether a local payment-terminal simulator exists |
+| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Start with the authentication prompt variants; follow the equivalence policy and fixture-reuse rules above |
 
 Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
 
