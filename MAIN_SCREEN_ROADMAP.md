@@ -610,7 +610,7 @@ State on 2026-10-06: authorization steps 1 to 4 and the prompt part of step 5 ar
 | 2026-10-06 | Authorization and payment, step 2: sessmgr fields per state | Field values and source locations for every state, the event publishers, three inventory corrections, and what the local stacks can produce (see "Sessmgr fields per state") | `65bf6bd` |
 | 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | `a2a0b3f` |
 | 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | `f35a6d1` |
-| 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | This commit |
+| 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -621,6 +621,18 @@ Next session: authorization and payment (priority 10), in this order:
 | 3 | Decide the capture mechanism | Done 2026-10-06, see "Capture mechanism". Prompt: static scenario. Overlays: two-phase scenario that switches the republished state after language selection. Authorize-to-stop: `forcedPage=authToStop`. Simple notifications: blocked by a panel bug. Fixture playlist overrides decided in step 4 |
 | 4 | Decide which states need mocks or the full stack | Done 2026-10-06, see "State sources". All synthetic; evsim has an EMV terminal simulator; compare the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and one EMV prompt with the single stack |
 | 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Prompt variants done 2026-10-06 (see "Authentication prompt scenarios"). Next: two-phase overlays, then authorize-to-stop, then the full-stack comparison |
+
+Step 5 remaining work, in this order:
+
+| Sub-step | Work | Details |
+| --- | --- | --- |
+| 5b | Two-phase capture in `src/screenshot.js` | A scenario declares the session fields to switch to. Publish the prompt state, select the language, wait for network idle, then put the switched state into the 500 ms republication loop. Capture, measure, and annotate as soon as the overlay is visible, then check it is still visible; retry otherwise (rules in "Capture mechanism") |
+| 5c | Overlay scenarios, 25 languages each | `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime` |
+| 5d | Authorize-to-stop | `forcedPage=authToStop` on a `single-charging` normalization, without the operator playlist positions; one RFID and one EMV image variant (by `authorizationMethod`) |
+| 5e | Full-stack comparison on `start_all_apps_single_2.0.sh` | `rfid` prompt (static), `CheckingTag` (evsim `rfid delay20000`), `InvalidAuth` (evsim `rfid invalid`), and one EMV prompt last (evsim `emv_enable`, restart sessmgr and evsim, restore `system_structure`). Exclude the animated RFID logo and progress frames from pixel comparisons. Use `src/fullstack.js backup` first and `restore` at the end |
+| 5f | Update COVERAGE.md, the priority table, and this table | Then decide when to run the pending full rerun (see "Pending: rerun every scenario without the operator playlist") |
+
+The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
 
 Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
 
