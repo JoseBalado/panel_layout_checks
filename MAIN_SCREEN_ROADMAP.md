@@ -99,7 +99,7 @@ The triple layout can never show the operator's customer image. `showMiddleImage
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages; full-stack equivalent in `en`, `hu`, and `lt` | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; every pixel outside the run-dependent date line matches a real `REMOTE`-disabled connector |
-| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Panel-ui inventory, sessmgr fields, and capture mechanism done (2026-10-06, see "Authorization and payment evidence"); no scenarios yet | Simple notifications cannot be captured because of a panel bug. Next: decide on the fixture playlist overrides, then which states need mocks or the full stack |
+| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Panel-ui inventory, sessmgr fields, capture mechanism, and state sources done (2026-10-06, see "Authorization and payment evidence"); no scenarios yet | Simple notifications cannot be captured because of a panel bug. Next: step 5, starting with the authentication prompt variants |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
@@ -345,7 +345,7 @@ What the local stacks can produce (from the simulator source, not yet tried):
 | `ReadingTag` | Single, manual | Publish `kempower/1/2/input/event` `{"source":"CARDREADER","args":{"serial":"X"}}` without `validated` |
 | `CheckingTag` | Single, about 250 ms | The OCPP 2.0.1 simulator answers Authorize after 250 ms unless the request has `customData.simulatedDelayMs`; whether NCM can send that was not checked |
 | `Authenticated` | Single | evsim `rfid <tag>`; the 2.0.1 simulator accepts every token except two |
-| `InvalidAuth` | Single | evsim `rfid 15C25936` or `rfid 04A10E2A4D4D80`; the 2.0.1 simulator answers `Invalid` |
+| `InvalidAuth` | Single | evsim `rfid invalid` (`Invalid`), `rfid expired` (`Expired`), or `rfid 15C25936` (`Blocked`); corrected in step 4 |
 | `WrongAuthorizationToken`, `AuthorizationRefreshed` | Single | A second `rfid` on an authorized session, with a different or the same tag |
 | Authorize-to-stop | Single | RFID session, wait more than 10 s, press STOP |
 | EMV | Single, needs a sessmgr restart | evsim `emv_enable` adds `worldline_valina` hardware and `emv_sim` software to the retained `system_structure`; then `emv_read_card`. The retained structure must be restored afterwards |
@@ -422,7 +422,33 @@ All three fixtures carry the same 2022 operator playlist. Its authorization posi
 | `authToStopText` | `en` only: `Use App, Tag or QR-code to start STOP` | `components.auth.identify_to_stop_charging` |
 | `authToStopImage` | `kp_drop_in_qr.png` | The RFID or bank-card image |
 
-With the fixture playlist, the prompt variants and the authorize-to-stop overlay show the same English text in all 25 languages, so they would not test any translation. Open decision for step 5: remove these four positions from the published playlist for authorization scenarios (tests the panel's own translations, the default for a station without an operator playlist), and optionally keep one operator-playlist variant.
+With the fixture playlist, the prompt variants and the authorize-to-stop overlay show the same English text in all 25 languages, so they would not test any translation.
+
+Decision (2026-10-06): authorization scenarios publish the playlist without these four positions, so they test the panel's own translations, as on a station without an operator playlist. No operator-playlist variant: the operator chooses that content and is responsible for how it fits. The other playlist positions stay unchanged.
+
+The same applies to the ready screens already covered. The fixture's `readyText`, `readyImage`, and `readyImageFreeMode` are the same English-only operator content, so the ready baselines show the operator image and text, not the panel's built-in ready content. They are left unchanged for now; covering the built-in ready content means removing these positions and rerunning every ready matrix (follow-up, not scheduled).
+
+### State sources (step 4, 2026-10-06)
+
+In screenshot mode, panel-ui renders every authorization state from the published session fields and settings. No state needs a running stack or a payment terminal to be captured; synthetic scenarios cover all of them. The local single stack is needed only for the equivalence comparison, because these scenarios change station metadata (`AuthCtrlr`). Simulator behavior below is from source (`projects/tools/evsim`, `projects/tools/ocpp-backend-simulator/src/ocpp201`); nothing was run yet.
+
+| State | Synthetic scenario publishes | Full-stack reproduction | Compare |
+| --- | --- | --- | --- |
+| Prompt without EMV (`rfid`, `mobile`, combinations, none) | `AuthCtrlr.Enabled: true`, `AllowedAuthenticationMethods`, unauthorized `CableDetected` session | Publish `AuthCtrlr`, then evsim `plugin` | Yes, `rfid` |
+| Prompt with `emv` | Same, plus `emvDeviceState: ENABLED` in the session and `TariffCostCtrlr.EmvPreAuthorizationCents` | evsim `emv_enable` adds `worldline_valina` and `emv_sim` to the retained `system_structure`; then restart sessmgr and evsim (evsim registers its terminal handlers only when EMV is configured at startup). Sessmgr enables the terminal and receives `ENABLED` | Yes, one variant, last; restore `system_structure` afterwards |
+| `ReadingTag` | Two-phase: `authorizationReadingCard: true` | `kempower/1/2/input/event` card read without `validated`; 1.5 s | No |
+| `CheckingTag` | Two-phase: `AUTHORIZATION_PENDING`, `RFID_TOKEN` | evsim `rfid delay20000`: the simulator delays Authorize by the number after `delay` in the token | Yes |
+| `CheckingEV`, Plug and Charge (`pnc.png`) | Two-phase: `AUTHORIZATION_PENDING` with `EVMAC` or `CONTRACT` | Not checked | No |
+| `Authenticated` | Two-phase: `AUTHORIZED` | evsim `rfid <tag>`; 2 s | No |
+| `InvalidAuth` | Two-phase: `AUTHORIZATION_FAILED` with `authorizationFailedDetail` | evsim `rfid invalid`, `rfid expired`, or `rfid 15C25936` (`Blocked`) | Yes, one status |
+| EMV declined | Two-phase: `AUTHORIZATION_FAILED`, `CardNotAccepted` | evsim alarm `EMV_DECLINE_CARD` (`READ` or `PREAUTH`) on `kempower/evsim/alarms`, then `emv_read_card`; payload format not checked | No |
+| Authorize-to-stop | `forcedPage=authToStop` on a charging scenario | RFID session, wait over 10 s, press STOP; visible 8 s, outside screenshot mode only | Decide in step 5: needs a scripted STOP press after language selection |
+| Simple notifications | None, panel bug | None | No |
+| Choose side | Dual only, not inventoried | evsim `rfid <tag>` with no focused connector on the dual stack | Later |
+
+One comparison per capture mechanism is enough: the `rfid` prompt (static), `CheckingTag` and `InvalidAuth` (two-phase), and one EMV prompt. The other states reuse a compared mechanism with different field values; they stay synthetic only, labeled as such.
+
+`authorizationFailedDetail` is shown untranslated in parentheses after the translated `InvalidAuth` text, so its length adds to the layout risk. The realistic values range from `Invalid` to `ReservationTokenMismatch` (24 characters); step 5 uses the longest one.
 
 Charging cost and payment details on the charging and ended screens come from tariffs (`TariffCostCtrlr`, `paymentDetails`); `reference-charging` already covers one tariff display. They are separate from the authorization flow above.
 
@@ -515,7 +541,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-06: authorization steps 1 to 3 are done and documented in "Authorization and payment evidence", and 49 tests pass. The step 3 experiment overwrote the broker's retained scenario config, as a matrix run does; no local stack was running. The next session starts with the open playlist decision in "Fixture playlist overrides", then step 4 below.
+State on 2026-10-06: authorization steps 1 to 4 are done and documented in "Authorization and payment evidence", and 49 tests pass. The step 3 experiment overwrote the broker's retained scenario config, as a matrix run does; no local stack was running. The next session starts with step 5 below.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -526,7 +552,8 @@ State on 2026-10-06: authorization steps 1 to 3 are done and documented in "Auth
 | 2026-10-05 | Hidden-text check, phase 4: rerun the 110 captures with a `text-overflow` | Counts unchanged; only the `triple-charging` `nl`, `ru`, `hu`, and `lb` heading gained the hidden-behind-`icon_power.png` label | `7ca98e5` |
 | 2026-10-06 | Authorization and payment, step 1: panel-ui inventory | Four rendering places, 9 prompt variants, overlay lifetimes, and the capture-timing problem (see "Authorization and payment evidence") | `f2caa8e` |
 | 2026-10-06 | Authorization and payment, step 2: sessmgr fields per state | Field values and source locations for every state, the event publishers, three inventory corrections, and what the local stacks can produce (see "Sessmgr fields per state") | `65bf6bd` |
-| 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | This commit |
+| 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | `a2a0b3f` |
+| 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | This commit |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -534,9 +561,9 @@ Next session: authorization and payment (priority 10), in this order:
 | --- | --- | --- |
 | 1 | Inventory the rendered authorization and payment states in panel-ui | Done 2026-10-06, see "Authorization and payment evidence" |
 | 2 | Check which fields sessmgr really publishes for each state | Done 2026-10-06 from source, see "Sessmgr fields per state". Original task: start in `charger-node-mono/projects/services/sessmgr`. For each panel state in the evidence tables, record the sessmgr source location and the exact values of `authorized`, `authorizationMethod`, `authorizationState`, `authorizationReadingCard`, `authorizationFailedDetail`, `authorizationStartedInFreeMode`, `emvDeviceState`, `mustAuthorizeBeforeTime`, `active`, and `chargingState`, and who publishes `kempower/<sat>/0/authorizationevent` with which `type`. Also check whether evsim or the local single stack can produce RFID, pending, and failed authorization |
-| 3 | Decide the capture mechanism | Done 2026-10-06, see "Capture mechanism". Prompt: static scenario. Overlays: two-phase scenario that switches the republished state after language selection. Authorize-to-stop: `forcedPage=authToStop`. Simple notifications: blocked by a panel bug. Open: fixture playlist overrides |
-| 4 | Decide which states need mocks or the full stack | EMV needs `emvDeviceState` or a cloud-terminal hardware entry; check whether a local payment-terminal simulator exists |
-| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Start with the authentication prompt variants; follow the equivalence policy and fixture-reuse rules above |
+| 3 | Decide the capture mechanism | Done 2026-10-06, see "Capture mechanism". Prompt: static scenario. Overlays: two-phase scenario that switches the republished state after language selection. Authorize-to-stop: `forcedPage=authToStop`. Simple notifications: blocked by a panel bug. Fixture playlist overrides decided in step 4 |
+| 4 | Decide which states need mocks or the full stack | Done 2026-10-06, see "State sources". All synthetic; evsim has an EMV terminal simulator; compare the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and one EMV prompt with the single stack |
+| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Start with the authentication prompt variants, published without the four authorization playlist positions; follow the equivalence policy and fixture-reuse rules above |
 
 Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
 
