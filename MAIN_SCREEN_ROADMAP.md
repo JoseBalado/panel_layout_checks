@@ -288,7 +288,7 @@ The findings files list exactly where to apply each fix.
 ## Immediate work
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
-2. Add station maintenance and authorization scenarios in the priority order above, with representative validated payloads. Add the post-unplug receipt branch separately when representative receipt configuration is available.
+2. Add authorization and payment scenarios (priority 10) with representative validated payloads. Station maintenance is done. Add the post-unplug receipt branch separately when representative receipt configuration is available.
 3. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
 4. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `triple-ready` with an equivalent full-stack configuration when one is available. `dual-ready` was compared on 2026-10-05.
 
@@ -296,17 +296,25 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-On 2026-10-02 the single-connector scenarios were compared with the local single full stack (see "Single-stack comparison results" above). The comparison found and fixed a missing plug type in `single-ready`/`single-maintenance`, a hidden dependency on the broker's online status, and a playlist-download race; the complete matrix was then rerun under the fixed conditions. Only `single-charging` changed: the cloud-online mobile QR text now overflows in 10 languages.
+State on 2026-10-06: everything is committed and pushed (`7ca98e5` on `origin/main`), 49 tests pass, and the local stack's retained config is restored.
 
-On 2026-10-05 the three dual scenarios were compared with the local dual stack (see "Dual-stack comparison results" above). All matched; nothing had to change. The stack's retained config was restored and the backup removed.
+| Date | Work | Result | Commit |
+| --- | --- | --- | --- |
+| 2026-10-02 | Single-connector scenarios compared with the local single full stack (see "Single-stack comparison results") | Fixed a missing plug type in `single-ready`/`single-maintenance`, a hidden dependency on the broker's online status, and a playlist-download race. Full matrix rerun: only `single-charging` changed (mobile-QR text overflows in 10 languages) | `4fb6359` |
+| 2026-10-05 | Dual scenarios compared with the local dual stack (see "Dual-stack comparison results") | All three match; nothing had to change | `8e9300a` |
+| 2026-10-05 | Hidden-text check for overflowing text, phases 1 to 3 (see below) | `text-overflow` reports images painted in front of the spilled text; `single-charging` `lt` is now labeled hidden behind the STOP button image | `ca5e2b0` |
+| 2026-10-05 | Panel-ui layout patterns and recommended fixes (see the section above) | Documented for the panel team | `931bdec` |
+| 2026-10-05 | Hidden-text check, phase 4: rerun the 110 captures with a `text-overflow` | Counts unchanged; only the `triple-charging` `nl`, `ru`, `hu`, and `lb` heading gained the hidden-behind-`icon_power.png` label | `7ca98e5` |
 
-Next session, in this order:
+Next session: authorization and payment (priority 10), in this order:
 
 | Step | Action | Notes |
 | --- | --- | --- |
-| 1 | Continue with authorization and payment (priority 10) | Inventory the rendered states first |
-
-The hidden-text check for overflowing text is complete (phases 1 to 4, see below).
+| 1 | Inventory the rendered authorization and payment states in panel-ui | RFID, mobile, EMV, pending, and failure overlays on the main flow; group states that render the same layout |
+| 2 | Check which fields sessmgr really publishes for each state | `authorized`, `authorizationMethod`, pending and failed authorization; record the source code locations |
+| 3 | Find how to render each state in screenshot mode | Panel-ui's screenshot-mode authorization override replaces the content with an authentication prompt; the pre-charge scenarios avoided it with implicit authorization |
+| 4 | Decide which states need mocks or the full stack | EMV and other external payment dependencies |
+| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Follow the equivalence policy and fixture-reuse rules above |
 
 Phase 4 rerun list (captures whose report has a `text-overflow`, reported or ignored as minor; 110 captures). Ignored minor overflows are included because one hidden behind an image would now become a finding.
 
