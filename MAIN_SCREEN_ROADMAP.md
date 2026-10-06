@@ -99,7 +99,7 @@ The triple layout can never show the operator's customer image. `showMiddleImage
 | 7 | `single-ended` | Completed charging session, cable still connected | Synthetic matrix complete in 25 languages with zero findings; fixture-dependent | Stopped-session fields follow the sessmgr lifecycle; equivalent full-stack comparison and post-unplug receipt coverage remain pending |
 | 8 | Connector unavailable | One connector disabled (`REMOTE`) or in hardware failure beside ready connectors | `dual-unavailable`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, and `triple-hw-failure-ccs-long` synthetic matrices complete in 25 languages; fixture-dependent | The translated `Maintenance` heading is clipped in every variant: dual `bg`/`pl`/`ca`, triple middle AC in 7 languages, triple right CCS2 `bg`/`ca`. Hardware-failure reasons at 20 and 16 px wrap and overflow the fixed 25 px reason box in every language |
 | 9 | Station maintenance | Station-wide maintenance screen and reason | `single-maintenance` synthetic matrix complete in 25 languages; full-stack equivalent in `en`, `hu`, and `lt` | Hungarian and Lithuanian headings wrap to two lines and touch the wrench; every pixel outside the run-dependent date line matches a real `REMOTE`-disabled connector |
-| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Panel-ui inventory and sessmgr fields done (2026-10-06, see "Authorization and payment evidence"); no scenarios yet | Next: decide the capture mechanism for the 2-second overlays |
+| 10 | Authorization and payment | RFID, mobile, EMV, and failure overlays on the main flow | Panel-ui inventory, sessmgr fields, and capture mechanism done (2026-10-06, see "Authorization and payment evidence"); no scenarios yet | Simple notifications cannot be captured because of a panel bug. Next: decide on the fixture playlist overrides, then which states need mocks or the full stack |
 | 11 | Triple CCS charging | Triple layout with right-side CCS charging | Current matrix complete in 25 languages; fixture-dependent | AC supplementary note intersects the Type2 icon in every language; equivalent triple full-stack comparison remains pending |
 
 Only add mirrored, simultaneous, or connector-specific multi-charging combinations after a tester confirms that the hardware configuration supports them and representative payloads are available.
@@ -364,6 +364,66 @@ A capture currently publishes the scenario every 500 ms, loads the panel, select
 | Simple notifications | Need an event on `kempower/<sat>/0/authorizationevent`; 5 to 10 s | Publish the event after language selection |
 | Authorize-to-stop | Permanent only with `forcedPage=authToStop`; outside screenshot mode `stopWaitingForAuthentication` lasts 8 s; other notices need events | `forcedPage` for the base view, events for the rest |
 
+### Capture mechanism (step 3, 2026-10-06)
+
+Decided from a timing experiment on panel-ui in screenshot mode, not from the source alone. The experiment used `single-cable-detected` with RFID authorization in `en`, switched the republished connector state between authorization states, published authorization events, and logged what the panel rendered in every animation frame. A second run used `single-charging` with `forcedPage=authToStop` and selected Hungarian.
+
+| Measurement | Result |
+| --- | --- |
+| Same state republished every 500 ms | Never shows an overlay again. Auth-steps reacts only when `authorizationState` (while `active`) or `authorizationReadingCard` changes (`distinctUntilChanged`) |
+| State change published to overlay visible | 10 to 20 ms |
+| Screenshot | 36 ms |
+| `measureLayout()` | 7 to 11 ms; it is synchronous, so no panel timer can run during it |
+| `ReadingTag`, `Authenticated`, `InvalidAuth` | Hidden exactly 2000 ms after they appear |
+| `CheckingTag` | Stays until the next state change |
+| Overlay coverage | Opaque white overlay (z-index 11) over the main screen; the top buttons and connector tab stay visible. The language menu (z-index 9998) opens above it |
+| `AuthorizationReadingCard` and `AuthorizationNotEnabled` events | Received (`authEvent received` in the panel log), but the notification never rendered, not even for one frame. See the panel bug below |
+| `forcedPage=authToStop` | Overlay shown permanently on the charging screen; language selection through the menu still works |
+| Prompt and authorize-to-stop text | The fixture playlist's English-only operator content replaced the panel's translated text and images in Hungarian too. See "Fixture playlist overrides" below |
+
+Decision per state group:
+
+| State group | Mechanism | Capture window | Status |
+| --- | --- | --- | --- |
+| Authentication prompt variants | Static scenario: unauthorized `CableDetected` session (fields in "Sessmgr fields per state") and `AuthCtrlr.AllowedAuthenticationMethods` | Unlimited | Ready for step 5 |
+| `CheckingTag`, `CheckingEV` | Two-phase scenario: publish the prompt state, select the language, wait for network idle, then switch the republished state to `AUTHORIZATION_PENDING` and capture when the overlay is visible | Until the 30 s fallback | Ready for step 5 |
+| `ReadingTag`, `Authenticated`, `InvalidAuth` | Same two-phase switch, to `authorizationReadingCard: true`, `AUTHORIZED`, or `AUTHORIZATION_FAILED` with `authorizationFailedDetail`. Capture, measure, and annotate right after the overlay appears, then check that it is still visible; fail and retry otherwise | 2 s; capture and measurement take about 60 ms | Ready for step 5 |
+| Simple notifications | None possible while the panel bug below exists | None | Blocked by panel-ui |
+| Authorize-to-stop | `forcedPage=authToStop` URL parameter on a charging scenario. In screenshot mode the panel ignores `stopWaitingForAuthentication` | Unlimited | Ready for step 5 |
+
+Rules for the two-phase scenarios:
+
+| Rule | Reason |
+| --- | --- |
+| Put the switched state into the 500 ms republication loop, not a single publication | Republishing the old state afterwards would be another change and restart the overlay |
+| Switch straight from the prompt to the final state | The overlay content depends only on the new display state, so the real sequence prompt, pending, final renders the same final overlay |
+| No `chargingStartTime` or `chargingEndTime` in the session | The overlay is skipped once charging has started or ended |
+| Exclude the animated image from pixel comparisons | The RFID logo (2 frames) and checking progress (4 frames) change every second on a timer that does not restart with the overlay. The frames have the same size, so layout checks are unaffected |
+
+### Panel bug: simple notifications are never shown
+
+The authorization-event pipeline in `app.component.ts` uses `switchMap(async (e) => { ...; return timer(5000); })`. An async function returns a Promise, so `switchMap` emits the `timer` Observable itself as soon as the Promise resolves, without subscribing to it. The `subscribe` callback then sets `authSimpleNotice = { visible: false }` and re-enables the touchscreen in the same task, before Angular runs change detection.
+
+| Event | Expected | Experiment |
+| --- | --- | --- |
+| `AuthorizationReadingCard` | `instructions.reading_card` for 5 s | `Touchscreen disabled` and `Touchscreen enabled` logged 1 ms apart; nothing rendered |
+| `AuthorizationNotEnabled`, focused connector | `instructions.start_charging` for 5 s | Same |
+
+The code is unchanged since at least the 2024-09 monorepo move (`e1f25a4b9`). Fix for the panel team: remove `async` from the `switchMap` callback; every branch already returns an Observable. Not yet confirmed on the full stack: evsim `rfid <tag>` with `AuthCtrlr.Enabled: false` sends `AuthorizationNotEnabled`.
+
+### Fixture playlist overrides
+
+All three fixtures carry the same 2022 operator playlist. Its authorization positions replace the panel's built-in content in every language:
+
+| Playlist position | Fixture value | Replaces |
+| --- | --- | --- |
+| `authorizationText` | `en` only: `Use App, Tag or QR-code to start charging` | The 9 translated prompt instructions |
+| `authorizationImage` | `kp_drop_in_qr.png` | The RFID, mobile, and bank-card prompt images |
+| `authToStopText` | `en` only: `Use App, Tag or QR-code to start STOP` | `components.auth.identify_to_stop_charging` |
+| `authToStopImage` | `kp_drop_in_qr.png` | The RFID or bank-card image |
+
+With the fixture playlist, the prompt variants and the authorize-to-stop overlay show the same English text in all 25 languages, so they would not test any translation. Open decision for step 5: remove these four positions from the published playlist for authorization scenarios (tests the panel's own translations, the default for a station without an operator playlist), and optionally keep one operator-playlist variant.
+
 Charging cost and payment details on the charging and ended screens come from tariffs (`TariffCostCtrlr`, `paymentDetails`); `reference-charging` already covers one tariff display. They are separate from the authorization flow above.
 
 ## Single-ended evidence
@@ -429,7 +489,7 @@ The main gap is process rather than code:
 | Layout sized for short strings, probably English | The longest languages hit the limits first |
 | No check of translations against the layout | Problems appear only when every language is reviewed, which this project now does |
 | Some driver-facing text is not translated | Raw reason codes such as `RUNTIME_PMC_ERROR` appear in every language |
-| A few logic bugs | `showMiddleImage` in `triple-panel.component.ts` is always false |
+| A few logic bugs | `showMiddleImage` in `triple-panel.component.ts` is always false; authorization simple notifications are never rendered (see "Panel bug: simple notifications are never shown") |
 
 Recommended fixes for the panel team, in order of effort:
 
@@ -455,7 +515,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-06: authorization steps 1 and 2 are done and documented in "Authorization and payment evidence", 49 tests pass, and the local stack's retained config is restored. The next session starts at step 3 below.
+State on 2026-10-06: authorization steps 1 to 3 are done and documented in "Authorization and payment evidence", and 49 tests pass. The step 3 experiment overwrote the broker's retained scenario config, as a matrix run does; no local stack was running. The next session starts with the open playlist decision in "Fixture playlist overrides", then step 4 below.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -465,7 +525,8 @@ State on 2026-10-06: authorization steps 1 and 2 are done and documented in "Aut
 | 2026-10-05 | Panel-ui layout patterns and recommended fixes (see the section above) | Documented for the panel team | `931bdec` |
 | 2026-10-05 | Hidden-text check, phase 4: rerun the 110 captures with a `text-overflow` | Counts unchanged; only the `triple-charging` `nl`, `ru`, `hu`, and `lb` heading gained the hidden-behind-`icon_power.png` label | `7ca98e5` |
 | 2026-10-06 | Authorization and payment, step 1: panel-ui inventory | Four rendering places, 9 prompt variants, overlay lifetimes, and the capture-timing problem (see "Authorization and payment evidence") | `f2caa8e` |
-| 2026-10-06 | Authorization and payment, step 2: sessmgr fields per state | Field values and source locations for every state, the event publishers, three inventory corrections, and what the local stacks can produce (see "Sessmgr fields per state") | This commit |
+| 2026-10-06 | Authorization and payment, step 2: sessmgr fields per state | Field values and source locations for every state, the event publishers, three inventory corrections, and what the local stacks can produce (see "Sessmgr fields per state") | `65bf6bd` |
+| 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | This commit |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -473,7 +534,7 @@ Next session: authorization and payment (priority 10), in this order:
 | --- | --- | --- |
 | 1 | Inventory the rendered authorization and payment states in panel-ui | Done 2026-10-06, see "Authorization and payment evidence" |
 | 2 | Check which fields sessmgr really publishes for each state | Done 2026-10-06 from source, see "Sessmgr fields per state". Original task: start in `charger-node-mono/projects/services/sessmgr`. For each panel state in the evidence tables, record the sessmgr source location and the exact values of `authorized`, `authorizationMethod`, `authorizationState`, `authorizationReadingCard`, `authorizationFailedDetail`, `authorizationStartedInFreeMode`, `emvDeviceState`, `mustAuthorizeBeforeTime`, `active`, and `chargingState`, and who publishes `kempower/<sat>/0/authorizationevent` with which `type`. Also check whether evsim or the local single stack can produce RFID, pending, and failed authorization |
-| 3 | Decide the capture mechanism | Authentication prompt: plain static scenario (screenshot mode already forces `authEnabled`). Overlays and notifications: add a trigger publication after language selection and capture inside the 2-second window; authorize-to-stop: `forcedPage=authToStop` |
+| 3 | Decide the capture mechanism | Done 2026-10-06, see "Capture mechanism". Prompt: static scenario. Overlays: two-phase scenario that switches the republished state after language selection. Authorize-to-stop: `forcedPage=authToStop`. Simple notifications: blocked by a panel bug. Open: fixture playlist overrides |
 | 4 | Decide which states need mocks or the full stack | EMV needs `emvDeviceState` or a cloud-terminal hardware entry; check whether a local payment-terminal simulator exists |
 | 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Start with the authentication prompt variants; follow the equivalence policy and fixture-reuse rules above |
 
