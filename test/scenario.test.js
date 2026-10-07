@@ -365,7 +365,7 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const scenarios = configuration.scenarios.filter(({ authorizationRequired }) => authorizationRequired);
+    const scenarios = configuration.scenarios.filter(({ authorizationRequired, switchTo }) => authorizationRequired && !switchTo);
     assert.equal(scenarios.length, 9);
 
     for (const scenario of scenarios) {
@@ -404,4 +404,34 @@ test('creates an unauthorized cable-first session for every authentication promp
             assert.equal(tariffs.message, '', scenario.name);
         }
     }
+});
+
+test('publishes the switched session of a two-phase scenario separately from its prompt state', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-auth-reading-tag');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const [initial, switched] = statePublications;
+    const initialSession = JSON.parse(initial.message).session.session;
+    const switchedSession = JSON.parse(switched.message).session.session;
+
+    assert.equal(statePublications.length, 2);
+    assert.equal(initial.phase, undefined);
+    assert.equal(switched.phase, 'switched');
+    assert.equal(switched.retain, false);
+    assert.equal(switched.topic, initial.topic);
+    assert.notEqual(initialSession.authorizationReadingCard, true);
+    assert.equal(initialSession.authorized, undefined);
+    assert.deepEqual(switchedSession, { ...initialSession, authorizationReadingCard: true });
+});
+
+test('rejects a switched session that has already started charging', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = structuredClone(configuration.scenarios.find(({ name }) => name === 'single-auth-reading-tag'));
+    scenario.switchTo.session.chargingStartTime = '2026-01-01T12:00:00.000Z';
+
+    await assert.rejects(
+        createScenarioPublications({ language: 'en', repositoryRoot, scenario }),
+        /must not have chargingStartTime/
+    );
 });

@@ -91,6 +91,14 @@ function validateConfiguration(configuration) {
         ) {
             throw new Error(`${scenario.name}: matrixLanguages must contain configured language codes`);
         }
+        if (
+            scenario.switchTo &&
+            (typeof scenario.switchTo.overlay !== 'string' ||
+                typeof scenario.switchTo.session !== 'object' ||
+                Object.keys(scenario.switchTo.session ?? {}).length === 0)
+        ) {
+            throw new Error(`${scenario.name}: switchTo needs an overlay name and non-empty session fields`);
+        }
         scenarioNames.add(scenario.name);
     }
 }
@@ -161,7 +169,7 @@ async function main() {
             console.log(
                 `- ${publication.topic} (${Buffer.byteLength(publication.message)} bytes, ${
                     publication.retain ? 'retained' : 'not retained'
-                })`
+                }${publication.phase === 'switched' ? ', switched to after language selection' : ''})`
             );
         }
         if (!options.publish) {

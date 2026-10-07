@@ -24,6 +24,7 @@ const FIXTURE_FILES = {
     'single-auth-prompt-mobile-emv': 'dual_ready.json',
     'single-auth-prompt-rfid-mobile-emv': 'dual_ready.json',
     'single-auth-prompt-none': 'dual_ready.json',
+    'single-auth-reading-tag': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
     'triple-unavailable-ac': 'triple_ready.json',
@@ -208,6 +209,20 @@ function configureAuthorizationPromptState(state, scenario, language) {
     session.authorizedToPrecharge = false;
     session.emvDeviceState = scenario.emvDeviceState || 'UNKNOWN';
     return configuredState;
+}
+
+function configureSwitchedState(state, scenario) {
+    const { session: switchedFields } = scenario.switchTo;
+    if (!switchedFields || Object.keys(switchedFields).length === 0) {
+        throw new Error(`${scenario.name}: switchTo.session must contain the session fields to switch to`);
+    }
+    const switchedState = structuredClone(state);
+    Object.assign(switchedState.session.session, switchedFields);
+    if (switchedState.session.session.chargingStartTime || switchedState.session.session.chargingEndTime) {
+        // Auth-steps skips its overlay once charging has started or ended.
+        throw new Error(`${scenario.name}: a switched session must not have chargingStartTime or chargingEndTime`);
+    }
+    return switchedState;
 }
 
 function configureChargingState(state, scenario, language) {
@@ -396,6 +411,16 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
 
     if (scenario.chargerSerialNumber) {
         publications.push({ topic: CHARGER_SERIAL_TOPIC, message: scenario.chargerSerialNumber, retain: true });
+    }
+    if (scenario.switchTo) {
+        for (const state of states) {
+            publications.push({
+                topic: panelStateTopic(state),
+                message: JSON.stringify(configureSwitchedState(state, scenario)),
+                retain: false,
+                phase: 'switched',
+            });
+        }
     }
 
     if (scenario.tariffCurrency) {

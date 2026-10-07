@@ -412,6 +412,25 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-auth-reading-tag",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "ReadingTag",
+                "session": { "authorizationReadingCard": true }
+            }
+        },
+        {
             "name": "reference-charging",
             "matrixLanguages": ["hu"],
             "authorizationMethods": [],

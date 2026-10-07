@@ -505,6 +505,31 @@ Manual review: the `en` capture of every variant shows the expected text, images
 
 Not done yet in step 5: the two-phase overlays (`ReadingTag`, `CheckingTag`, `Authenticated`, `InvalidAuth`), authorize-to-stop, and the full-stack comparison of the `rfid` prompt and one EMV prompt.
 
+### Two-phase capture (step 5b, 2026-10-07)
+
+A scenario with `switchTo` is captured in two phases. `switchTo.overlay` names the expected auth-steps display state, and `switchTo.session` lists the session fields to switch to.
+
+| Part | Implementation |
+| --- | --- |
+| Publications | `createScenarioPublications()` adds the switched connector state as an extra non-retained publication with `phase: 'switched'`. Its session is the prompt session plus the `switchTo.session` fields. A switched session with `chargingStartTime` or `chargingEndTime` is rejected, because auth-steps skips its overlay then |
+| Phase 1 | Unchanged flow: republish the prompt state every 500 ms, wait for the prompt, select the language, wait for network idle and 1.1 s |
+| Switch | Replace the prompt state with the switched state in the 500 ms republication loop and publish it immediately |
+| Capture | Wait for `app-auth-steps .auth-outer-container:not(.hidden) <overlay>:not(.hidden)`, then take the clean screenshot, measure, and take the annotated screenshot into memory |
+| Verify | Check that the overlay is still visible. An overlay hides only once, so if it is visible after the capture, it was visible during it. Files are written only after this check |
+| Retry | Republish the prompt state, wait until the overlay hides, and switch again; at most 3 attempts |
+| Dry run | `node src/index.js --scenario <name>` labels the switched publication `switched to after language selection` |
+
+Verification with `single-auth-reading-tag` (`authorizationReadingCard: true`, the 2 s `ReadingTag` overlay):
+
+| Check | Result |
+| --- | --- |
+| Capture time after the overlay appeared, `en`, `lt`, `hu` | 58 to 60 ms of the 2000 ms window; 0 findings, one ignored minor overflow in `hu` |
+| Retry, with a temporary 2.5 s delay inside the window | Attempts 1 and 2 detected the vanished overlay; attempt 3 switched again and captured it in 58 ms |
+| Regression, `single-auth-prompt-rfid-emv` `en` and `ru` | Findings file unchanged; annotated screenshot still shows the annotations |
+| Tests | 52 pass, including the switched publication and the rejected charging start |
+
+`single-auth-reading-tag` has `en`, `lt`, and `hu` captured so far; its 25-language matrix belongs to step 5c.
+
 Charging cost and payment details on the charging and ended screens come from tariffs (`TariffCostCtrlr`, `paymentDetails`); `reference-charging` already covers one tariff display. They are separate from the authorization flow above.
 
 ## Single-ended evidence
@@ -597,7 +622,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-06: authorization steps 1 to 4 and the prompt part of step 5 are done and documented in "Authorization and payment evidence", and 50 tests pass. The matrix runs overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running. The next session continues step 5 with the two-phase overlays.
+State on 2026-10-07: authorization steps 1 to 4, the prompt part of step 5 (5a), and the two-phase capture (5b) are done and documented in "Authorization and payment evidence", and 52 tests pass. The first two-phase scenario, `single-auth-reading-tag`, exists and has `en`, `lt`, and `hu` captured. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running. The next session continues with 5c, the remaining overlay scenarios.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -611,6 +636,7 @@ State on 2026-10-06: authorization steps 1 to 4 and the prompt part of step 5 ar
 | 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | `a2a0b3f` |
 | 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | `f35a6d1` |
 | 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
+| 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | This commit |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -620,14 +646,14 @@ Next session: authorization and payment (priority 10), in this order:
 | 2 | Check which fields sessmgr really publishes for each state | Done 2026-10-06 from source, see "Sessmgr fields per state". Original task: start in `charger-node-mono/projects/services/sessmgr`. For each panel state in the evidence tables, record the sessmgr source location and the exact values of `authorized`, `authorizationMethod`, `authorizationState`, `authorizationReadingCard`, `authorizationFailedDetail`, `authorizationStartedInFreeMode`, `emvDeviceState`, `mustAuthorizeBeforeTime`, `active`, and `chargingState`, and who publishes `kempower/<sat>/0/authorizationevent` with which `type`. Also check whether evsim or the local single stack can produce RFID, pending, and failed authorization |
 | 3 | Decide the capture mechanism | Done 2026-10-06, see "Capture mechanism". Prompt: static scenario. Overlays: two-phase scenario that switches the republished state after language selection. Authorize-to-stop: `forcedPage=authToStop`. Simple notifications: blocked by a panel bug. Fixture playlist overrides decided in step 4 |
 | 4 | Decide which states need mocks or the full stack | Done 2026-10-06, see "State sources". All synthetic; evsim has an EMV terminal simulator; compare the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and one EMV prompt with the single stack |
-| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Prompt variants done 2026-10-06 (see "Authentication prompt scenarios"). Next: two-phase overlays, then authorize-to-stop, then the full-stack comparison |
+| 5 | Add the scenarios, run them in 25 languages, review, and compare with the local single stack where possible | Prompt variants done 2026-10-06 (see "Authentication prompt scenarios"); two-phase capture done 2026-10-07 (see "Two-phase capture"). Next: overlay scenarios, then authorize-to-stop, then the full-stack comparison |
 
 Step 5 remaining work, in this order:
 
 | Sub-step | Work | Details |
 | --- | --- | --- |
-| 5b | Two-phase capture in `src/screenshot.js` | A scenario declares the session fields to switch to. Publish the prompt state, select the language, wait for network idle, then put the switched state into the 500 ms republication loop. Capture, measure, and annotate as soon as the overlay is visible, then check it is still visible; retry otherwise (rules in "Capture mechanism") |
-| 5c | Overlay scenarios, 25 languages each | `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime` |
+| 5b | Two-phase capture in `src/screenshot.js` | Done 2026-10-07, see "Two-phase capture". Original task: a scenario declares the session fields to switch to. Publish the prompt state, select the language, wait for network idle, then put the switched state into the 500 ms republication loop. Capture, measure, and annotate as soon as the overlay is visible, then check it is still visible; retry otherwise (rules in "Capture mechanism") |
+| 5c | Overlay scenarios, 25 languages each | `single-auth-reading-tag` exists (`en`, `lt`, `hu` captured); copy its shape with a different `switchTo` and add each name to `FIXTURE_FILES` in `src/scenario.js`. `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime`. `switchTo.overlay` is the display state: Plug and Charge uses `CheckingTag`, EMV declined uses `InvalidAuth`. `CheckingEV` has a transparent background, so the prompt underneath stays visible and measured; review its findings with that in mind |
 | 5d | Authorize-to-stop | `forcedPage=authToStop` on a `single-charging` normalization, without the operator playlist positions; one RFID and one EMV image variant (by `authorizationMethod`) |
 | 5e | Full-stack comparison on `start_all_apps_single_2.0.sh` | `rfid` prompt (static), `CheckingTag` (evsim `rfid delay20000`), `InvalidAuth` (evsim `rfid invalid`), and one EMV prompt last (evsim `emv_enable`, restart sessmgr and evsim, restore `system_structure`). Exclude the animated RFID logo and progress frames from pixel comparisons. Use `src/fullstack.js backup` first and `restore` at the end |
 | 5f | Update COVERAGE.md, the priority table, and this table | Then decide when to run the pending full rerun (see "Pending: rerun every scenario without the operator playlist") |

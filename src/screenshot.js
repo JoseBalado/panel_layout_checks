@@ -43,7 +43,25 @@ const publications = captureOnly
           scenario,
       });
 const retainedPublications = publications.filter(({ retain }) => retain);
-const transientPublications = publications.filter(({ retain }) => !retain);
+const initialTransientPublications = publications.filter(({ retain, phase }) => !retain && phase !== 'switched');
+const switchedPublications = publications.filter(({ phase }) => phase === 'switched');
+const switchedTopics = new Set(switchedPublications.map(({ topic }) => topic));
+let transientPublications = initialTransientPublications;
+
+const AUTH_STEPS_OVERLAYS = {
+    Authenticated: '.authenticated',
+    CheckingEV: '.checking-ev',
+    CheckingTag: '.checking-tag',
+    InvalidAuth: '.invalid-auth',
+    ReadingTag: '.reading-tag',
+};
+const switchesState = switchedPublications.length > 0;
+const overlaySelector = switchesState
+    ? `app-auth-steps .auth-outer-container:not(.hidden) ${AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]}:not(.hidden)`
+    : undefined;
+if (switchesState && !AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]) {
+    throw new Error(`${scenario.name}: unknown switchTo.overlay ${scenario.switchTo.overlay}`);
+}
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -189,6 +207,56 @@ async function waitForImagesToSettle(page) {
     }
 }
 
+async function capture(page) {
+    const clip = { x: 0, y: 0, ...configuration.viewport };
+    const screenshot = await page.screenshot({ clip });
+    if (!analyze) {
+        return { screenshot };
+    }
+    const measurement = await page.evaluate(measureLayout);
+    let annotatedScreenshot;
+    if (measurement.findings.length > 0) {
+        await page.evaluate(drawLayoutAnnotations, measurement.findings);
+        annotatedScreenshot = await page.screenshot({ clip });
+        await page.evaluate(() => document.getElementById('panel-layout-check-annotations')?.remove());
+    }
+    return { screenshot, measurement, annotatedScreenshot };
+}
+
+function switchTransientPublications(publicationsToUse) {
+    transientPublications = publicationsToUse;
+    publishTransientMessages();
+}
+
+// Auth-steps reacts only to a state change and hides most overlays after 2 s, so capture right after the switch.
+async function captureSwitchedOverlay(page) {
+    const switchedTransientPublications = [
+        ...initialTransientPublications.filter(({ topic }) => !switchedTopics.has(topic)),
+        ...switchedPublications,
+    ];
+    const { overlay } = scenario.switchTo;
+
+    for (let attempt = 1; ; attempt += 1) {
+        switchTransientPublications(switchedTransientPublications);
+        await page.waitForSelector(overlaySelector, { timeout: 5_000 });
+        const overlayVisibleAt = Date.now();
+        await waitForImagesToSettle(page);
+        await validateScenarioLayout(page);
+        const result = await capture(page);
+        const elapsed = Date.now() - overlayVisibleAt;
+        if (await page.$(overlaySelector)) {
+            console.log(`${overlay} overlay verified visible for the whole capture (${elapsed} ms)`);
+            return result;
+        }
+        if (attempt === 3) {
+            throw new Error(`${overlay} overlay disappeared during the capture in 3 attempts (last ${elapsed} ms)`);
+        }
+        console.warn(`${overlay} overlay disappeared during the capture (attempt ${attempt}, ${elapsed} ms); retrying`);
+        switchTransientPublications(initialTransientPublications);
+        await page.waitForSelector(overlaySelector, { hidden: true, timeout: 35_000 });
+    }
+}
+
 await verifyPanelIsAvailable();
 
 if (!captureOnly) {
@@ -225,16 +293,19 @@ try {
     // Playlist images are inserted only after their download finishes, so wait for HTTP traffic to stop.
     await page.waitForNetworkIdle({ idleTime: 1_000, timeout: 20_000 });
     await delay(1_100);
-    await waitForImagesToSettle(page);
-    await validateScenarioLayout(page);
-    await page.screenshot({
-        path: outputPath,
-        clip: { x: 0, y: 0, ...configuration.viewport },
-    });
+    let result;
+    if (switchesState && !captureOnly) {
+        result = await captureSwitchedOverlay(page);
+    } else {
+        await waitForImagesToSettle(page);
+        await validateScenarioLayout(page);
+        result = await capture(page);
+    }
+    await writeFile(outputPath, result.screenshot);
     console.log(`Screenshot saved: ${outputPath}`);
 
     if (analyze) {
-        const measurement = await page.evaluate(measureLayout);
+        const { measurement } = result;
         const report = {
             schemaVersion: 2,
             scenario: scenario.name,
@@ -246,12 +317,8 @@ try {
         const annotatedPath = path.join(screenshotDirectory, `${scenario.name}-${language}-annotated.png`);
         await mkdir(reportDirectory, { recursive: true });
         await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-        if (measurement.findings.length > 0) {
-            await page.evaluate(drawLayoutAnnotations, measurement.findings);
-            await page.screenshot({
-                path: annotatedPath,
-                clip: { x: 0, y: 0, ...configuration.viewport },
-            });
+        if (result.annotatedScreenshot) {
+            await writeFile(annotatedPath, result.annotatedScreenshot);
         } else {
             await rm(annotatedPath, { force: true });
         }
