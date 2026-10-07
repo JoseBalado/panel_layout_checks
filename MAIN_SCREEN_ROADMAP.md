@@ -636,7 +636,7 @@ State on 2026-10-07: authorization steps 1 to 4, the prompt part of step 5 (5a),
 | 2026-10-06 | Authorization and payment, step 3: capture mechanism | Timing experiment: overlays appear 10 to 20 ms after a state change and capture takes about 60 ms of the 2 s window. Found the simple-notification panel bug and the fixture playlist overrides (see "Capture mechanism") | `a2a0b3f` |
 | 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | `f35a6d1` |
 | 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
-| 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | This commit |
+| 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | `c3078f9` |
 
 Next session: authorization and payment (priority 10), in this order:
 

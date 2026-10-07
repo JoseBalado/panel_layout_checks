@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Guidance for AI coding assistants working in this repository.
+
+## What this repo is
+
+Layout checks for the Kempower charger panel UI. It renders the real Angular panel-ui with synthetic MQTT input, captures 1024 x 600 screenshots in 25 languages, and reports text clipping, overflow, and text/image intersections.
+
+| File | Role |
+| --- | --- |
+| [README.md](README.md) | How the tool works and how to run it |
+| [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md) | Implementation order, evidence, decisions, and the **"Next-session starting point"** section. Start every session there |
+| [COVERAGE.md](COVERAGE.md) | Current tested and missing coverage |
+| `findings/<scenario>.md` | Generated detector output per language; source-controlled |
+| `scenarios.json` | Scenario definitions, languages, MQTT and panel URL |
+
+## Sibling repository
+
+The sibling `../charger-node-mono` (override with `CHARGER_NODE_MONO_ROOT`) provides the code under test and the recorded fixtures. Do not edit it from here unless asked.
+
+| Path in `../charger-node-mono` | Used for |
+| --- | --- |
+| `projects/services/panel` | panel-ui source; started by `npm run analyze:matrix` or `npm run panel:start` |
+| `projects/services/sessmgr` | Which session fields sessmgr really publishes for each state |
+| `projects/tools/panel-screenshot/recordedStates` | Recorded fixtures (`dual_ready.json`, `dual_charging.json`, `triple_ready.json`) |
+| `projects/tools/evsim`, `projects/tools/ocpp-backend-simulator` | Full-stack reproduction of states |
+
+Local full-stack start scripts live in `~/Documents/Documentation/Kempower/charger_applications/general_start_scripts/` (see "Local full stacks" in the roadmap).
+
+## Commands
+
+```bash
+npm test                                                  # node --test, all unit tests
+npm run check                                             # validate scenarios.json
+node src/index.js --scenario <name>                       # dry run of the MQTT publications
+npm run analyze:matrix -- --scenario <name>               # all 25 languages; starts panel-ui if needed
+npm run analyze:matrix -- --scenario <name> --language en # one capture
+node src/screenshot.js --scenario <name> --language <code> --analyze  # needs panel-ui already running
+```
+
+The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures overwrite retained `kempower/config/*` topics on the broker; use `node src/fullstack.js backup`/`restore` around work on a running local stack.
+
+## Code layout
+
+| File | Purpose |
+| --- | --- |
+| `src/scenario.js` | Builds MQTT publications from a fixture and a scenario. New scenario names must be added to `FIXTURE_FILES` |
+| `src/screenshot.js` | One capture: publish, open panel-ui in `screenShotMode=true`, select language, capture, analyze. Two-phase `switchTo` scenarios switch the state after language selection |
+| `src/layout.js` | Detector (`measureLayout`) and annotations; runs inside the browser |
+| `src/findings.js` | Updates one language section of `findings/<scenario>.md` |
+| `src/matrix.js` | Runs scenario x language combinations sequentially |
+| `src/fullstack.js` | Backup, apply, compare, and restore against a real local stack |
+
+## Conventions
+
+- Node.js ES modules, no build step, no dependencies besides Puppeteer. 4-space indent, single quotes, semicolons.
+- Documentation in English, tables first, then explanatory text.
+- Record every decision, experiment result, and finding in MAIN_SCREEN_ROADMAP.md, and update its "Next-session starting point" before ending a session.
+- Commit messages: plain descriptive title without a conventional-commit prefix or Jira ID, for example `Authorization step 5b: two-phase capture for auth-steps overlays`, with an optional short body.
