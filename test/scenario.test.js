@@ -365,7 +365,9 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const scenarios = configuration.scenarios.filter(({ authorizationRequired, switchTo }) => authorizationRequired && !switchTo);
+    const scenarios = configuration.scenarios.filter(
+        ({ authorizationRequired, forcedPage, switchTo }) => authorizationRequired && !switchTo && !forcedPage
+    );
     assert.equal(scenarios.length, 9);
 
     for (const scenario of scenarios) {
@@ -487,6 +489,39 @@ test('switches every overlay scenario from the prompt to the sessmgr fields of i
         .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
         .map(({ message }) => JSON.parse(message).session.session);
     assert.equal(declinedPrompt.emvDeviceState, 'ENABLED');
+});
+
+test('creates an authorized charging session waiting for authentication to stop', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expected = { 'single-auth-to-stop-rfid': 'RFID_TOKEN', 'single-auth-to-stop-emv': 'EMV' };
+    const scenarios = configuration.scenarios.filter(({ forcedPage }) => forcedPage === 'authToStop');
+    assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
+
+    for (const scenario of scenarios) {
+        const publications = await createScenarioPublications({ language: 'hu', repositoryRoot, scenario });
+        const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const { session, settings } = JSON.parse(statePublications[0].message);
+        const playlist = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/playlist').message);
+        const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+
+        assert.equal(statePublications.length, 1, scenario.name);
+        assert.equal(statePublications[0].topic, 'kempower/panel/state/1/2');
+        assert.equal(structure.outputs.length, 1);
+        assert.equal(settings.DisplayCtrlr.DefaultUiLanguage, 'hu');
+        assert.equal(settings.AuthCtrlr.Enabled, true);
+        assert.equal(settings.AuthCtrlr.RfidAllowLocalStop, false);
+        assert.equal(settings.AuthCtrlr.EMVAllowLocalStop, false);
+        assert.equal(session.session.authorizationMethod, expected[scenario.name], scenario.name);
+        assert.equal(session.session.authorized, true);
+        assert.equal(session.session.authorizationState, 'AUTHORIZED');
+        assert.equal(session.session.authorizationStartedInFreeMode, false);
+        assert.equal(session.session.stopWaitingForAuthentication, true);
+        assert.equal(session.session.isCharging, true);
+        assert.equal(session.session.chargingEndTime, undefined);
+        for (const position of ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage']) {
+            assert.equal(playlist[position], undefined, `${scenario.name} ${position}`);
+        }
+    }
 });
 
 test('rejects a switched session that has already started charging', async () => {

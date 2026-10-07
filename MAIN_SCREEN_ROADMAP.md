@@ -654,7 +654,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-07: authorization steps 1 to 4, the prompt part of step 5 (5a), and the two-phase capture (5b) are done and documented in "Authorization and payment evidence", and 52 tests pass. The first two-phase scenario, `single-auth-reading-tag`, exists and has `en`, `lt`, and `hu` captured. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running. The next session continues with 5c, the remaining overlay scenarios.
+State on 2026-10-07 (end of session): authorization steps 1 to 4 and step 5a to 5c are done and documented in "Authorization and payment evidence" (5c committed in `a2468d4`). Step 5d, authorize-to-stop, is committed as work in progress with an untested detector change; start from "Step 5d work in progress" below. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -687,9 +687,30 @@ Step 5 remaining work, in this order:
 | --- | --- | --- |
 | 5b | Two-phase capture in `src/screenshot.js` | Done 2026-10-07, see "Two-phase capture". Original task: a scenario declares the session fields to switch to. Publish the prompt state, select the language, wait for network idle, then put the switched state into the 500 ms republication loop. Capture, measure, and annotate as soon as the overlay is visible, then check it is still visible; retry otherwise (rules in "Capture mechanism") |
 | 5c | Overlay scenarios, 25 languages each | Done 2026-10-07, see "Overlay scenarios". Original task: `single-auth-reading-tag` exists (`en`, `lt`, `hu` captured); copy its shape with a different `switchTo` and add each name to `FIXTURE_FILES` in `src/scenario.js`. `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime`. `switchTo.overlay` is the display state: Plug and Charge uses `CheckingTag`, EMV declined uses `InvalidAuth`. `CheckingEV` has a transparent background, so the prompt underneath stays visible and measured; review its findings with that in mind |
-| 5d | Authorize-to-stop | `forcedPage=authToStop` on a `single-charging` normalization, without the operator playlist positions; one RFID and one EMV image variant (by `authorizationMethod`) |
+| 5d | Authorize-to-stop | In progress, see "Step 5d work in progress" below. Original task: `forcedPage=authToStop` on a `single-charging` normalization, without the operator playlist positions; one RFID and one EMV image variant (by `authorizationMethod`) |
 | 5e | Full-stack comparison on `start_all_apps_single_2.0.sh` | `rfid` prompt (static), `CheckingTag` (evsim `rfid delay20000`), `InvalidAuth` (evsim `rfid invalid`), and one EMV prompt last (evsim `emv_enable`, restart sessmgr and evsim, restore `system_structure`). Exclude the animated RFID logo and progress frames from pixel comparisons. Use `src/fullstack.js backup` first and `restore` at the end |
 | 5f | Update COVERAGE.md, the priority table, and this table | Then decide when to run the pending full rerun (see "Pending: rerun every scenario without the operator playlist") |
+
+Step 5d work in progress (committed as work in progress on 2026-10-07, session stopped because the context was too large):
+
+| Part | State |
+| --- | --- |
+| Scenarios | `single-auth-to-stop-rfid` (`RFID_TOKEN`, `notif_image_user_rfid.png`) and `single-auth-to-stop-emv` (`EMV`, `notif_image_user_bankcard.png`) in `scenarios.json` and `FIXTURE_FILES`. `configureAuthorizeToStopState()` in `src/scenario.js`: `dual_charging.json` CCS state normalized like `single-charging`, `authorized: true`, `AUTHORIZED`, `stopWaitingForAuthentication: true`, `RfidAllowLocalStop` and `EMVAllowLocalStop` false, operator playlist positions dropped |
+| Capture | `src/screenshot.js` adds `scenario.forcedPage` to the panel URL. `expectedSelector` waits for the method's image in `app-please-auth` |
+| Tests | Scenario test added and passing before the detector change |
+| English captures (old detector) | `rfid` 3 findings, `emv` 2. All are false positives: `38`, `kW`, and `battery_anim05.png` belong to the charging screen under the popup. The popup's white panel is an image (`notif_bgr_full.png`, z-index 10 inside the 99999 container), not a CSS background, so `isFullyCovered` did not see it. `findings/single-auth-to-stop-*.md` still hold these `en` results |
+| Detector change, untested | `src/layout.js` `isFullyCovered`: an image in front of the element with alpha at least 200 at the sample point, and no ancestor opacity below 1 (`isFullyOpaque`), now covers like an opaque CSS background. `alphaReaders` moved to the top of `measureLayout` because `isFullyCovered` runs before its old declaration. New test in `test/layout.test.js`. `npm test` was not run after the change |
+| Design note, not a finding | The EMV variant always draws the animated RFID logo (`notif_image_rfid_logo_0*.png`) over the bank-card image (`please-auth.component.html`); the detector does not compare images with each other |
+
+Next session, in order:
+
+| Step | Action | Pass condition |
+| --- | --- | --- |
+| 1 | `npm test` | All pass, including the new occlusion test |
+| 2 | `npm run analyze:matrix -- --scenario single-auth-to-stop-rfid --language en`, same for `-emv` | The three charging-screen false positives are gone; check the annotated or clean screenshot |
+| 3 | Regression for the `isFullyCovered` change: one `en` capture per existing scenario (about 35), then `git diff findings/` | Only the `en` sections may change, and only by removing elements that an opaque image really covers; review every change visually |
+| 4 | Both authorize-to-stop scenarios in all 25 languages (50 captures, about 6 s each) | Review the flagged languages visually |
+| 5 | Record results in a "Authorize-to-stop scenarios" section, update this table, commit | Then continue with 5e |
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
 

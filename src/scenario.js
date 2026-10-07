@@ -31,6 +31,8 @@ const FIXTURE_FILES = {
     'single-auth-authenticated': 'dual_ready.json',
     'single-auth-invalid': 'dual_ready.json',
     'single-auth-emv-declined': 'dual_ready.json',
+    'single-auth-to-stop-rfid': 'dual_charging.json',
+    'single-auth-to-stop-emv': 'dual_charging.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
     'triple-unavailable-ac': 'triple_ready.json',
@@ -314,6 +316,35 @@ function configureEndedState(state, scenario, language) {
     return configuredState;
 }
 
+function configureAuthorizeToStopState(state, scenario, language) {
+    const configuredState = configureChargingState(state, scenario, language);
+    const settings = configuredState.settings;
+
+    settings.DisplayCtrlr.MobileQrCodeEnabled = scenario.mobileQrCode;
+    settings.AuthCtrlr.Enabled = true;
+    settings.AuthCtrlr.AllowedAuthenticationMethods = scenario.authorizationMethods.join(', ');
+    // Sessmgr asks for the card again only when local stop is not allowed for the session's method.
+    settings.AuthCtrlr.RfidAllowLocalStop = false;
+    settings.AuthCtrlr.EMVAllowLocalStop = false;
+    if (scenario.emvPreAuthorizationCents !== undefined) {
+        settings.TariffCostCtrlr.EmvPreAuthorizationCents = scenario.emvPreAuthorizationCents;
+    }
+
+    // Sessmgr chargingstop.ts: STOP pressed after authorizationValidUntil on an authorized session.
+    Object.assign(configuredState.session.session, {
+        authorizationMethod: scenario.sessionAuthorizationMethod,
+        authorizationStartedInFreeMode: false,
+        authorizationState: 'AUTHORIZED',
+        authorizationValidUntil: '2026-01-01T12:00:10.000Z',
+        authorized: true,
+        authorizedTime: '2026-01-01T12:00:00.000Z',
+        emvDeviceState: scenario.emvDeviceState || 'UNKNOWN',
+        lastAuthorizedTime: '2026-01-01T12:00:00.000Z',
+        stopWaitingForAuthentication: true,
+    });
+    return configuredState;
+}
+
 export async function createScenarioPublications({ language, repositoryRoot, scenario }) {
     const fixtureFile = FIXTURE_FILES[scenario.name];
     if (!fixtureFile) {
@@ -342,6 +373,13 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
         states = [configureReadyState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.forcedPage === 'authToStop') {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configureAuthorizeToStopState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else if (scenario.authorizationRequired) {
         const sourceState = findSingleCcsState(fixture);

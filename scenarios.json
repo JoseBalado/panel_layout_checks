@@ -574,6 +574,55 @@
             }
         },
         {
+            "name": "single-auth-to-stop-rfid",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-please-auth:not(.hidden) img[src$='notif_image_user_rfid.png']",
+            "forcedPage": "authToStop",
+            "mobileQrCode": false,
+            "productCode": "T500P40C5CS",
+            "sessionAuthorizationMethod": "RFID_TOKEN",
+            "simulated": false
+        },
+        {
+            "name": "single-auth-to-stop-emv",
+            "authorizationMethods": ["rfid", "emv"],
+            "authorizationRequired": true,
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "emvDeviceState": "ENABLED",
+            "emvPreAuthorizationCents": 1000,
+            "expectedSelector": "app-please-auth:not(.hidden) img[src$='notif_image_user_bankcard.png']",
+            "forcedPage": "authToStop",
+            "mobileQrCode": false,
+            "productCode": "T500P40C5CS",
+            "sessionAuthorizationMethod": "EMV",
+            "simulated": false,
+            "tariffCurrency": "EUR"
+        },
+        {
             "name": "reference-charging",
             "matrixLanguages": ["hu"],
             "authorizationMethods": [],

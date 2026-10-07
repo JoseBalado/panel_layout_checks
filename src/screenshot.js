@@ -26,6 +26,9 @@ const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRo
 
 if (!captureOnly) {
     panelUrl.searchParams.set('screenShotMode', 'true');
+    if (scenario?.forcedPage) {
+        panelUrl.searchParams.set('forcedPage', scenario.forcedPage);
+    }
 }
 
 if (!scenario) {

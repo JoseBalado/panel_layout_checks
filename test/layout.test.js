@@ -60,6 +60,47 @@ test('excludes elements only when an opaque layer covers them completely', async
     }
 });
 
+test('excludes elements completely covered by an opaque image in front of them', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        const [opaque, transparent] = await page.evaluate(() =>
+            ['#fff', 'rgba(255, 255, 255, 0)'].map((color) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2;
+                canvas.height = 2;
+                const context = canvas.getContext('2d');
+                context.fillStyle = color;
+                context.fillRect(0, 0, 2, 2);
+                return canvas.toDataURL();
+            })
+        );
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; }
+                #under-image { left: 20px; top: 20px; }
+                #under-transparent-image { left: 20px; top: 160px; }
+                img { left: 0; width: 400px; height: 100px; }
+                #opaque { top: 0; }
+                #transparent { top: 140px; }
+            </style>
+            <div id="under-image">Charging value</div>
+            <div id="under-transparent-image">Visible value</div>
+            <img id="opaque" src="${opaque}">
+            <img id="transparent" src="${transparent}">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const texts = report.elements.map(({ text }) => text).filter(Boolean);
+
+        assert.deepEqual(texts, ['Visible value']);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
