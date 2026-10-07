@@ -7,6 +7,7 @@ export function measureLayout() {
     const minorOverflowFontRatio = 0.25;
     const hidingAlphaThreshold = 200;
     const hiddenSampleStep = 4;
+    const textColorContrastLimit = 64;
 
     function boundsOf(rect) {
         return {
@@ -301,6 +302,8 @@ export function measureLayout() {
                 ? cornerPixels[0]
                 : undefined;
             let paintedPixelCount = 0;
+            let textColorPixelCount = 0;
+            const textColor = (globalThis.getComputedStyle(textElement).color.match(/[\d.]+/g) || []).map(Number);
             let maxAlpha = 0;
             let maxTextAlpha = 0;
             let maxBackgroundContrast = 0;
@@ -321,6 +324,16 @@ export function measureLayout() {
                         paintedPixelCount += 1;
                         maxAlpha = Math.max(maxAlpha, imageAlpha);
                         maxTextAlpha = Math.max(maxTextAlpha, textAlpha ?? 255);
+                        if (
+                            textPixels &&
+                            imageAlpha >= hidingAlphaThreshold &&
+                            [0, 1, 2].every(
+                                (channel) =>
+                                    Math.abs(pixels[imagePixelStart + channel] - textColor[channel]) <= textColorContrastLimit
+                            )
+                        ) {
+                            textColorPixelCount += 1;
+                        }
                         if (background) {
                             for (let channel = 0; channel < 3; channel += 1) {
                                 maxBackgroundContrast = Math.max(
@@ -336,6 +349,7 @@ export function measureLayout() {
                 intersects: paintedPixelCount > paintedPixelTolerance,
                 imagePixelEvidence: {
                     paintedPixelCount,
+                    textColorPixelCount,
                     maxAlpha,
                     maxTextAlpha,
                     lowOpacityOnly: paintedPixelCount > 0 && maxAlpha <= lowOpacityLimit,
@@ -594,11 +608,11 @@ export function measureLayout() {
             if (
                 textElement?.contains(iconElement) ||
                 iconElement?.contains(textElement) ||
-                contains(text.bounds, icon.bounds) ||
-                contains(icon.bounds, text.bounds)
+                contains(text.bounds, icon.bounds)
             ) {
                 continue;
             }
+            const insideImageBox = contains(icon.bounds, text.bounds);
 
             const overlap = intersection(text.inkBounds, icon.bounds);
             if (!overlap) {
@@ -606,13 +620,16 @@ export function measureLayout() {
             }
 
             const inspection = inspectPaintedImagePixels(iconElement, textElement, overlap);
-            if (inspection.intersects) {
+            // A label inside an image box is intended unless its glyphs land on image pixels of its own color.
+            const unreadable = (inspection.imagePixelEvidence?.textColorPixelCount ?? 0) > paintedPixelTolerance;
+            if (inspection.intersects && (!insideImageBox || unreadable)) {
                 const shadowOnly = inspection.imagePixelEvidence?.shadowOnly === true;
                 const target = shadowOnly ? ignoredFindings : findings;
                 target.push({
                     id: `${shadowOnly ? 'ignored' : 'finding'}-${target.length + 1}`,
                     type: 'text-icon-intersection',
                     ...(shadowOnly && { ignoredReason: 'shadow-only' }),
+                    ...(insideImageBox && { unreadableOnImage: true }),
                     elementIds: [text.id, icon.id],
                     bounds: overlap,
                     ...(inspection.pixelInspection && { pixelInspection: inspection.pixelInspection }),

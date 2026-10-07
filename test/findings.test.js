@@ -107,6 +107,22 @@ test('names the image that hides overflowing text', () => {
     assert.doesNotMatch(markdown, /reaches no other text or image/);
 });
 
+test('labels text that is unreadable on an image of its own color', () => {
+    const markdown = renderLanguageFindings(
+        createReport('is', [
+            {
+                type: 'text-icon-intersection',
+                elementIds: ['text-1', 'icon-1'],
+                unreadableOnImage: true,
+                imagePixelEvidence: { paintedPixelCount: 2076, textColorPixelCount: 1934, maxAlpha: 255, lowOpacityOnly: false },
+            },
+        ])
+    );
+
+    assert.match(markdown, /\(text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color\)/);
+    assert.doesNotMatch(markdown, /visible image contact/);
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [

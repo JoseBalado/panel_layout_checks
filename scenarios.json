@@ -431,6 +431,149 @@
             }
         },
         {
+            "name": "single-auth-checking-tag",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "CheckingTag",
+                "session": {
+                    "authorizationMethod": "RFID_TOKEN",
+                    "authorizationState": "AUTHORIZATION_PENDING",
+                    "authorized": false
+                }
+            }
+        },
+        {
+            "name": "single-auth-checking-ev",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "CheckingEV",
+                "session": {
+                    "authorizationMethod": "EVMAC",
+                    "authorizationState": "AUTHORIZATION_PENDING",
+                    "authorized": false
+                }
+            }
+        },
+        {
+            "name": "single-auth-checking-pnc",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "CheckingTag",
+                "session": {
+                    "authorizationMethod": "CONTRACT",
+                    "authorizationState": "AUTHORIZATION_PENDING",
+                    "authorized": false
+                }
+            }
+        },
+        {
+            "name": "single-auth-authenticated",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "Authenticated",
+                "session": {
+                    "authorizationMethod": "RFID_TOKEN",
+                    "authorizationState": "AUTHORIZED",
+                    "authorized": true
+                }
+            }
+        },
+        {
+            "name": "single-auth-invalid",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "switchTo": {
+                "overlay": "InvalidAuth",
+                "session": {
+                    "authorizationFailedDetail": "ReservationTokenMismatch",
+                    "authorizationMethod": "RFID_TOKEN",
+                    "authorizationState": "AUTHORIZATION_FAILED",
+                    "authorized": false
+                }
+            }
+        },
+        {
+            "name": "single-auth-emv-declined",
+            "authorizationMethods": ["emv"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "emvDeviceState": "ENABLED",
+            "emvPreAuthorizationCents": 1000,
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "tariffCurrency": "EUR",
+            "switchTo": {
+                "overlay": "InvalidAuth",
+                "session": {
+                    "authorizationFailedDetail": "CardNotAccepted",
+                    "authorizationState": "AUTHORIZATION_FAILED",
+                    "authorized": false,
+                    "waitingForPaymentReservation": false
+                }
+            }
+        },
+        {
             "name": "reference-charging",
             "matrixLanguages": ["hu"],
             "authorizationMethods": [],

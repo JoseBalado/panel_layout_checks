@@ -530,6 +530,38 @@ Verification with `single-auth-reading-tag` (`authorizationReadingCard: true`, t
 
 `single-auth-reading-tag` has `en`, `lt`, and `hu` captured so far; its 25-language matrix belongs to step 5c.
 
+### Overlay scenarios (step 5c, 2026-10-07)
+
+Seven two-phase scenarios, one per auth-steps display state or content variant. Each publishes the `single-auth-prompt-rfid` prompt state (`single-auth-emv-declined`: the `single-auth-prompt-emv` state), then switches to the sessmgr fields below. No `chargingStartTime`.
+
+| Scenario | `switchTo.overlay` | Switched session fields | Sessmgr source | Findings in 25 languages |
+| --- | --- | --- | --- | --- |
+| `single-auth-reading-tag` | `ReadingTag` | `authorizationReadingCard: true` | `authorization.ts:883-920` | `es`, `ca`: 2 each (instruction wraps to 4 lines into `notif_image_rfid.png`); 6 ignored minor overflows |
+| `single-auth-checking-tag` | `CheckingTag` | `authorized: false`, `RFID_TOKEN`, `AUTHORIZATION_PENDING` | `authorization.ts:1088-1106` | 0 |
+| `single-auth-checking-ev` | `CheckingEV` | `authorized: false`, `EVMAC`, `AUTHORIZATION_PENDING` | Same | 0; `ru` 1 ignored shadow-only contact |
+| `single-auth-checking-pnc` | `CheckingTag` | `authorized: false`, `CONTRACT`, `AUTHORIZATION_PENDING` | Same | 0 (`pnc.png` replaces the text, so nothing is translated) |
+| `single-auth-authenticated` | `Authenticated` | `authorized: true`, `RFID_TOKEN`, `AUTHORIZED` | `authorization.ts:1198-1225` | 0 |
+| `single-auth-invalid` | `InvalidAuth` | `authorized: false`, `RFID_TOKEN`, `AUTHORIZATION_FAILED`, `authorizationFailedDetail: ReservationTokenMismatch` | `authorization.ts:1880-1890` | 11 languages: detail unreadable on the image; `is` also instruction/image contact |
+| `single-auth-emv-declined` | `InvalidAuth` | `authorized: false`, `AUTHORIZATION_FAILED`, `authorizationFailedDetail: CardNotAccepted`, `waitingForPaymentReservation: false` | `emvPayment.ts:836-848` | Same 11 languages |
+
+All 175 captures (and the 50 `InvalidAuth` reruns below) passed on the first attempt; the overlay was captured 45 to 172 ms after it appeared. The `en` capture of every scenario was reviewed and shows the expected overlay, text, and image.
+
+| Finding | Languages | Verdict |
+| --- | --- | --- |
+| `InvalidAuth` detail hidden: when the translated instruction wraps to three lines, the `(detail)` line moves down onto the black square of `notif_image_user_invalid.png`. `.instructions` has `z-index: 10`, so the detail is painted in front of the image, black on black | `bg`, `ca`, `es`, `hr`, `is`, `lb`, `lt`, `pl`, `ro`, `ru`, `sl` | Real; the driver cannot read why authorization failed |
+| `InvalidAuth` instruction's third line touches the top of the image | `is` | Real, same cause |
+| `ReadingTag` instruction wraps to four lines; the fourth runs onto the RFID tag image | `es`, `ca` | Real |
+| `instructions.invalid_authentication_please_try_again` is missing from `de.json` and `it.json`, so both show the English text | `de`, `it` | Real translation gap; not detectable by layout checks (found in the visual review, then confirmed in the localization files). The other overlay keys and `identify_to_stop_charging` exist in all 25 files |
+| `CheckingEV` has a transparent background: the EV image is drawn over the right side of the prompt, and the prompt text stays visible and measured | All | By design; no contacts |
+
+Detector change: the intersection check skipped any text whose box lies completely inside an image's box, to avoid flagging labels that are designed to sit on an image (the bank-card prompt labels). The hidden `InvalidAuth` detail lies inside the image box, so it was skipped too. Painted-pixel counts cannot separate the two cases: the bank-card labels lie on opaque white image pixels, the detail on opaque black ones. The pixel evidence now also counts `textColorPixelCount`, the glyph pixels that lie on opaque image pixels (alpha at least 200) within 64 per channel of the text color. Text inside an image box is reported only when that count is above the 8-pixel tolerance, as `unreadableOnImage` ("text is unreadable on the image" in the findings).
+
+| Check | Result |
+| --- | --- |
+| Bank-card labels, `en`, `ru`, `ca`, five EMV variants | `textColorPixelCount` 0 for every label; the hidden detail 1934 (`ReservationTokenMismatch`) and 2035 (`CardNotAccepted`) |
+| Regression | Text boxes inside image boxes occur only in the five EMV prompt scenarios and the two `InvalidAuth` scenarios (checked over every report in `output/reports`). All seven were rerun in 25 languages: EMV prompt findings unchanged, `InvalidAuth` gained the 11 hidden details |
+| Tests | 55 pass, including a layout test (same-color versus contrasting image under a contained label) and a findings test for the label |
+
 Charging cost and payment details on the charging and ended screens come from tariffs (`TariffCostCtrlr`, `paymentDetails`); `reference-charging` already covers one tariff display. They are separate from the authorization flow above.
 
 ## Single-ended evidence
@@ -637,6 +669,7 @@ State on 2026-10-07: authorization steps 1 to 4, the prompt part of step 5 (5a),
 | 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | `f35a6d1` |
 | 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
 | 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | `c3078f9` |
+| 2026-10-07 | Authorization and payment, step 5c: seven overlay scenarios in 25 languages | `InvalidAuth` detail unreadable (black on black) in 11 languages; `ReadingTag` 4-line wrap in `es`/`ca`; `de`/`it` lack the `InvalidAuth` translation. Detector now reports text inside an image box when it lies on image pixels of its own color (see "Overlay scenarios") | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -653,7 +686,7 @@ Step 5 remaining work, in this order:
 | Sub-step | Work | Details |
 | --- | --- | --- |
 | 5b | Two-phase capture in `src/screenshot.js` | Done 2026-10-07, see "Two-phase capture". Original task: a scenario declares the session fields to switch to. Publish the prompt state, select the language, wait for network idle, then put the switched state into the 500 ms republication loop. Capture, measure, and annotate as soon as the overlay is visible, then check it is still visible; retry otherwise (rules in "Capture mechanism") |
-| 5c | Overlay scenarios, 25 languages each | `single-auth-reading-tag` exists (`en`, `lt`, `hu` captured); copy its shape with a different `switchTo` and add each name to `FIXTURE_FILES` in `src/scenario.js`. `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime`. `switchTo.overlay` is the display state: Plug and Charge uses `CheckingTag`, EMV declined uses `InvalidAuth`. `CheckingEV` has a transparent background, so the prompt underneath stays visible and measured; review its findings with that in mind |
+| 5c | Overlay scenarios, 25 languages each | Done 2026-10-07, see "Overlay scenarios". Original task: `single-auth-reading-tag` exists (`en`, `lt`, `hu` captured); copy its shape with a different `switchTo` and add each name to `FIXTURE_FILES` in `src/scenario.js`. `ReadingTag` (`authorizationReadingCard: true`), `CheckingTag` (`AUTHORIZATION_PENDING`, `RFID_TOKEN`), `CheckingEV` (`EVMAC`), Plug and Charge (`CONTRACT`, `pnc.png`), `Authenticated` (`AUTHORIZED`, `RFID_TOKEN`), `InvalidAuth` (`AUTHORIZATION_FAILED`, `ReservationTokenMismatch`, the longest detail), EMV declined (`CardNotAccepted`). Field values in "Sessmgr fields per state"; no `chargingStartTime`. `switchTo.overlay` is the display state: Plug and Charge uses `CheckingTag`, EMV declined uses `InvalidAuth`. `CheckingEV` has a transparent background, so the prompt underneath stays visible and measured; review its findings with that in mind |
 | 5d | Authorize-to-stop | `forcedPage=authToStop` on a `single-charging` normalization, without the operator playlist positions; one RFID and one EMV image variant (by `authorizationMethod`) |
 | 5e | Full-stack comparison on `start_all_apps_single_2.0.sh` | `rfid` prompt (static), `CheckingTag` (evsim `rfid delay20000`), `InvalidAuth` (evsim `rfid invalid`), and one EMV prompt last (evsim `emv_enable`, restart sessmgr and evsim, restore `system_structure`). Exclude the animated RFID logo and progress frames from pixel comparisons. Use `src/fullstack.js backup` first and `restore` at the end |
 | 5f | Update COVERAGE.md, the priority table, and this table | Then decide when to run the pending full rerun (see "Pending: rerun every scenario without the operator playlist") |

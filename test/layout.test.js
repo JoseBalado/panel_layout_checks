@@ -266,6 +266,51 @@ test('names an opaque decorative image painted in front of overflowing text', as
     }
 });
 
+test('reports text inside an image box only when it lies on image pixels of its own color', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        const [white, black] = await page.evaluate(() =>
+            ['#fff', '#000'].map((color) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2;
+                canvas.height = 2;
+                const context = canvas.getContext('2d');
+                context.fillStyle = color;
+                context.fillRect(0, 0, 2, 2);
+                return canvas.toDataURL();
+            })
+        );
+        await page.setContent(`
+            <style>
+                div { position: absolute; top: 60px; z-index: 5; color: #000; font: 20px/24px monospace; }
+                img { position: absolute; top: 20px; width: 200px; height: 120px; }
+                #label-image { left: 10px; }
+                #label { left: 30px; }
+                #unreadable-image { left: 300px; }
+                #unreadable { left: 320px; }
+            </style>
+            <img id="label-image" src="${white}">
+            <img id="unreadable-image" src="${black}">
+            <div id="label">Bank card</div>
+            <div id="unreadable">(Detail)</div>
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const intersections = report.findings.filter(({ type }) => type === 'text-icon-intersection');
+
+        assert.equal(intersections.length, 1);
+        assert.deepEqual(intersections[0].elementIds.map(locatorOf), ['#unreadable', '#unreadable-image']);
+        assert.equal(intersections[0].unreadableOnImage, true);
+        assert.equal(intersections[0].imagePixelEvidence.textColorPixelCount > 8, true);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores decorative image bounds without hiding visible intersections', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

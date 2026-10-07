@@ -70,7 +70,9 @@ export function renderLanguageFindings(report) {
                 ? ''
                 : pixelEvidence.lowOpacityOnly
                   ? ` (low-opacity-only image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255; retained conservatively)`
-                  : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
+                  : finding.unreadableOnImage
+                    ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
+                    : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
             lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}`);
         }
     }

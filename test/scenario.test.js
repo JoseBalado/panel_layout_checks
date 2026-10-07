@@ -425,6 +425,70 @@ test('publishes the switched session of a two-phase scenario separately from its
     assert.deepEqual(switchedSession, { ...initialSession, authorizationReadingCard: true });
 });
 
+test('switches every overlay scenario from the prompt to the sessmgr fields of its display state', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expected = {
+        'single-auth-reading-tag': ['ReadingTag', { authorizationReadingCard: true }],
+        'single-auth-checking-tag': [
+            'CheckingTag',
+            { authorizationMethod: 'RFID_TOKEN', authorizationState: 'AUTHORIZATION_PENDING', authorized: false },
+        ],
+        'single-auth-checking-ev': [
+            'CheckingEV',
+            { authorizationMethod: 'EVMAC', authorizationState: 'AUTHORIZATION_PENDING', authorized: false },
+        ],
+        'single-auth-checking-pnc': [
+            'CheckingTag',
+            { authorizationMethod: 'CONTRACT', authorizationState: 'AUTHORIZATION_PENDING', authorized: false },
+        ],
+        'single-auth-authenticated': [
+            'Authenticated',
+            { authorizationMethod: 'RFID_TOKEN', authorizationState: 'AUTHORIZED', authorized: true },
+        ],
+        'single-auth-invalid': [
+            'InvalidAuth',
+            {
+                authorizationFailedDetail: 'ReservationTokenMismatch',
+                authorizationMethod: 'RFID_TOKEN',
+                authorizationState: 'AUTHORIZATION_FAILED',
+                authorized: false,
+            },
+        ],
+        'single-auth-emv-declined': [
+            'InvalidAuth',
+            {
+                authorizationFailedDetail: 'CardNotAccepted',
+                authorizationState: 'AUTHORIZATION_FAILED',
+                authorized: false,
+                waitingForPaymentReservation: false,
+            },
+        ],
+    };
+    const scenarios = configuration.scenarios.filter(({ switchTo }) => switchTo);
+    assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
+
+    for (const scenario of scenarios) {
+        const [overlay, fields] = expected[scenario.name];
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const [initial, switched] = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const initialSession = JSON.parse(initial.message).session.session;
+        const switchedSession = JSON.parse(switched.message).session.session;
+
+        assert.equal(scenario.switchTo.overlay, overlay, scenario.name);
+        assert.equal(initialSession.authorizationState, undefined, scenario.name);
+        assert.deepEqual(switchedSession, { ...initialSession, ...fields }, scenario.name);
+        assert.equal(switchedSession.active, true, scenario.name);
+        assert.equal(switchedSession.chargingStartTime, undefined, scenario.name);
+        assert.notEqual(switchedSession.authorizationStartedInFreeMode, true, scenario.name);
+    }
+
+    const declined = scenarios.find(({ name }) => name === 'single-auth-emv-declined');
+    const [declinedPrompt] = (await createScenarioPublications({ language: 'en', repositoryRoot, scenario: declined }))
+        .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+        .map(({ message }) => JSON.parse(message).session.session);
+    assert.equal(declinedPrompt.emvDeviceState, 'ENABLED');
+});
+
 test('rejects a switched session that has already started charging', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = structuredClone(configuration.scenarios.find(({ name }) => name === 'single-auth-reading-tag'));
