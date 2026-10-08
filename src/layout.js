@@ -50,6 +50,10 @@ export function measureLayout() {
         return alpha >= 1 && isFullyOpaque(element);
     }
 
+    function isBackgroundImage(element) {
+        return element.classList.contains('background') || /_bgr/.test(element.getAttribute('src') || '');
+    }
+
     function isFullyOpaque(element) {
         for (let current = element; current; current = current.parentElement) {
             if (Number(globalThis.getComputedStyle(current).opacity) < 1) {
@@ -77,10 +81,11 @@ export function measureLayout() {
                     if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
                         return false;
                     }
-                    // Popups such as please-auth draw their white panel as an image, not a CSS background.
+                    // Popups such as please-auth draw their white panel as a background image; other images stay collisions.
                     if (
                         paintsOpaqueBackground(candidate) ||
                         (candidate instanceof HTMLImageElement &&
+                            isBackgroundImage(candidate) &&
                             isFullyOpaque(candidate) &&
                             readImageAlpha(candidate, x, y) >= hidingAlphaThreshold)
                     ) {

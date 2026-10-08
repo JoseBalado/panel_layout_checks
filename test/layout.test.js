@@ -60,7 +60,7 @@ test('excludes elements only when an opaque layer covers them completely', async
     }
 });
 
-test('excludes elements completely covered by an opaque image in front of them', async () => {
+test('excludes elements completely covered by an opaque background image in front of them', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
         const page = await browser.newPage();
@@ -87,8 +87,8 @@ test('excludes elements completely covered by an opaque image in front of them',
             </style>
             <div id="under-image">Charging value</div>
             <div id="under-transparent-image">Visible value</div>
-            <img id="opaque" src="${opaque}">
-            <img id="transparent" src="${transparent}">
+            <img id="opaque" class="background" src="${opaque}">
+            <img id="transparent" class="background" src="${transparent}">
         `);
         await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
 

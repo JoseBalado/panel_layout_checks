@@ -654,7 +654,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-07 (end of session): authorization steps 1 to 4 and step 5a to 5c are done and documented in "Authorization and payment evidence" (5c committed in `a2468d4`). Step 5d, authorize-to-stop, is committed as work in progress with an untested detector change; start from "Step 5d work in progress" below. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-08: authorization steps 1 to 4 and step 5a to 5c are done and documented in "Authorization and payment evidence" (5c committed in `a2468d4`). Step 5d, authorize-to-stop, is in progress. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -669,7 +669,8 @@ State on 2026-10-07 (end of session): authorization steps 1 to 4 and step 5a to 
 | 2026-10-06 | Authorization and payment, step 4: playlist decision and state sources | Authorization scenarios drop the operator's authorization playlist positions. Every state can be captured synthetically; four are compared with the single stack (see "State sources") | `f35a6d1` |
 | 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
 | 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | `c3078f9` |
-| 2026-10-07 | Authorization and payment, step 5c: seven overlay scenarios in 25 languages | `InvalidAuth` detail unreadable (black on black) in 11 languages; `ReadingTag` 4-line wrap in `es`/`ca`; `de`/`it` lack the `InvalidAuth` translation. Detector now reports text inside an image box when it lies on image pixels of its own color (see "Overlay scenarios") | See git log |
+| 2026-10-07 | Authorization and payment, step 5c: seven overlay scenarios in 25 languages | `InvalidAuth` detail unreadable (black on black) in 11 languages; `ReadingTag` 4-line wrap in `es`/`ca`; `de`/`it` lack the `InvalidAuth` translation. Detector now reports text inside an image box when it lies on image pixels of its own color (see "Overlay scenarios") | `a2468d4` |
+| 2026-10-08 | Work queue Q1: authorize-to-stop occlusion fix | Only background images hide the content under a popup; both authorize-to-stop `en` captures 0 findings | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -699,18 +700,40 @@ Step 5d work in progress (committed as work in progress on 2026-10-07, session s
 | Capture | `src/screenshot.js` adds `scenario.forcedPage` to the panel URL. `expectedSelector` waits for the method's image in `app-please-auth` |
 | Tests | Scenario test added and passing before the detector change |
 | English captures (old detector) | `rfid` 3 findings, `emv` 2. All are false positives: `38`, `kW`, and `battery_anim05.png` belong to the charging screen under the popup. The popup's white panel is an image (`notif_bgr_full.png`, z-index 10 inside the 99999 container), not a CSS background, so `isFullyCovered` did not see it. `findings/single-auth-to-stop-*.md` still hold these `en` results |
-| Detector change, untested | `src/layout.js` `isFullyCovered`: an image in front of the element with alpha at least 200 at the sample point, and no ancestor opacity below 1 (`isFullyOpaque`), now covers like an opaque CSS background. `alphaReaders` moved to the top of `measureLayout` because `isFullyCovered` runs before its old declaration. New test in `test/layout.test.js`. `npm test` was not run after the change |
+| Detector change | `src/layout.js` `isFullyCovered`: a background image (class `background` or `_bgr` in the source, such as `notif_bgr_full.png`) in front of the element with alpha at least 200 at the sample point, and no ancestor opacity below 1 (`isFullyOpaque`), now covers like an opaque CSS background. `alphaReaders` moved to the top of `measureLayout` because `isFullyCovered` runs before its old declaration. New test in `test/layout.test.js` |
+| Detector fix (2026-10-08) | The first version accepted any opaque image as a cover. `npm test` then failed: a text completely covered by an ordinary icon disappeared from the report instead of being a collision, which would underreport the worst case. Only background images count as covers now; any other image in front of text stays a collision. 57 tests pass |
+| English captures (2026-10-08) | `rfid` and `emv` 0 findings. The screenshots show the popup over the charging screen as expected |
 | Design note, not a finding | The EMV variant always draws the animated RFID logo (`notif_image_rfid_logo_0*.png`) over the bank-card image (`please-auth.component.html`); the detector does not compare images with each other |
 
-Next session, in order:
+#### Work queue
 
-| Step | Action | Pass condition |
-| --- | --- | --- |
-| 1 | `npm test` | All pass, including the new occlusion test |
-| 2 | `npm run analyze:matrix -- --scenario single-auth-to-stop-rfid --language en`, same for `-emv` | The three charging-screen false positives are gone; check the annotated or clean screenshot |
-| 3 | Regression for the `isFullyCovered` change: one `en` capture per existing scenario (about 35), then `git diff findings/` | Only the `en` sections may change, and only by removing elements that an opaque image really covers; review every change visually |
-| 4 | Both authorize-to-stop scenarios in all 25 languages (50 captures, about 6 s each) | Review the flagged languages visually |
-| 5 | Record results in a "Authorize-to-stop scenarios" section, update this table, commit | Then continue with 5e |
+Rules for every step:
+
+| Rule | Why |
+| --- | --- |
+| Do one step per session, then commit | The session can stop at any step boundary without losing work |
+| Before committing, set the step's status to `Done` with the date and a one-line result, and record details in the matching evidence section | The next session starts from this table, not from chat history |
+| Start each session with `git status` and `npm test` | Confirms the tree is clean and the detector still passes |
+| If a step turns out larger than expected, split it here into `a`/`b` rows before continuing | Keeps every step resumable |
+| Full-stack steps start with `node src/fullstack.js backup` and end with `restore` in the same session | The broker's retained config must not stay changed between sessions |
+
+| Step | Work | Pass condition | Status |
+| --- | --- | --- | --- |
+| Q1 | `npm test`; capture `single-auth-to-stop-rfid` and `-emv` in `en` | All tests pass; the charging-screen false positives are gone | Done 2026-10-08: detector fixed to background images only, 57 tests, both `en` 0 findings |
+| Q2 | Regression for the `isFullyCovered` change: one `en` capture per other scenario (34 scenarios, loop `npm run analyze:matrix -- --scenario <name> --language en`), then `git diff findings/` | Only `en` sections change, and only by dropping elements that a background image really covers; review every change visually | Open |
+| Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Open |
+| Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Open |
+| Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Open |
+| Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
+| Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
+| Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
+| Q9 | Pending rerun without the operator playlist, part 1: single-connector main screens (`single-ready`, pre-charge states, `single-charging`, `single-ended`, `single-maintenance`) in 25 languages | `git diff findings/` reviewed; every change explained (see "Pending: rerun every scenario without the operator playlist") | Open |
+| Q10 | Pending rerun, part 2: dual and triple scenarios, `reference-charging` | Same | Open |
+| Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Open |
+| Q12 | Add the missing `single-ready` publication test (structure filtering, explicit metadata) | Test passes | Open |
+| Q13 | Classify the complete findings inventory and order the panel-ui fixes (see "Panel-ui layout patterns and recommended fixes") | One table: finding, languages, verdict, fix, priority | Open |
+
+Not schedulable now: the `triple-*` full-stack comparisons (no local triple stack), the post-unplug receipt branch (needs representative receipt configuration), mirrored or simultaneous multi-charging (needs tester confirmation), and simple notifications (panel bug).
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
 
