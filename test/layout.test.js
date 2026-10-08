@@ -101,6 +101,90 @@ test('excludes elements completely covered by an opaque background image in fron
     }
 });
 
+test('ignores image contacts behind an opaque background image', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        const [white, black] = await page.evaluate(() =>
+            ['#fff', '#000'].map((color) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2;
+                canvas.height = 2;
+                const context = canvas.getContext('2d');
+                context.fillStyle = color;
+                context.fillRect(0, 0, 2, 2);
+                return canvas.toDataURL();
+            })
+        );
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; font: 24px sans-serif; white-space: nowrap; }
+                #behind-panel { left: 10px; top: 20px; width: 100px; }
+                #visible { left: 10px; top: 200px; }
+                #panel { left: 100px; top: 0; width: 300px; height: 120px; }
+                #panel-icon { left: 110px; top: 15px; width: 60px; height: 40px; }
+                #visible-icon { left: 30px; top: 195px; width: 60px; height: 40px; }
+            </style>
+            <div id="behind-panel">Charging in progress</div>
+            <div id="visible">Charging in progress</div>
+            <img id="panel" class="background" src="${white}">
+            <img id="panel-icon" src="${black}">
+            <img id="visible-icon" src="${black}">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const locatorPairs = report.findings
+            .filter(({ type }) => type === 'text-icon-intersection')
+            .map(({ elementIds }) => elementIds.map(locatorOf));
+
+        assert.equal(report.elements.some(({ locator }) => locator === '#behind-panel'), true);
+        assert.deepEqual(locatorPairs, [['#visible', '#visible-icon']]);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('keeps image contacts of overflowing ink in front of an opaque sibling', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        const black = await page.evaluate(() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2;
+            canvas.height = 2;
+            const context = canvas.getContext('2d');
+            context.fillRect(0, 0, 2, 2);
+            return canvas.toDataURL();
+        });
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; }
+                #card { left: 0; top: 0; width: 400px; height: 300px; background: #fff; }
+                #overflowing { left: 10px; top: 20px; width: 120px; height: 24px; font: 24px sans-serif; }
+                #icon { left: 10px; top: 50px; width: 120px; height: 20px; }
+            </style>
+            <div id="card"></div>
+            <div id="overflowing">Long wrapping heading text</div>
+            <img id="icon" src="${black}">
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const locatorPairs = report.findings
+            .filter(({ type }) => type === 'text-icon-intersection')
+            .map(({ elementIds }) => elementIds.map(locatorOf));
+
+        assert.deepEqual(locatorPairs, [['#overflowing', '#icon']]);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

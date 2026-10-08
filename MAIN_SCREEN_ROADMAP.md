@@ -671,7 +671,8 @@ State on 2026-10-08: authorization steps 1 to 4 and step 5a to 5c are done and d
 | 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | `c3078f9` |
 | 2026-10-07 | Authorization and payment, step 5c: seven overlay scenarios in 25 languages | `InvalidAuth` detail unreadable (black on black) in 11 languages; `ReadingTag` 4-line wrap in `es`/`ca`; `de`/`it` lack the `InvalidAuth` translation. Detector now reports text inside an image box when it lies on image pixels of its own color (see "Overlay scenarios") | `a2468d4` |
 | 2026-10-08 | Work queue Q1: authorize-to-stop occlusion fix | Only background images hide the content under a popup; both authorize-to-stop `en` captures 0 findings | `19c24b5` |
-| 2026-10-08 | Work queue Q2: regression for the occlusion fix | 34 captures, no findings file changed | See git log |
+| 2026-10-08 | Work queue Q2: regression for the occlusion fix | 34 captures, no findings file changed | `8f4995b` |
+| 2026-10-08 | Work queue Q3: authorize-to-stop in 25 languages | 0 findings in all 50 after ignoring image contacts behind the popup panel; 160 regression captures unchanged | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -722,7 +723,7 @@ Rules for every step:
 | --- | --- | --- | --- |
 | Q1 | `npm test`; capture `single-auth-to-stop-rfid` and `-emv` in `en` | All tests pass; the charging-screen false positives are gone | Done 2026-10-08: detector fixed to background images only, 57 tests, both `en` 0 findings |
 | Q2 | Regression for the `isFullyCovered` change: one `en` capture per other scenario (34 scenarios, loop `npm run analyze:matrix -- --scenario <name> --language en`), then `git diff findings/` | Only `en` sections change, and only by dropping elements that a background image really covers; review every change visually | Done 2026-10-08: 33 scenarios in `en` plus `reference-charging` in `hu` (its only language); `git diff findings/` empty, so the change affects only the authorize-to-stop popup |
-| Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Open |
+| Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Done 2026-10-08: 0 findings in all 50 (`sk`, `cs`: one ignored minor overflow on the charging heading). Needed a second detector fix, see "Covered image contacts" below |
 | Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Open |
 | Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
@@ -735,6 +736,17 @@ Rules for every step:
 | Q13 | Classify the complete findings inventory and order the panel-ui fixes (see "Panel-ui layout patterns and recommended fixes") | One table: finding, languages, verdict, fix, priority | Open |
 
 Not schedulable now: the `triple-*` full-stack comparisons (no local triple stack), the post-unplug receipt branch (needs representative receipt configuration), mirrored or simultaneous multi-charging (needs tester confirmation), and simple notifications (panel bug).
+
+Covered image contacts (Q3, 2026-10-08). The first 25-language run had one finding: in `hu` EMV, the charging heading `Töltés folyamatban` under the popup touched the popup's `notif_image_user_bankcard.png`. The heading is only partly covered, so it stays measured, and the contact lay where the popup panel hides it.
+
+| Attempt | Rule for "this glyph pixel is covered" | Result |
+| --- | --- | --- |
+| 1 | An opaque cover is hit before the text at the pixel | Fixed `hu`, but removed real contacts: ink spilling outside its own box is never hit, so any opaque element behind it counted as a cover. `reference-charging` `hu` lost the car-icon contact; `is` `InvalidAuth` 820 to 408 pixels |
+| 2 | As 1, but the text must be hit below the cover at the same pixel | Fixed the regressions, but `hu` still had 77 pixels: the heading ink runs past the right edge of its box |
+| 3 | Opaque covers at the pixel; paint order read at the nearest point inside the text's element box | `is` `InvalidAuth` still lost pixels: the span's bounding box includes gaps between its line boxes |
+| 4 (kept) | Opaque covers at the pixel (CSS background or background image); paint order read at the nearest point inside one of the text's line boxes (`getClientRects`) | `hu` 0; the 160 captures with an image contact match the committed findings exactly |
+
+Covers are the same as for fully covered elements: an opaque CSS background, or a background image (class `background` or `_bgr`) with alpha at least 200 at the pixel. Two layout tests cover it: contacts of in-box and overflowing ink behind a background panel are ignored, and overflowing ink in front of an opaque sibling still collides. 59 tests pass.
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
 

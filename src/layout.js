@@ -74,27 +74,63 @@ export function measureLayout() {
         const bottom = Math.min(bounds.bottom, globalThis.innerHeight);
         const fractions = [0.1, 0.5, 0.9];
         return fractions.every((xFraction) =>
-            fractions.every((yFraction) => {
-                const x = left + (right - left) * xFraction;
-                const y = top + (bottom - top) * yFraction;
-                for (const candidate of document.elementsFromPoint(x, y)) {
-                    if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
-                        return false;
-                    }
-                    // Popups such as please-auth draw their white panel as a background image; other images stay collisions.
-                    if (
-                        paintsOpaqueBackground(candidate) ||
-                        (candidate instanceof HTMLImageElement &&
-                            isBackgroundImage(candidate) &&
-                            isFullyOpaque(candidate) &&
-                            readImageAlpha(candidate, x, y) >= hidingAlphaThreshold)
-                    ) {
-                        return true;
-                    }
-                }
-                return false;
-            })
+            fractions.every((yFraction) =>
+                isCoveredAt(element, left + (right - left) * xFraction, top + (bottom - top) * yFraction)
+            )
         );
+    }
+
+    function isCoverAt(candidate, x, y) {
+        // Popups such as please-auth draw their white panel as a background image; other images stay collisions.
+        return (
+            paintsOpaqueBackground(candidate) ||
+            (candidate instanceof HTMLImageElement &&
+                isBackgroundImage(candidate) &&
+                isFullyOpaque(candidate) &&
+                readImageAlpha(candidate, x, y) >= hidingAlphaThreshold)
+        );
+    }
+
+    function isCoveredAt(element, x, y) {
+        if (globalThis.getComputedStyle(element).pointerEvents === 'none') {
+            return false;
+        }
+        const covers = document
+            .elementsFromPoint(x, y)
+            .filter(
+                (candidate) =>
+                    !element.contains(candidate) && !candidate.contains(element) && isCoverAt(candidate, x, y)
+            );
+        if (covers.length === 0) {
+            return false;
+        }
+        // Ink outside the element's line boxes is never hit, so paint order is read at the nearest point inside one.
+        let insideX;
+        let insideY;
+        let nearestDistance = Infinity;
+        for (const box of element.getClientRects()) {
+            if (box.width < 1 || box.height < 1) {
+                continue;
+            }
+            const boxX = Math.min(Math.max(x, box.left + 0.5), box.right - 0.5);
+            const boxY = Math.min(Math.max(y, box.top + 0.5), box.bottom - 0.5);
+            const distance = Math.hypot(boxX - x, boxY - y);
+            if (distance < nearestDistance) {
+                [insideX, insideY, nearestDistance] = [boxX, boxY, distance];
+            }
+        }
+        if (insideX === undefined) {
+            return false;
+        }
+        for (const candidate of document.elementsFromPoint(insideX, insideY)) {
+            if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
+                return false;
+            }
+            if (covers.includes(candidate)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function createLocator(element) {
@@ -333,7 +369,12 @@ export function measureLayout() {
                         background.every(
                             (channel, channelIndex) => channel === pixels[imagePixelStart + channelIndex]
                         );
-                    if (imageAlpha > 0 && !matchesBackground) {
+                    if (
+                        imageAlpha > 0 &&
+                        !matchesBackground &&
+                        // A contact behind an opaque cover, such as a popup panel, is not visible.
+                        !isCoveredAt(textElement, imageBounds.left + column + 0.5, imageBounds.top + row + 0.5)
+                    ) {
                         paintedPixelCount += 1;
                         maxAlpha = Math.max(maxAlpha, imageAlpha);
                         maxTextAlpha = Math.max(maxTextAlpha, textAlpha ?? 255);
