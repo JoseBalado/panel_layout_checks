@@ -670,7 +670,8 @@ State on 2026-10-08: authorization steps 1 to 4 and step 5a to 5c are done and d
 | 2026-10-06 | Authorization and payment, step 5a: nine authentication prompt variants in 25 languages | `Bank card` truncated in 9 languages in every EMV variant; found the retained `TariffCostCtrlr` dependency; vertical clipping false positive fixed. Annotated the pending rerun of every scenario without the operator playlist | `af148be` |
 | 2026-10-07 | Authorization and payment, step 5b: two-phase capture | `switchTo` scenarios switch the republished state after language selection; the 2 s `ReadingTag` overlay is captured 58 to 60 ms after it appears, with verified retry (see "Two-phase capture") | `c3078f9` |
 | 2026-10-07 | Authorization and payment, step 5c: seven overlay scenarios in 25 languages | `InvalidAuth` detail unreadable (black on black) in 11 languages; `ReadingTag` 4-line wrap in `es`/`ca`; `de`/`it` lack the `InvalidAuth` translation. Detector now reports text inside an image box when it lies on image pixels of its own color (see "Overlay scenarios") | `a2468d4` |
-| 2026-10-08 | Work queue Q1: authorize-to-stop occlusion fix | Only background images hide the content under a popup; both authorize-to-stop `en` captures 0 findings | See git log |
+| 2026-10-08 | Work queue Q1: authorize-to-stop occlusion fix | Only background images hide the content under a popup; both authorize-to-stop `en` captures 0 findings | `19c24b5` |
+| 2026-10-08 | Work queue Q2: regression for the occlusion fix | 34 captures, no findings file changed | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -720,7 +721,7 @@ Rules for every step:
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
 | Q1 | `npm test`; capture `single-auth-to-stop-rfid` and `-emv` in `en` | All tests pass; the charging-screen false positives are gone | Done 2026-10-08: detector fixed to background images only, 57 tests, both `en` 0 findings |
-| Q2 | Regression for the `isFullyCovered` change: one `en` capture per other scenario (34 scenarios, loop `npm run analyze:matrix -- --scenario <name> --language en`), then `git diff findings/` | Only `en` sections change, and only by dropping elements that a background image really covers; review every change visually | Open |
+| Q2 | Regression for the `isFullyCovered` change: one `en` capture per other scenario (34 scenarios, loop `npm run analyze:matrix -- --scenario <name> --language en`), then `git diff findings/` | Only `en` sections change, and only by dropping elements that a background image really covers; review every change visually | Done 2026-10-08: 33 scenarios in `en` plus `reference-charging` in `hu` (its only language); `git diff findings/` empty, so the change affects only the authorize-to-stop popup |
 | Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Open |
 | Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Open |
 | Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Open |
