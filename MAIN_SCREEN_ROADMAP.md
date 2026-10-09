@@ -682,7 +682,34 @@ Why only this variant: without the mobile image, the bank-card image is centered
 | Is anything visible? | Annotated `en` capture | No: black `STOP` on the white button, as in `single-auth-prompt-emv` |
 | Verdict | | False positive: the touched image pixels are hidden by an opaque image painted between them and the text |
 
-`isCoveredAt()` handles only covers in front of the text. A cover between the image and the text is a different case; the fix is queued as Q5c.
+`isCoveredAt()` handles only covers in front of the text. A cover between the image and the text is a different case; the fix is queued as Q5d.
+
+#### Detector change: glyph ink sits on the baseline (Q5c, 2026-10-09)
+
+The visual review of the Q5b captures found descenders cut off at the bottom of the bank-card label (fixed 30 px box, `overflow: hidden`, `line-height: 100%`): `Tarjeta` in `es`, `Targeta` in `ca`, and `Pangakaart` in `et`. The detector reported nothing for `et`, and for `es` and `ca` only the horizontal ellipsis.
+
+| Cause | Effect |
+| --- | --- |
+| `textInkBounds()` and `renderTextPixels()` placed the glyph ink in the vertical center of the text rectangle | A text rectangle spans the font's ascent and descent, and glyphs sit on its baseline. Centering moved descender ink up by about 3 px, back inside the box |
+| Every line of wrapped text used the ascent and descent of the whole string | With baseline positioning, a `p` on line 1 pushed line 2 (`autorización`) 1.5 px out of its box: a false `text-overflow` in `es` |
+
+Fix: `inkTopIn()` puts the baseline at `rect.top + rect.height × ascent / (ascent + descent)` (font ascent and descent from canvas `measureText`), and `textLines()` measures each line from its own characters.
+
+Worked example, `Tarjeta del banco` in `single-auth-prompt-emv` `es` (30 px font, text rectangle y 231-272, box y 237-267):
+
+| Question | Work | Result |
+| --- | --- | --- |
+| Old ink position | 30 px ink centered in the 41 px rectangle: 231 + (41 - 30) / 2 | y 236.5-266.5, inside the box: not clipped |
+| Where is the baseline? | 231 + 41 × ascent / (ascent + descent) | About y 263 |
+| New ink position | Baseline minus the `T` ascent, baseline plus the `j` descent | y 240-270 |
+| Clipped? | 270 > 267 + 1 px tolerance | Yes, vertically, as seen in the capture |
+
+| Check | Result |
+| --- | --- |
+| Tests | 60 pass. Two new cases fail on the old detector: a clipped descender in a `line-height` label, and a wrapped text whose descender is only on line 1 |
+| `single-auth-prompt-emv` `en`, `es`, `ca`, `et` | `et` gains `text-clipping` on `Pangakaart`; `es` and `ca` keep one finding, now also vertical. The heading descenders spill 4 px below the non-clipping heading box in all four and are ignored as minor overflow |
+
+Predicted from the translations: the bank-card label also clips descenders in `hu` (`Bankkártya`), `pl` (`płatnicza`), and the Cyrillic `р` in `ru` and `bg`; the RFID-card label in the `rfid` plus `emv` variants in `ca`, `es`, `fr` (`Badge`), and `hu`. Every ink position moves by a few pixels, so all 876 captures are rerun in Q5e.
 
 ## Single-ended evidence
 
@@ -795,7 +822,8 @@ State on 2026-10-09: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-08 | Work queue Q3: authorize-to-stop in 25 languages | 0 findings in all 50 after ignoring image contacts behind the popup panel; 160 regression captures unchanged | `a56694e` |
 | 2026-10-09 | Work queue Q4: authorize-to-stop documentation | "Authorize-to-stop scenarios" section; priority row 10 updated | `63cde60` |
 | 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | `6c72118` |
-| 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5c | See git log |
+| 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5d | `e315657` |
+| 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -836,8 +864,10 @@ Rules for every step:
 | Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Done 2026-10-08: 0 findings in all 50 (`sk`, `cs`: one ignored minor overflow on the charging heading). Needed a second detector fix, see "Authorize-to-stop scenarios" |
 | Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Done 2026-10-09: section written with both detector changes and worked examples; priority row 10 updated |
 | Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Done 2026-10-09: found missing `stopAvailable: true` (instructions button instead of `STOP`), fixed; afterwards only the evsim demo label differs. Config restored. See "Full-stack comparison of the `rfid` prompt" |
-| Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Done 2026-10-09: 19 scenarios unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP`/bank-card contact in every language (see "Rerun with `STOP`") |
-| Q5c | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions. Then rerun `single-auth-prompt-mobile-emv` in 25 languages and the 160 `text-icon-intersection` captures | The 25 false contacts are gone; no other findings file changes | Open |
+| Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Done 2026-10-09: 19 scenarios unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP`/bank-card contact in every language (see "Rerun with `STOP`"); fix queued as Q5d |
+| Q5c | Detector: place glyph ink on the font baseline and measure each wrapped line from its own text | Clipped `g`/`j` descenders found in the Q5b review are reported; tests fail on the old detector | Done 2026-10-09: 60 tests; `et` `Pangakaart` now flagged; findings rerun in Q5e (see "Detector change: glyph ink sits on the baseline") |
+| Q5d | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions | Test covers the case; the `single-auth-prompt-mobile-emv` `en` contact is gone | Open; needs the user's decision |
+| Q5e | Rerun every scenario in every captured language (36 scenarios, 876 captures) for Q5c and Q5d | `git diff findings/`: new descender clippings as predicted, the 25 false `STOP` contacts gone, every other change explained and reviewed visually | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |

@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-emv-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-en.png)
 <!-- language:en:end -->
 
@@ -66,6 +68,8 @@ No automatic findings.
 **1 automatic finding**
 
 - `text-clipping`: text `Tarjeta del banco`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-es.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-es-annotated.png)
 <!-- language:es:end -->
@@ -153,6 +157,8 @@ No automatic findings.
 
 - `text-clipping`: text `Targeta bancària`
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-emv-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-ca-annotated.png)
 <!-- language:ca:end -->
 
@@ -177,9 +183,13 @@ No automatic findings.
 <!-- language:et:start -->
 ## `et`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-et.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-et.png)
+- `text-clipping`: text `Pangakaart`
+
+Ignored by rule: 1 `minor-overflow`.
+
+[JSON report](../output/reports/single-auth-prompt-emv-et.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-et-annotated.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->

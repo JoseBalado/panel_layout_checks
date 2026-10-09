@@ -162,7 +162,10 @@ export function measureLayout() {
     }
 
     function renderedText(element, style) {
-        const text = directText(element);
+        return transformedText(directText(element), style);
+    }
+
+    function transformedText(text, style) {
         if (style.textTransform === 'uppercase') {
             return text.toLocaleUpperCase();
         }
@@ -186,6 +189,31 @@ export function measureLayout() {
             .filter((rect) => rect.width > 0 && rect.height > 0);
     }
 
+    function textLines(element) {
+        return [...element.childNodes]
+            .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+            .flatMap((node) => {
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const lines = [...range.getClientRects()]
+                    .filter((rect) => rect.width > 0 && rect.height > 0)
+                    .map((rect) => ({ rect, text: '' }));
+                for (let index = 0; index < node.length; index += 1) {
+                    range.setStart(node, index);
+                    range.setEnd(node, index + 1);
+                    const characterRect = range.getBoundingClientRect();
+                    const middle = (characterRect.top + characterRect.bottom) / 2;
+                    const line = characterRect.width
+                        ? lines.find(({ rect }) => middle >= rect.top && middle <= rect.bottom)
+                        : undefined;
+                    if (line) {
+                        line.text += node.data[index];
+                    }
+                }
+                return lines;
+            });
+    }
+
     function textBounds(element) {
         const rectangles = textRectangles(element);
 
@@ -200,6 +228,17 @@ export function measureLayout() {
         return boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left });
     }
 
+    // A text rectangle spans the font's ascent and descent, so glyph ink sits on its baseline, not in its center.
+    function inkTopIn(rect, metrics) {
+        const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = metrics;
+        const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+        if (!(ascent + descent > 0)) {
+            return rect.top + Math.max(0, (rect.height - inkHeight) / 2);
+        }
+        const baseline = rect.top + (rect.height * ascent) / (ascent + descent);
+        return baseline - metrics.actualBoundingBoxAscent;
+    }
+
     function textInkBounds(element, bounds) {
         const style = globalThis.getComputedStyle(element);
         const canvas = document.createElement('canvas');
@@ -212,10 +251,19 @@ export function measureLayout() {
         }
 
         const rectangles = textRectangles(element);
-        const inkRectangles = rectangles.map((rect) => {
-            const top = rect.top + Math.max(0, (rect.height - inkHeight) / 2);
-            return { top, bottom: top + Math.min(inkHeight, rect.height) };
+        // Each line has its own ascent and descent: a descender on one line does not reach below the others.
+        const inkRectangles = textLines(element).flatMap(({ rect, text }) => {
+            const lineMetrics = context.measureText(transformedText(text.trim(), style));
+            const lineInkHeight = lineMetrics.actualBoundingBoxAscent + lineMetrics.actualBoundingBoxDescent;
+            if (!lineInkHeight) {
+                return [];
+            }
+            const top = inkTopIn(rect, lineMetrics);
+            return [{ top, bottom: top + lineInkHeight }];
         });
+        if (inkRectangles.length === 0) {
+            return bounds;
+        }
         const singleLineRectangle = rectangles.length === 1 ? rectangles[0] : undefined;
         const left = singleLineRectangle
             ? Math.max(singleLineRectangle.left, singleLineRectangle.left - metrics.actualBoundingBoxLeft)
@@ -296,7 +344,7 @@ export function measureLayout() {
         }
 
         const rectangle = rectangles[0];
-        const inkTop = rectangle.top + Math.max(0, (rectangle.height - inkHeight) / 2);
+        const inkTop = inkTopIn(rectangle, metrics);
         context.fillStyle = '#000';
         context.fillText(
             text,

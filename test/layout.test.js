@@ -240,12 +240,14 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
                 #clipped { top: 180px; overflow: hidden; }
                 #tall-line { top: 240px; width: 200px; height: 36px; font: 40px/36px monospace; }
                 #tall-hidden-line { top: 240px; left: 220px; width: 160px; height: 26px; font: 30px/26px sans-serif; overflow: hidden; }
+                #descender { top: 160px; left: 220px; width: 160px; height: 28px; font: 30px/28px sans-serif; overflow: hidden; }
             </style>
             <div id="wrapped">Charging in progress</div>
             <div id="fits">Charging</div>
             <div id="clipped">Charging in progress</div>
             <div id="tall-line">19</div>
             <div id="tall-hidden-line">Bank card</div>
+            <div id="descender">Tarjeta</div>
         `);
 
         const report = await page.evaluate(measureLayout);
@@ -255,7 +257,7 @@ test('reports wrapped text that visibly overflows a fixed-height box', async () 
                 .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
 
         assert.deepEqual(locatorsByType('text-overflow'), ['#wrapped']);
-        assert.deepEqual(locatorsByType('text-clipping'), ['#clipped']);
+        assert.deepEqual(locatorsByType('text-clipping'), ['#clipped', '#descender']);
         const overflow = report.findings.find(({ type }) => type === 'text-overflow');
         assert.equal(overflow.vertical, true);
         assert.equal(overflow.horizontal, false);
@@ -286,6 +288,34 @@ test('ignores a small diacritic overshoot as minor overflow', async () => {
         assert.equal(report.findings.some(({ type }) => type === 'text-overflow'), false);
         assert.equal(overflow.ignoredReason, 'minor-overflow');
         assert.equal(overflow.overflowDistance > 0 && overflow.overflowDistance <= 10, true);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('measures the descender of each wrapped line from that line only', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; top: 40px; width: 160px; height: 49px; font: 24px/26px sans-serif; }
+                #no-descender { left: 10px; }
+                #descender { left: 200px; }
+            </style>
+            <div id="no-descender">Esperando autorizacion</div>
+            <div id="descender">Esperando apagar</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const ink = (locator) => report.elements.find((element) => element.locator === locator).inkBounds;
+        const overflowLocators = [...report.findings, ...report.ignoredFindings]
+            .filter(({ type }) => type === 'text-overflow')
+            .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).locator);
+
+        assert.equal(ink('#descender').bottom - ink('#no-descender').bottom >= 3, true);
+        assert.deepEqual(overflowLocators, ['#descender']);
     } finally {
         await browser.close();
     }
