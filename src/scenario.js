@@ -193,6 +193,8 @@ function configurePreparingState(state, scenario, language) {
         parentId: '00000000-0000-4000-8000-000000000001',
         startReason: 'CablePluggedIn',
         startTime: '2026-01-01T00:00:00.000Z',
+        // Sessmgr chargingstop.ts: active && (!chargingEndTime || isCharging); selects STOP over the instructions button.
+        stopAvailable: true,
         ...stateDetails,
     });
     return configuredState;

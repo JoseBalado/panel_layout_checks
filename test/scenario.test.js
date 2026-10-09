@@ -357,6 +357,7 @@ test('creates source-backed static states for every CCS pre-charge phase', async
         assert.equal(state.session.session.evPresent, true);
         assert.equal(state.session.session.isCharging, false);
         assert.equal(state.session.session.isPreparing, true);
+        assert.equal(state.session.session.stopAvailable, true);
         assert.equal(state.session.session.chargingState, chargingState);
         assert.equal(state.session.session.insulationTestStatus, insulationTestStatus);
         assert.equal(state.session.session.cableIsLocked, cableIsLocked);

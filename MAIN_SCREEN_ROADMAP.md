@@ -643,6 +643,26 @@ The same steps for `reference-charging` `hu` keep the car-icon contact: no opaqu
 
 Two layout tests cover it: contacts of in-box and overflowing ink behind a background panel are ignored, and overflowing ink in front of an opaque sibling still collides. 59 tests pass. Regression: the 160 captures with a `text-icon-intersection` (listed from `findings/*.md`) were rerun and matched the committed findings.
 
+### Full-stack comparison of the `rfid` prompt (Q5, 2026-10-09)
+
+Stack: `start_all_apps_single_2.0.sh`. `node src/fullstack.js apply --scenario single-auth-prompt-rfid --language en` published `AuthCtrlr` (`Enabled: true`, `rfid`, `AuthorizationTimeOut: 0`), `TariffCostCtrlr`, and a cleared `tariffs`; then evsim `plugin` on `kempower/1/2/evsim/run`.
+
+| Field | Real sessmgr session | Synthetic before the fix | Effect |
+| --- | --- | --- | --- |
+| `stopAvailable` | `true` | unset | Panel-ui `buttons.service.ts`, `SINGLE` on page `ready`: `true` shows `STOP` bottom right, unset shows the instructions button bottom left. Real difference, fixed |
+| `chargingState` | `EVDetected` (stays there while `authorizedToPrecharge: false`) | `CableDetected` | None: the prompt replaces the progress column, and the prompt area was pixel-identical |
+| `cableIsLocked` | `true` | `false` | None visible |
+| `simulated` | `true` (evsim) | unset | `Demo mode - Simulation` label; expected, as in the `single-charging` comparison |
+
+Sessmgr sets `stopAvailable = active && (!chargingEndTime \|\| isCharging)` (`chargingstop.ts:87`), so it is `true` in every pre-charge state. `configurePreparingState()` in `src/scenario.js` now publishes it, and the pre-charge test checks it. The earlier session-field comparison of the pre-charge states (2026-10-02) did not include this field.
+
+| Capture | Differing decoded pixels | Bounding box | Cause |
+| --- | --- | --- | --- |
+| Before the fix | 63086 | x 0-1023, y 475-599 | Soft buttons: instructions button versus `STOP`, plus the demo label |
+| After the fix | 2501 | x 374-649, y 570-589 | Only the `Demo mode - Simulation` label |
+
+The animated RFID logo happened to be in the same frame in both captures. The `en` findings stayed at 0. The fix changes the bottom-right button in every scenario built on `configurePreparingState()`: the 4 pre-charge states, the 9 prompts, and the 7 overlays (the soft buttons stay visible above the overlay). Their 25-language matrices are rerun in Q5b.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -752,7 +772,8 @@ State on 2026-10-09: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-08 | Work queue Q1: authorize-to-stop occlusion fix | Only background images hide the content under a popup; both authorize-to-stop `en` captures 0 findings | `19c24b5` |
 | 2026-10-08 | Work queue Q2: regression for the occlusion fix | 34 captures, no findings file changed | `8f4995b` |
 | 2026-10-08 | Work queue Q3: authorize-to-stop in 25 languages | 0 findings in all 50 after ignoring image contacts behind the popup panel; 160 regression captures unchanged | `a56694e` |
-| 2026-10-09 | Work queue Q4: authorize-to-stop documentation | "Authorize-to-stop scenarios" section; priority row 10 updated | See git log |
+| 2026-10-09 | Work queue Q4: authorize-to-stop documentation | "Authorize-to-stop scenarios" section; priority row 10 updated | `63cde60` |
+| 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -792,7 +813,8 @@ Rules for every step:
 | Q2 | Regression for the `isFullyCovered` change: one `en` capture per other scenario (34 scenarios, loop `npm run analyze:matrix -- --scenario <name> --language en`), then `git diff findings/` | Only `en` sections change, and only by dropping elements that a background image really covers; review every change visually | Done 2026-10-08: 33 scenarios in `en` plus `reference-charging` in `hu` (its only language); `git diff findings/` empty, so the change affects only the authorize-to-stop popup |
 | Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Done 2026-10-08: 0 findings in all 50 (`sk`, `cs`: one ignored minor overflow on the charging heading). Needed a second detector fix, see "Authorize-to-stop scenarios" |
 | Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Done 2026-10-09: section written with both detector changes and worked examples; priority row 10 updated |
-| Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Open |
+| Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Done 2026-10-09: found missing `stopAvailable: true` (instructions button instead of `STOP`), fixed; afterwards only the evsim demo label differs. Config restored. See "Full-stack comparison of the `rfid` prompt" |
+| Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
