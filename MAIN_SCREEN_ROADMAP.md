@@ -663,6 +663,27 @@ Sessmgr sets `stopAvailable = active && (!chargingEndTime \|\| isCharging)` (`ch
 
 The animated RFID logo happened to be in the same frame in both captures. The `en` findings stayed at 0. The fix changes the bottom-right button in every scenario built on `configurePreparingState()`: the 4 pre-charge states, the 9 prompts, and the 7 overlays (the soft buttons stay visible above the overlay). Their 25-language matrices are rerun in Q5b.
 
+#### Rerun with `STOP` (Q5b, 2026-10-09)
+
+All 500 captures passed. The broker's retained config was backed up before and restored after, because the local single stack was still running.
+
+| Scenarios | Findings change |
+| --- | --- |
+| 19 of 20 | None; `git diff findings/` empty |
+| `single-auth-prompt-mobile-emv` | +1 in every language: `STOP` (`СТОП`, `STOPP`, ...) touches `image_auth_bank_card.png`, 282 to 2383 painted pixels |
+
+Why only this variant: without the mobile image, the bank-card image is centered further right. Its box ends at x 835 instead of 732, so it now reaches under the `S` of `STOP` (x 787 onward).
+
+| Question | Work | Result |
+| --- | --- | --- |
+| What image pixels lie under the `S`? | `image_auth_bank_card.png` at image x 470-516, y 351-399 | All RGB 255, alpha 255: opaque white |
+| Does the white-padding rule exclude them? | The rule needs four identical white corners | No: the left corners are the grey terminal pillar |
+| What is painted between the image and `STOP`? | `button_bottom_right.png` (z-index 10000) at button x 286-333, y 55-103 | Alpha 255, RGB 253 to 255: opaque |
+| Is anything visible? | Annotated `en` capture | No: black `STOP` on the white button, as in `single-auth-prompt-emv` |
+| Verdict | | False positive: the touched image pixels are hidden by an opaque image painted between them and the text |
+
+`isCoveredAt()` handles only covers in front of the text. A cover between the image and the text is a different case; the fix is queued as Q5c.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -773,7 +794,8 @@ State on 2026-10-09: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-08 | Work queue Q2: regression for the occlusion fix | 34 captures, no findings file changed | `8f4995b` |
 | 2026-10-08 | Work queue Q3: authorize-to-stop in 25 languages | 0 findings in all 50 after ignoring image contacts behind the popup panel; 160 regression captures unchanged | `a56694e` |
 | 2026-10-09 | Work queue Q4: authorize-to-stop documentation | "Authorize-to-stop scenarios" section; priority row 10 updated | `63cde60` |
-| 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | See git log |
+| 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | `6c72118` |
+| 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5c | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -814,7 +836,8 @@ Rules for every step:
 | Q3 | Both authorize-to-stop scenarios in all 25 languages (50 captures) | Flagged languages reviewed visually and classified | Done 2026-10-08: 0 findings in all 50 (`sk`, `cs`: one ignored minor overflow on the charging heading). Needed a second detector fix, see "Authorize-to-stop scenarios" |
 | Q4 | Write the "Authorize-to-stop scenarios" evidence section (scenarios, inputs, findings, detector fix), update the priority table row 10 | Documentation matches the findings files | Done 2026-10-09: section written with both detector changes and worked examples; priority row 10 updated |
 | Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Done 2026-10-09: found missing `stopAvailable: true` (instructions button instead of `STOP`), fixed; afterwards only the evsim demo label differs. Config restored. See "Full-stack comparison of the `rfid` prompt" |
-| Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Open |
+| Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Done 2026-10-09: 19 scenarios unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP`/bank-card contact in every language (see "Rerun with `STOP`") |
+| Q5c | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions. Then rerun `single-auth-prompt-mobile-emv` in 25 languages and the 160 `text-icon-intersection` captures | The 25 false contacts are gone; no other findings file changes | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |

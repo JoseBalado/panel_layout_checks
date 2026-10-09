@@ -5,57 +5,70 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:en:start -->
 ## `en`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-en.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-en.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-en-annotated.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->
 ## `fi`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fi.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-fi.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fi-annotated.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
 ## `no`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-no.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-no.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-no.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-no-annotated.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
 ## `se`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-se.png)
+- `text-icon-intersection`: text `STOPP` and image `image_auth_bank_card.png` (visible image contact: 2383 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-se.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-se-annotated.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
 ## `de`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-de.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-de.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-de-annotated.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
 ## `it`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-it.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-it.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-it-annotated.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
 ## `fr`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Carte bancaire`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fr-annotated.png)
 <!-- language:fr:end -->
@@ -63,9 +76,10 @@ No automatic findings.
 <!-- language:es:start -->
 ## `es`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Tarjeta del banco`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-es.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-es-annotated.png)
 <!-- language:es:end -->
@@ -73,17 +87,20 @@ No automatic findings.
 <!-- language:nl:start -->
 ## `nl`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-nl.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-nl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-nl-annotated.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
 ## `ru`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Банковская карта`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-ru.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ru-annotated.png)
 <!-- language:ru:end -->
@@ -91,25 +108,30 @@ No automatic findings.
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-bg.png)
+- `text-icon-intersection`: text `СТОП` and image `image_auth_bank_card.png` (visible image contact: 282 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-bg.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-bg-annotated.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
 ## `lt`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lt.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-lt.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lt-annotated.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
 ## `pl`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Karta płatnicza`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-pl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-pl-annotated.png)
 <!-- language:pl:end -->
@@ -117,41 +139,50 @@ No automatic findings.
 <!-- language:ro:start -->
 ## `ro`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-ro.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ro.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-ro.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ro-annotated.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
 ## `hu`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-hu.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-hu.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-hu-annotated.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
 ## `lb`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lb.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lb-annotated.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
 ## `da`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-da.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-da.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-da.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-da-annotated.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
 ## `ca`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Targeta bancària`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ca-annotated.png)
 <!-- language:ca:end -->
@@ -159,17 +190,20 @@ No automatic findings.
 <!-- language:is:start -->
 ## `is`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-is.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-is.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-is-annotated.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Platobná karta`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-sk.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-sk-annotated.png)
 <!-- language:sk:end -->
@@ -177,25 +211,30 @@ No automatic findings.
 <!-- language:et:start -->
 ## `et`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-et.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-et.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-et.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-et-annotated.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
 ## `lv`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lv.png)
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-lv.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lv-annotated.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
 ## `sl`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Bančna kartica`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-sl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-sl-annotated.png)
 <!-- language:sl:end -->
@@ -203,9 +242,10 @@ No automatic findings.
 <!-- language:hr:start -->
 ## `hr`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Bankovna kartica`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-hr.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-hr-annotated.png)
 <!-- language:hr:end -->
@@ -213,9 +253,10 @@ No automatic findings.
 <!-- language:cs:start -->
 ## `cs`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Bankovní karta`
+- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-cs.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-cs-annotated.png)
 <!-- language:cs:end -->
