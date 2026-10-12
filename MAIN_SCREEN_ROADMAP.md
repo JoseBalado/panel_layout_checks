@@ -684,6 +684,48 @@ Why only this variant: without the mobile image, the bank-card image is centered
 
 `isCoveredAt()` handles only covers in front of the text. A cover between the image and the text is a different case; the fix is queued as Q5d.
 
+#### Detector change: opaque image between the touched image and the text (Q5d, 2026-10-12)
+
+Decision (user, 2026-10-12): any image counts as a cover, not only soft-button images, but checked pixel by pixel and only when it is painted between the touched image and the text.
+
+| Option | Rule | Upside | Risk |
+| --- | --- | --- | --- |
+| A (chosen) | Any image painted above the touched image and below the text whose pixel at that point is opaque (alpha >= 200) | Matches what is painted on screen; works for future popups and buttons | Wider than B |
+| B | Only soft-button images (`button_bottom_*`) | Cannot hide anything else | Every new cover needs its own rule |
+
+Why A does not repeat the Q1 problem:
+
+| Q1 (rejected) | Q5d (chosen) |
+| --- | --- |
+| Any opaque image in front of a text dropped the whole text element as fully covered | Only single image pixels of one contact are skipped |
+| Text hidden behind an image vanished from the report | A cover in front of the text never counts; the contact stays reported |
+| Text's contact with the cover itself was lost | The text's contact with the cover is still checked as its own pair |
+
+Rule in `isHiddenBetween()` (`src/layout.js`), applied to every contact pixel in `inspectPaintedImagePixels()` next to `isCoveredAt()`:
+
+| Check | How |
+| --- | --- |
+| 1. Which images are above the touched image at this pixel? | `elementsFromPoint(x, y)`: images listed before the touched image |
+| 2. Is the candidate opaque there? | Element and ancestors at opacity 1, image alpha at the pixel >= 200 |
+| 3. Is the cover below the text? | At the nearest point inside the text's line boxes (shared `nearestPointInside()`), the cover must come after the text in `elementsFromPoint`, not before |
+| 4. Verdict | All three true: the pixel is hidden, not counted |
+
+Worked example, `STOP` on `button_bottom_right.png` over `image_auth_bank_card.png` (`single-auth-prompt-mobile-emv` `en`, numbers from the Q5b table above):
+
+| Question | Work | Result |
+| --- | --- | --- |
+| Contact pixel under the `S` | Bank-card image x 470-516, y 351-399 | Opaque white bank-card pixel, counted before Q5d |
+| Images above the bank card at that pixel | `elementsFromPoint`: soft-button `img`, then the bank card | Candidate: `button_bottom_right.png` |
+| Opaque? | Button pixel x 286-333, y 55-103: alpha 255 | Yes |
+| Below the text? | Inside the `STOP` line box: `STOP` text, then the button image | Yes |
+| Result | Pixel skipped; all contact pixels are hidden the same way | 1397 painted pixels become 0: no finding |
+
+| Check | Result |
+| --- | --- |
+| Tests | 61 pass. New case with three rows: opaque cover between (ignored), translucent cover between (reported), opaque cover in front of the text (reported). It fails on the old detector |
+| `single-auth-prompt-mobile-emv` `en` | 0 findings; the `STOP`/bank-card contact is gone. One ignored minor overflow: the heading descender spill predicted in Q5c |
+| Other languages and scenarios | Rerun in Q5e together with Q5c |
+
 #### Detector change: glyph ink sits on the baseline (Q5c, 2026-10-09)
 
 The visual review of the Q5b captures found descenders cut off at the bottom of the bank-card label (fixed 30 px box, `overflow: hidden`, `line-height: 100%`): `Tarjeta` in `es`, `Targeta` in `ca`, and `Pangakaart` in `et`. The detector reported nothing for `et`, and for `es` and `ca` only the horizontal ellipsis.
@@ -801,7 +843,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-09: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"). All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5d are done. Next: Q5e, the full rerun for the Q5c and Q5d detector changes. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -823,7 +865,8 @@ State on 2026-10-09: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-09 | Work queue Q4: authorize-to-stop documentation | "Authorize-to-stop scenarios" section; priority row 10 updated | `63cde60` |
 | 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | `6c72118` |
 | 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5d | `e315657` |
-| 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | See git log |
+| 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | `5a611e7` |
+| 2026-10-12 | Work queue Q5d: opaque image between the touched image and the text | Any opaque image painted between hides the contact pixel; `single-auth-prompt-mobile-emv` `en` false `STOP` contact gone | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -866,7 +909,7 @@ Rules for every step:
 | Q5 | Full stack 5e, part 1: `start_all_apps_single_2.0.sh`, backup, `rfid` prompt compared in `en` | Differences explained (exclude the animated RFID logo); restore | Done 2026-10-09: found missing `stopAvailable: true` (instructions button instead of `STOP`), fixed; afterwards only the evsim demo label differs. Config restored. See "Full-stack comparison of the `rfid` prompt" |
 | Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Done 2026-10-09: 19 scenarios unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP`/bank-card contact in every language (see "Rerun with `STOP`"); fix queued as Q5d |
 | Q5c | Detector: place glyph ink on the font baseline and measure each wrapped line from its own text | Clipped `g`/`j` descenders found in the Q5b review are reported; tests fail on the old detector | Done 2026-10-09: 60 tests; `et` `Pangakaart` now flagged; findings rerun in Q5e (see "Detector change: glyph ink sits on the baseline") |
-| Q5d | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions | Test covers the case; the `single-auth-prompt-mobile-emv` `en` contact is gone | Open; needs the user's decision |
+| Q5d | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions | Test covers the case; the `single-auth-prompt-mobile-emv` `en` contact is gone | Done 2026-10-12: user chose any opaque image, per pixel, only between image and text; 61 tests; `en` 0 findings (see "Detector change: opaque image between the touched image and the text") |
 | Q5e | Rerun every scenario in every captured language (36 scenarios, 876 captures) for Q5c and Q5d | `git diff findings/`: new descender clippings as predicted, the 25 false `STOP` contacts gone, every other change explained and reviewed visually | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |

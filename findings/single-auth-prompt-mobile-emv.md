@@ -5,11 +5,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:en:start -->
 ## `en`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-en.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-en-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-en.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->

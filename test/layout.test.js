@@ -185,6 +185,55 @@ test('keeps image contacts of overflowing ink in front of an opaque sibling', as
     }
 });
 
+test('ignores image contacts hidden by an opaque image painted between the image and the text', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        const [black, white, translucent] = await page.evaluate(() =>
+            ['#000', '#fff', 'rgba(255, 255, 255, 0.4)'].map((color) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2;
+                canvas.height = 2;
+                const context = canvas.getContext('2d');
+                context.fillStyle = color;
+                context.fillRect(0, 0, 2, 2);
+                return canvas.toDataURL();
+            })
+        );
+        const row = (name, top, cover, coverInFront) => {
+            const image = `<img id="${name}-image" src="${black}" style="left: 0; top: ${top}px; width: 200px; height: 40px;">`;
+            const button = `<img id="${name}-button" src="${cover}" style="left: 100px; top: ${top - 10}px; width: 150px; height: 60px;">`;
+            const text = `<div id="${name}-text" style="left: 110px; top: ${top + 5}px;">STOP</div>`;
+            return coverInFront ? image + text + button : image + button + text;
+        };
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; }
+                div { font: 24px sans-serif; white-space: nowrap; }
+            </style>
+            ${row('between', 20, white, false)}
+            ${row('translucent', 120, translucent, false)}
+            ${row('front', 220, white, true)}
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const locatorPairs = report.findings
+            .filter(({ type }) => type === 'text-icon-intersection')
+            .map(({ elementIds }) => elementIds.map(locatorOf))
+            .filter(([, icon]) => icon.endsWith('-image'));
+
+        assert.deepEqual(locatorPairs, [
+            ['#translucent-text', '#translucent-image'],
+            ['#front-text', '#front-image'],
+        ]);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

@@ -104,9 +104,24 @@ export function measureLayout() {
         if (covers.length === 0) {
             return false;
         }
-        // Ink outside the element's line boxes is never hit, so paint order is read at the nearest point inside one.
-        let insideX;
-        let insideY;
+        const inside = nearestPointInside(element, x, y);
+        if (!inside) {
+            return false;
+        }
+        for (const candidate of document.elementsFromPoint(inside.x, inside.y)) {
+            if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
+                return false;
+            }
+            if (covers.includes(candidate)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Ink outside the element's line boxes is never hit, so paint order is read at the nearest point inside one.
+    function nearestPointInside(element, x, y) {
+        let nearest;
         let nearestDistance = Infinity;
         for (const box of element.getClientRects()) {
             if (box.width < 1 || box.height < 1) {
@@ -116,21 +131,39 @@ export function measureLayout() {
             const boxY = Math.min(Math.max(y, box.top + 0.5), box.bottom - 0.5);
             const distance = Math.hypot(boxX - x, boxY - y);
             if (distance < nearestDistance) {
-                [insideX, insideY, nearestDistance] = [boxX, boxY, distance];
+                [nearest, nearestDistance] = [{ x: boxX, y: boxY }, distance];
             }
         }
-        if (insideX === undefined) {
+        return nearest;
+    }
+
+    // An opaque image painted above the touched image and below the text, such as a soft button, hides the contact.
+    function isHiddenBetween(image, textElement, x, y) {
+        const stack = document.elementsFromPoint(x, y);
+        const covers = stack
+            .slice(0, Math.max(stack.indexOf(image), 0))
+            .filter(
+                (candidate) =>
+                    candidate instanceof HTMLImageElement &&
+                    isFullyOpaque(candidate) &&
+                    readImageAlpha(candidate, x, y) >= hidingAlphaThreshold
+            );
+        if (covers.length === 0) {
             return false;
         }
-        for (const candidate of document.elementsFromPoint(insideX, insideY)) {
-            if (candidate === element || element.contains(candidate) || candidate.contains(element)) {
-                return false;
-            }
-            if (covers.includes(candidate)) {
-                return true;
-            }
+        const inside = nearestPointInside(textElement, x, y);
+        if (!inside) {
+            return false;
         }
-        return false;
+        const insideStack = document.elementsFromPoint(inside.x, inside.y);
+        const textIndex = insideStack.findIndex(
+            (candidate) => candidate === textElement || textElement.contains(candidate)
+        );
+        return (
+            textIndex >= 0 &&
+            !insideStack.slice(0, textIndex).some((candidate) => covers.includes(candidate)) &&
+            insideStack.slice(textIndex + 1).some((candidate) => covers.includes(candidate))
+        );
     }
 
     function createLocator(element) {
@@ -421,7 +454,8 @@ export function measureLayout() {
                         imageAlpha > 0 &&
                         !matchesBackground &&
                         // A contact behind an opaque cover, such as a popup panel, is not visible.
-                        !isCoveredAt(textElement, imageBounds.left + column + 0.5, imageBounds.top + row + 0.5)
+                        !isCoveredAt(textElement, imageBounds.left + column + 0.5, imageBounds.top + row + 0.5) &&
+                        !isHiddenBetween(element, textElement, imageBounds.left + column + 0.5, imageBounds.top + row + 0.5)
                     ) {
                         paintedPixelCount += 1;
                         maxAlpha = Math.max(maxAlpha, imageAlpha);
