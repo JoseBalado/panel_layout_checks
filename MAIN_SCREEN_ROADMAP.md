@@ -906,6 +906,58 @@ User verdicts 2026-10-12 on the "Needs a look" rows:
 
 Open: the allow-list option (report every front/back image pair not on a reviewed list) would separate the bug from the intended RFID case; geometry alone cannot.
 
+#### Plan: `image-overlap` finding with an allow list (Q5j, Q5k)
+
+User decisions 2026-10-12:
+
+| Question | Decision |
+| --- | --- |
+| Progress bar over the plug cable | Report it (not on the allow list) |
+| Also check the position of allowed pairs? | No: only which images overlap. A position check would catch only an allowed pair overlapping in the wrong place |
+| Finding type or opt-in? | Finding type, with a full rerun of all 876 captures in its own session (Q5k, about 1.5 hours) |
+
+Rules:
+
+| Rule | How |
+| --- | --- |
+| Allow list | New `image-overlap-allowlist.json` in the repo root: entries `{ "front": "<file glob>", "back": "<file glob>", "reason": "..." }`; matched on the file name (`path.basename` of `src`); `*` matches any characters |
+| Visible only | Report a pair only when `contrastingPixelCount` > 8 (`paintedPixelTolerance`); white-on-white pairs need no entry |
+| Unknown order | A pair with only `unorderedPixelCount` matches an entry in either direction; count contrasting pixels for it too (the colour difference does not depend on the order) |
+| Reported | Every pair not matched: type `image-overlap`, `elementIds` [front, back], `bounds`, `pixelCount`, `contrastingPixelCount`. Images that are not in `elements` (decorative) are added like the `cover-N` entries |
+| Allowed pairs | Go to `ignoredFindings` with `ignoredReason: allowed-image-pair`, so the Markdown shows a count only |
+| Output | Findings Markdown line, for example ``- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)``; annotated PNG box. `IMAGE_OVERLAPS=1` and `output/image-overlaps/` are removed |
+| Allow list in the browser | `measureLayout` runs in the page, so `screenshot.js` reads the JSON and passes it as an option |
+
+Allow list, from the Q5i results and the user's verdicts:
+
+| Front | Back | Reason |
+| --- | --- | --- |
+| `icon_help.png` | `toolbar_top_*.png` | Icon on its toolbar button |
+| `icon_language.png` | `toolbar_top_*.png` | Icon on its toolbar button |
+| `button_bottom_icon_arrows_*.png` | `button_bottom_*.png` | Arrows on their soft button |
+| `button_bottom_right.png` | `image_auth_rfid.png` | User: looks fine |
+| `direction_anim_0*.png` | `image_auth_rfid.png` | Animation frame on its base image |
+| `direction_anim_0*.png` | `notif_image_rfid.png` | Animation frame on its base image |
+| `notif_image_rfid_logo_0*.png` | `notif_image_rfid.png` | The tag's circle is the logo slot (`ReadingTag`) |
+| `notif_image_rfid_logo_0*.png` | `notif_image_user_rfid.png` | The tag's circle is the logo slot (authorize-to-stop RFID) |
+| `notif_image_user_rfid_progress_0*.png` | `notif_image_user_rfid.png` | Progress frame on its base image |
+| `notif_image_ev_progress_0*.png` | `notif_image_ev.png` | Progress frame on its base image |
+| `progress_focus_0*.png` | `progress_step_0*.png` | Focus frame on its progress step |
+| `notif_image_ev.png` | `image_auth_rfid.png` | `CheckingEV` overlay has a transparent background (known, step 5c) |
+| `image_ready_unplug_plug_*.png` | `image_ready_unplug_car.png` | Plug drawn into the car |
+
+Not listed, so reported: `notif_image_rfid_logo_0*` over `notif_image_user_bankcard.png` (bug), `progress_step_0*` over `image_hold_plug_ccs2.png` and `image_charging_ccs2.png` (cosmetic, user: report).
+
+Expected effect of the Q5k rerun:
+
+| Scenario | Languages | Change |
+| --- | --- | --- |
+| `single-auth-to-stop-emv` | 25 | +1 `image-overlap` (Visa/RFID) |
+| `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing` | 25 each | +1 `image-overlap` (progress bar over the plug) |
+| All others | All | Only an `Ignored by rule` count for `allowed-image-pair` |
+
+About 125 new findings. Any other new `image-overlap` (for example another animation frame or plug type) is reviewed and either added to the list or kept.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -996,7 +1048,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f and Q5i are done. Q5i left a user decision (classify the "Needs a look" rows in "Image-over-image experiment results" and decide drop, opt-in aid, or finding type). Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f and Q5i are done. The user classified the Q5i pairs and chose an `image-overlap` finding type with an allow list (see "Plan: `image-overlap` finding with an allow list"). Next: Q5j (implement, `en` check), then Q5k (full rerun, about 1.5 hours, its own session), then Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1071,6 +1123,8 @@ Rules for every step:
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
 | Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Done 2026-10-12: found, but 1 bug among 117 pairs (mostly intended icon and animation layers); kept off by default (`IMAGE_OVERLAPS=1`), user to classify (see "Image-over-image experiment results") |
+| Q5j | Implement the `image-overlap` finding with the allow list (see "Plan: `image-overlap` finding with an allow list"): allow-list JSON, matching with `*` and either direction for unknown order, contrasting-pixel threshold, finding and ignored entries, findings Markdown, annotation, tests; remove the `IMAGE_OVERLAPS` switch. Check on the 36 `en` captures (`hu` for `reference-charging`) | `npm test` passes; in `git diff findings/` the only new findings are `single-auth-to-stop-emv` and the 4 progress-bar scenarios; every other change explained. Measure the extra time per capture | Next |
+| Q5k | Full rerun, all 36 scenarios in every captured language (876 captures, about 1.5 hours) | `git diff findings/` matches "Expected effect of the Q5k rerun"; every other new `image-overlap` reviewed and either listed or kept | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
