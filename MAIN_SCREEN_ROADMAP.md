@@ -838,7 +838,25 @@ Worked example, `single-charging`:
 
 Observation for the user's review, not yet classified: `СТОП` in `bg` uses a different font in `single-charging` and `single-auth-prompt-rfid-emv`, the two sheets checked so far.
 
-User feedback 2026-10-12: interesting and worth keeping as an option, but not faster. Every component on a sheet still needs its own look, so the review effort is about the same as for the individual PNGs. Review continues as before, with the annotated and clean PNGs; Q5g to Q5i are optional and not scheduled.
+User feedback 2026-10-12: interesting and worth keeping as an option, but not faster. Every component on a sheet still needs its own look, so the review effort is about the same as for the individual PNGs. Review continues as before, with the annotated and clean PNGs; Q5g and Q5h are optional and not scheduled.
+
+#### Plan: image-over-image experiment (Q5i, scheduled 2026-10-12 before Q6)
+
+Why: the detector compares text with images only. The authorize-to-stop Visa/RFID overlap was found by eye. User decision 2026-10-12: try an image-over-image check before Q6, without affecting the existing results.
+
+| Rule | How |
+| --- | --- |
+| Isolated | New function in `src/layout.js`, run only when asked (flag or environment variable in `src/screenshot.js`). Output goes to its own JSON file, not to `findings/` or the annotated PNG |
+| Candidates | Visible `img` elements with opaque pixels; background images (class `background`, `_bgr` in the source, as in Q1) are skipped because they cover on purpose |
+| Overlap | Pixels where two candidate images both have alpha >= 200; the one in front decided by `elementsFromPoint`. Report the pair, pixel count, and bounding box |
+| Scope | One capture per scenario: `en` for 35 scenarios, `hu` for `reference-charging`. Image positions do not depend on the language |
+| Regression | The same captures rewrite their `en` findings sections; `git diff findings/` must stay empty and `npm test` must pass |
+
+| Outcome | Next |
+| --- | --- |
+| Finds the Visa/RFID overlap, few other pairs | User classifies every pair; then decide whether it becomes a finding type (which needs a full rerun) |
+| Many intended layers (animations, icons on buttons) | Record the noise, keep it off, or narrow the rule with the user |
+| Misses the Visa/RFID overlap | Find out why before changing anything else |
 
 ## Single-ended evidence
 
@@ -930,7 +948,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f are done. Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g to Q5i are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f are done. Next: Q5i, the image-over-image experiment (see "Plan: image-over-image experiment"), then Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1003,7 +1021,7 @@ Rules for every step:
 | Q5f | Language review sheets: per scenario the clean reference plus every region that differs by language, cropped from all languages (`npm run review:sheets`) | One sheet per scenario; language-independent problems such as the Visa/RFID overlap visible in the reference | Done 2026-10-12: 36 sheets, 67 tests (see "Language review sheets"). Kept as an option; user found it not faster than the individual PNGs |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
-| Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise | Optional, not scheduled (2026-10-12) |
+| Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Next, before Q6 (user, 2026-10-12); see "Plan: image-over-image experiment" |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
