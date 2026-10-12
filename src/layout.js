@@ -1,4 +1,4 @@
-export function measureLayout() {
+export function measureLayout(options = {}) {
     const overflowTolerance = 1;
     const intersectionTolerance = 1;
     const paintedPixelTolerance = 8;
@@ -624,6 +624,10 @@ export function measureLayout() {
     const coverElements = [];
 
     function readImageAlpha(image, x, y) {
+        return readImagePixel(image, x, y)?.[3];
+    }
+
+    function readImagePixel(image, x, y) {
         if (!alphaReaders.has(image)) {
             let reader = () => undefined;
             if (image.complete && image.naturalWidth) {
@@ -641,7 +645,7 @@ export function measureLayout() {
                         const column = Math.floor(pointX - bounds.left);
                         const row = Math.floor(pointY - bounds.top);
                         return column >= 0 && column < width && row >= 0 && row < height
-                            ? pixels[(row * width + column) * 4 + 3]
+                            ? pixels.subarray((row * width + column) * 4, (row * width + column) * 4 + 4)
                             : undefined;
                     };
                 } catch {
@@ -774,7 +778,97 @@ export function measureLayout() {
         }
     }
 
-    return { elements: [...textElements, ...iconElements, ...coverElements], findings, ignoredFindings };
+    // Experiment (Q5i): opaque pixels of one content image painted over opaque pixels of another.
+    function measureImageOverlaps() {
+        const images = [...document.querySelectorAll('img')].filter(
+            (image) => !isBackgroundImage(image) && image.complete && image.naturalWidth && isVisible(image)
+        );
+        const describe = (image) => ({
+            locator: createLocator(image),
+            source: image.getAttribute('src'),
+            bounds: boundsOf(image.getBoundingClientRect()),
+        });
+        const pairs = new Map();
+        const record = (front, back, x, y, unordered) => {
+            const key = `${images.indexOf(front)}:${images.indexOf(back)}`;
+            if (!pairs.has(key)) {
+                pairs.set(key, {
+                    front: describe(front),
+                    back: describe(back),
+                    pixelCount: 0,
+                    contrastingPixelCount: 0,
+                    unorderedPixelCount: 0,
+                    left: x,
+                    top: y,
+                    right: x + 1,
+                    bottom: y + 1,
+                });
+            }
+            const pair = pairs.get(key);
+            pair[unordered ? 'unorderedPixelCount' : 'pixelCount'] += 1;
+            const frontPixel = readImagePixel(front, x + 0.5, y + 0.5);
+            const backPixel = readImagePixel(back, x + 0.5, y + 0.5);
+            // White on white hides nothing; only a color change shows that the back image lost visible content.
+            if (!unordered && [0, 1, 2].some((channel) => Math.abs(frontPixel[channel] - backPixel[channel]) > shadowContrastLimit)) {
+                pair.contrastingPixelCount += 1;
+            }
+            pair.left = Math.min(pair.left, x);
+            pair.top = Math.min(pair.top, y);
+            pair.right = Math.max(pair.right, x + 1);
+            pair.bottom = Math.max(pair.bottom, y + 1);
+        };
+        const isOpaqueAt = (image, x, y) => readImageAlpha(image, x, y) >= hidingAlphaThreshold;
+        const counted = new Set();
+        for (const [index, first] of images.entries()) {
+            for (const second of images.slice(index + 1)) {
+                const overlap = intersection(first.getBoundingClientRect(), second.getBoundingClientRect());
+                if (!overlap) {
+                    continue;
+                }
+                for (let y = Math.floor(overlap.top); y < overlap.bottom; y += 1) {
+                    for (let x = Math.floor(overlap.left); x < overlap.right; x += 1) {
+                        const key = `${x},${y}`;
+                        if (counted.has(key) || !isOpaqueAt(first, x + 0.5, y + 0.5) || !isOpaqueAt(second, x + 0.5, y + 0.5)) {
+                            continue;
+                        }
+                        counted.add(key);
+                        const stack = document.elementsFromPoint(x + 0.5, y + 0.5);
+                        // elementsFromPoint skips pointer-events: none, so paint order is unknown; count, never drop.
+                        if (!stack.includes(first) || !stack.includes(second)) {
+                            record(first, second, x, y, true);
+                            continue;
+                        }
+                        const opaque = [];
+                        for (const candidate of stack) {
+                            if (images.includes(candidate) && isOpaqueAt(candidate, x + 0.5, y + 0.5)) {
+                                opaque.push(candidate);
+                                if (opaque.length === 2) {
+                                    break;
+                                }
+                            } else if (isCoverAt(candidate, x + 0.5, y + 0.5)) {
+                                break;
+                            }
+                        }
+                        if (opaque.length === 2) {
+                            record(opaque[0], opaque[1], x, y, false);
+                        }
+                    }
+                }
+            }
+        }
+        return [...pairs.values()].map(({ left, top, right, bottom, ...pair }, index) => ({
+            id: `image-overlap-${index + 1}`,
+            ...pair,
+            bounds: boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left }),
+        }));
+    }
+
+    return {
+        elements: [...textElements, ...iconElements, ...coverElements],
+        findings,
+        ignoredFindings,
+        ...(options.imageOverlaps && { imageOverlaps: measureImageOverlaps() }),
+    };
 }
 
 export function drawLayoutAnnotations(findings) {

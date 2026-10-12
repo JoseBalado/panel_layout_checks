@@ -234,6 +234,73 @@ test('ignores image contacts hidden by an opaque image painted between the image
     }
 });
 
+test('reports opaque image-over-image pixels only when asked, excluding backgrounds and covered pixels', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        const [black, white, transparent] = await page.evaluate(() =>
+            ['#000', '#fff', 'rgba(0, 0, 0, 0)'].map((color) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 2;
+                canvas.height = 2;
+                const context = canvas.getContext('2d');
+                context.fillStyle = color;
+                context.fillRect(0, 0, 2, 2);
+                return canvas.toDataURL();
+            })
+        );
+        const pair = (name, top, frontSource, frontClass = '') =>
+            `<img id="${name}-back" src="${black}" style="left: 0; top: ${top}px; width: 100px; height: 40px;">` +
+            `<img id="${name}-front" class="${frontClass}" src="${frontSource}" style="left: 80px; top: ${top}px; width: 40px; height: 40px;">`;
+        await page.setContent(`
+            <style>img, div { position: absolute; }</style>
+            ${pair('opaque', 0, white)}
+            ${pair('transparent', 60, transparent)}
+            ${pair('background', 120, black, 'background')}
+            ${pair('covered', 180, black)}
+            <div style="left: 60px; top: 170px; width: 100px; height: 60px; background: #fff;"></div>
+            ${pair('same-color', 240, black)}
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const withoutOption = await page.evaluate(measureLayout);
+        const report = await page.evaluate(measureLayout, { imageOverlaps: true });
+
+        assert.equal('imageOverlaps' in withoutOption, false);
+        assert.deepEqual(
+            report.imageOverlaps.map(({ front, back, pixelCount, contrastingPixelCount, unorderedPixelCount, bounds }) => ({
+                front: front.locator,
+                back: back.locator,
+                pixelCount,
+                contrastingPixelCount,
+                unorderedPixelCount,
+                bounds: [bounds.left, bounds.top, bounds.width, bounds.height],
+            })),
+            [
+                {
+                    front: '#opaque-front',
+                    back: '#opaque-back',
+                    pixelCount: 800,
+                    contrastingPixelCount: 800,
+                    unorderedPixelCount: 0,
+                    bounds: [80, 0, 20, 40],
+                },
+                {
+                    front: '#same-color-front',
+                    back: '#same-color-back',
+                    pixelCount: 800,
+                    contrastingPixelCount: 0,
+                    unorderedPixelCount: 0,
+                    bounds: [80, 240, 20, 40],
+                },
+            ]
+        );
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

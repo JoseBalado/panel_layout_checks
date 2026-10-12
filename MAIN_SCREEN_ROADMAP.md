@@ -858,6 +858,43 @@ Why: the detector compares text with images only. The authorize-to-stop Visa/RFI
 | Many intended layers (animations, icons on buttons) | Record the noise, keep it off, or narrow the rule with the user |
 | Misses the Visa/RFID overlap | Find out why before changing anything else |
 
+#### Image-over-image experiment results (Q5i, 2026-10-12)
+
+| Item | Implementation |
+| --- | --- |
+| Switch | `IMAGE_OVERLAPS=1` in the environment of `npm run analyze:matrix` or `src/screenshot.js`; without it nothing changes |
+| Code | `measureLayout({ imageOverlaps: true })` runs the nested `measureImageOverlaps()` after all findings, reusing `isVisible`, `isCoverAt`, and the pixel reader |
+| Candidates | Visible, loaded `img` elements that are not background images (decorative toolbar and button images are included) |
+| Per pixel | Both images alpha >= 200; walk `elementsFromPoint` from the top: the first two opaque candidates form the pair (front, back); an opaque cover (opaque background colour or background image) stops the walk |
+| Counts per pair | `pixelCount`; `contrastingPixelCount` (front and back differ by more than 32 in a colour channel, so the back image visibly loses content); `unorderedPixelCount` (an image is missing from `elementsFromPoint` because of `pointer-events: none`, so the order is unknown; counted, never dropped) |
+| Output | `output/image-overlaps/<scenario>-<lang>.json` and, when pairs exist, `<scenario>-<lang>.png` with boxes; nothing in `findings/` or the annotated PNG |
+| Test | 1 new test (68 total): pair only with the option, front decided by paint order, transparent, background, and covered pixels excluded, same colour gives 0 contrasting pixels |
+
+Run: 36 captures (`en`, `hu` for `reference-charging`), twice; `git diff findings/` empty both times.
+
+| Question | Result |
+| --- | --- |
+| Found the Visa/RFID overlap? | Yes: `notif_image_rfid_logo_01.png` over `notif_image_user_bankcard.png` in `single-auth-to-stop-emv`, 5772 px, 4677 contrasting, box x 549, y 176, 78 x 74 |
+| How many pairs? | 117 pairs in 35 captures (`single-maintenance` 0), 36 distinct image pairs |
+| Low noise? | No: 1 known bug among 117 pairs |
+
+Preliminary grouping (my reading of the boxes, not yet classified by the user):
+
+| Group | Pairs | Image pairs (front over back) | Contrasting px | Reading |
+| --- | --- | --- | --- | --- |
+| Icons on toolbars and soft buttons | 75 | `icon_help`/`icon_language` over `toolbar_top_*`; `button_bottom_icon_arrows_*` over `button_bottom_left`/`_right` | 613 to 2056 | Intended layer |
+| Animation frames on their base image | 12 | `direction_anim_01` over `image_auth_rfid`/`notif_image_rfid`; `*_progress_01` over `notif_image_user_rfid`/`notif_image_ev`; `progress_focus_01` over `progress_step_0N`; `notif_image_rfid_logo_01` over `notif_image_rfid` (`single-auth-reading-tag`) | 21 to 2317 | Intended layer |
+| `CheckingEV` overlay over the prompt | 1 | `notif_image_ev` over `image_auth_rfid` | 8558 | Known: transparent overlay background (step 5c) |
+| Unplug illustration | 2 | `image_ready_unplug_plug_ccs2` over `image_ready_unplug_car`, plus the reverse as unordered | 10655 | Intended: plug drawn into the car |
+| White on white | 10 | `button_bottom_right` over `image_charging_ccs2`, `image_hold_plug_ccs2`, `image_auth_bank_card`, the two combined card images; `toolbar_top_left` over `show_button_more` | 0 | Invisible |
+| Unordered only | 8 | Prompt images and `button_bottom_right` (reverse direction of rows above) | 0 (127 to 400 unordered px) | The image has `pointer-events: none`; same pixels as the ordered row |
+| Needs a look | 8 | `button_bottom_right` over `image_auth_rfid` (3 scenarios, 5456 contrasting); `progress_step_0N` over the plug illustration (4 scenarios, 736 to 904: the progress bar's white band covers the cable end); `notif_image_rfid_logo_01` over `notif_image_user_rfid` (`single-auth-to-stop-rfid`) | 736 to 5456 | User to classify |
+| Bug | 1 | `notif_image_rfid_logo_01` over `notif_image_user_bankcard` | 4677 | Visa/RFID overlap |
+
+Why geometry cannot separate the bug: in `single-auth-to-stop-rfid` and `single-auth-reading-tag` the same RFID logo sits at the same pixels over an RFID card image, which looks intended. Only the image identity (logo over a bank card) makes the EMV case wrong. A rule would need a per-pair allow list, which is a review ledger (Q5g) for image pairs.
+
+Status: experiment kept, off by default. Not a finding type. Next decision for the user: classify the "Needs a look" rows, then choose between dropping it, keeping it as an opt-in review aid, or a finding type with an allow list of intended image pairs (needs a full rerun).
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -948,7 +985,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f are done. Next: Q5i, the image-over-image experiment (see "Plan: image-over-image experiment"), then Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f and Q5i are done. Q5i left a user decision (classify the "Needs a look" rows in "Image-over-image experiment results" and decide drop, opt-in aid, or finding type). Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -973,7 +1010,8 @@ State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | `5a611e7` |
 | 2026-10-12 | Work queue Q5d: opaque image between the touched image and the text | Any opaque image painted between hides the contact pixel; `single-auth-prompt-mobile-emv` `en` false `STOP` contact gone | `9084175` |
 | 2026-10-12 | Work queue Q5e: full rerun, 876 captures | 469 to 515 findings; expected changes plus about 55 invisible descender contacts on near-white image pixels, kept reported | `50c3336` |
-| 2026-10-12 | Work queue Q5f: language review sheets | 36 sheets cover all 876 captures, flagged or not; Q5g to Q5i queued | See git log |
+| 2026-10-12 | Work queue Q5f: language review sheets | 36 sheets cover all 876 captures, flagged or not; Q5g to Q5i queued | `5027288` |
+| 2026-10-12 | Work queue Q5i: image-over-image experiment | Visa/RFID overlap found; 117 pairs in 36 `en` captures, mostly intended layers; opt-in only, findings unchanged | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -1021,7 +1059,7 @@ Rules for every step:
 | Q5f | Language review sheets: per scenario the clean reference plus every region that differs by language, cropped from all languages (`npm run review:sheets`) | One sheet per scenario; language-independent problems such as the Visa/RFID overlap visible in the reference | Done 2026-10-12: 36 sheets, 67 tests (see "Language review sheets"). Kept as an option; user found it not faster than the individual PNGs |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
-| Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Next, before Q6 (user, 2026-10-12); see "Plan: image-over-image experiment" |
+| Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Done 2026-10-12: found, but 1 bug among 117 pairs (mostly intended icon and animation layers); kept off by default (`IMAGE_OVERLAPS=1`), user to classify (see "Image-over-image experiment results") |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
