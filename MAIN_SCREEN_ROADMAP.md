@@ -594,7 +594,7 @@ Results, 50 captures:
 
 The `identify_to_stop_charging` text exists in all 25 localization files. The `en` captures show the popup over the charging screen as expected.
 
-Design note, not a finding: the EMV variant always draws the animated RFID logo (`notif_image_rfid_logo_0*.png`) over the bank-card image (`please-auth.component.html`). The detector does not compare images with each other.
+Panel bug, found in the visual review on 2026-10-12 (earlier wrongly called a design note): the EMV variant draws the animated RFID logo (`notif_image_rfid_logo_01/02.png`) over the card logos of `notif_image_user_bankcard.png` in every language. In `please-auth.component.html` the `.animation` div sits inside `.reading-tag` with no `authMethod` condition. The detector does not compare images with each other, so no finding reports it.
 
 #### Detector change 1: background images hide content (Q1)
 
@@ -801,6 +801,43 @@ Worked example, `Reservering av belopp` in `single-auth-prompt-emv` `se` (box y 
 
 Decision 2026-10-12: keep these findings reported and triage them visually. Rejected for now: ignore contact pixels within 32/255 of the colour behind the image, or relax the corner-white check.
 
+Visual review the same day (user): `single-auth-reading-tag` `fr`, `et`, `lb` and the hold text in the 5 EMV prompt variants are fine on screen; the `single-charging` hint above `STOP` in 9 languages is fine (cosmetic, `lt` stays real). The review also found the authorize-to-stop Visa/RFID overlap, which no finding reports. With 1129 PNGs the review needs a way to cover unflagged captures and to remember verdicts: queue steps Q5f to Q5i.
+
+#### Language review sheets (Q5f, 2026-10-12)
+
+Problem: the annotated PNGs show only what the detector finds. The user found two problems by looking at unflagged captures: clipped descenders (a detector bug, Q5c) and the Visa/RFID overlap (outside what the detector checks). Opening all 876 clean captures after every rerun is not practical.
+
+| Kind of problem | Example | Where it shows | Reviewed in |
+| --- | --- | --- | --- |
+| Same in every language | Visa/RFID overlap, missing plug icon, wrong image | Identical in all languages | The clean reference at the top of the sheet: 1 per scenario |
+| Language-dependent | Clipping, overflow, ellipsis, wrapping, fallback font, untranslated text | Only where the text differs | The region crops below it, all languages side by side |
+
+`npm run review:sheets` (`src/review.js`) writes `output/review/<scenario>.png` and `output/review/index.md` from the existing clean captures:
+
+| Step | How |
+| --- | --- |
+| 1. Reference | `en`, or the first captured language if the scenario has no `en` (`reference-charging`: `hu`) |
+| 2. Difference grid | Each language against the reference, pixel by pixel in the browser; an 8 x 8 px cell is marked when any colour channel differs by more than 8. Each cell keeps one bit per differing language |
+| 3. Regions | Marked cells closer than 3 cells (gap up to 16 px) join one region; boxes are padded by 8 px, and overlapping boxes merge (`findRegions()`) |
+| 4. Sheet | Title; clean reference; reference with numbered magenta regions; per region a header and every language crop, grey label when that language equals the reference there (`layoutSheet()`) |
+
+Worked example, `single-charging`:
+
+| Question | Work | Result |
+| --- | --- | --- |
+| What differs from `en`? | 24 languages compared, cells marked | Heading area and the right column (vehicle-limit text, QR hint, `STOP`) |
+| How many regions? | Joined across gaps of up to 16 px, padded 8 px | Region 1 x 24, y 88, 328 x 104 px; region 2 x 632, y 160, 392 x 440 px |
+| Is the battery animation a region? | Battery stripe identical in all captures | No |
+| What does the sheet show? | Region 2 crops of all 25 languages | `lt` `galią` behind the QR (known); `bg` `СТОП` in a fallback serif font, which no finding reports |
+
+| Check | Result |
+| --- | --- |
+| Tests | 67 pass; 6 new in `test/review.test.js` (separate and joined regions, padding, merging, language mask, sheet layout, scaling of wide regions) |
+| Run | 36 sheets in 12 s, 24 MB; 1 to 4 regions per scenario; `reference-charging` 0 (one language) |
+| Spot check | `single-auth-to-stop-emv`: Visa/RFID overlap visible in the clean reference. `single-auth-prompt-rfid-emv`: heading, both card labels, hold text with `STOP`; the animated RFID logo did not form a region |
+
+Observation for the user's review, not yet classified: `СТОП` in `bg` uses a different font in `single-charging` and `single-auth-prompt-rfid-emv`, the two sheets checked so far.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -891,7 +928,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5e are done. Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f are done. Next: the user reviews the Q5f sheets (`output/review/index.md`, regenerate with `npm run review:sheets`), then Q5g, the review ledger. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -915,7 +952,8 @@ State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5d | `e315657` |
 | 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | `5a611e7` |
 | 2026-10-12 | Work queue Q5d: opaque image between the touched image and the text | Any opaque image painted between hides the contact pixel; `single-auth-prompt-mobile-emv` `en` false `STOP` contact gone | `9084175` |
-| 2026-10-12 | Work queue Q5e: full rerun, 876 captures | 469 to 515 findings; expected changes plus about 55 invisible descender contacts on near-white image pixels, kept reported | See git log |
+| 2026-10-12 | Work queue Q5e: full rerun, 876 captures | 469 to 515 findings; expected changes plus about 55 invisible descender contacts on near-white image pixels, kept reported | `50c3336` |
+| 2026-10-12 | Work queue Q5f: language review sheets | 36 sheets cover all 876 captures, flagged or not; Q5g to Q5i queued | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -960,6 +998,10 @@ Rules for every step:
 | Q5c | Detector: place glyph ink on the font baseline and measure each wrapped line from its own text | Clipped `g`/`j` descenders found in the Q5b review are reported; tests fail on the old detector | Done 2026-10-09: 60 tests; `et` `Pangakaart` now flagged; findings rerun in Q5e (see "Detector change: glyph ink sits on the baseline") |
 | Q5d | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions | Test covers the case; the `single-auth-prompt-mobile-emv` `en` contact is gone | Done 2026-10-12: user chose any opaque image, per pixel, only between image and text; 61 tests; `en` 0 findings (see "Detector change: opaque image between the touched image and the text") |
 | Q5e | Rerun every scenario in every captured language (36 scenarios, 876 captures) for Q5c and Q5d | `git diff findings/`: new descender clippings as predicted, the 25 false `STOP` contacts gone, every other change explained and reviewed visually | Done 2026-10-12: 469 to 515 findings; `STOP` contacts gone, `hu`/`et` clippings added; about 55 invisible near-white descender contacts kept reported by decision (see "Full rerun after Q5c and Q5d") |
+| Q5f | Language review sheets: per scenario the clean reference plus every region that differs by language, cropped from all languages (`npm run review:sheets`) | One sheet per scenario; language-independent problems such as the Visa/RFID overlap visible in the reference | Done 2026-10-12: 36 sheets, 67 tests (see "Language review sheets"). User reviews the sheets next |
+| Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Open |
+| Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Open |
+| Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise | Open |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |

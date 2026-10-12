@@ -94,6 +94,22 @@ The clean and annotated screenshots and detailed JSON reports are gitignored. Th
 
 A successful analyzed rerun overwrites the clean PNG for that scenario and language. It writes the annotated PNG only when there are findings and deletes any older annotated PNG otherwise; the findings Markdown then links the clean screenshot.
 
+## Language review sheets
+
+The detector only sees text against images. Problems that look the same in every language (an image over another image, a missing icon) and problems it was never built for (a fallback font) need a human look. To make that possible without opening every PNG:
+
+```bash
+npm run review:sheets                                # every scenario, from the existing clean captures
+npm run review:sheets -- --scenario single-charging  # one scenario
+```
+
+| Output | Content |
+| --- | --- |
+| `output/review/<scenario>.png` | Top: the reference capture (`en`, or the only language) clean, and again with numbered regions. Below: each region cropped from every language. Grey language codes are identical to the reference in that region |
+| `output/review/index.md` | One row per scenario with links to the reference capture and the sheet, the region count, and missing captures |
+
+A region is every 8 x 8 px cell where any language differs from the reference by more than 8 in a colour channel, merged across gaps of up to 16 px and padded by 8 px. The sheets read the existing clean PNGs; they do not capture. Review the clean reference for language-independent problems and the crops for language-dependent ones.
+
 `references/reference-charging-hu.png` is a source-controlled 720 x 422 visual target, not a pixel-exact golden file. The tool captures at 1024 x 600, and the QR payload is intentionally nondeterministic. A current Hungarian capture has been reviewed against it; the validation result is recorded in [COVERAGE.md](COVERAGE.md).
 
 ## Capture flow

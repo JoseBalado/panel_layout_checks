@@ -36,6 +36,7 @@ node src/index.js --scenario <name>                       # dry run of the MQTT 
 npm run analyze:matrix -- --scenario <name>               # all 25 languages; starts panel-ui if needed
 npm run analyze:matrix -- --scenario <name> --language en # one capture
 node src/screenshot.js --scenario <name> --language <code> --analyze  # needs panel-ui already running
+npm run review:sheets                                     # per-scenario language review sheets from existing captures
 ```
 
 The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures overwrite retained `kempower/config/*` topics on the broker; use `node src/fullstack.js backup`/`restore` around work on a running local stack.
@@ -50,6 +51,7 @@ The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures
 | `src/findings.js` | Updates one language section of `findings/<scenario>.md` |
 | `src/matrix.js` | Runs scenario x language combinations sequentially |
 | `src/fullstack.js` | Backup, apply, compare, and restore against a real local stack |
+| `src/review.js` | Language review sheets: regions that differ from `en`, cropped from every language, in `output/review/` |
 
 ## Conventions
 
