@@ -895,6 +895,17 @@ Why geometry cannot separate the bug: in `single-auth-to-stop-rfid` and `single-
 
 Status: experiment kept, off by default. Not a finding type. Next decision for the user: classify the "Needs a look" rows, then choose between dropping it, keeping it as an opt-in review aid, or a finding type with an allow list of intended image pairs (needs a full rerun).
 
+User verdicts 2026-10-12 on the "Needs a look" rows:
+
+| Row | Verdict | Why |
+| --- | --- | --- |
+| `button_bottom_right` over `image_auth_rfid` | Fine | Intended look |
+| `progress_step_0N` over the plug illustration | Real, cosmetic | The progress bar's white band cuts off the cable end; invisible unless you know the icon |
+| `notif_image_rfid_logo_01` over `notif_image_user_rfid` | Fine | The tag's empty black circle is the slot for the animated logo (`_01`/`_02`) |
+| `notif_image_rfid_logo_01` over `notif_image_user_bankcard` | Bug | `please-auth.component.html` shows the RFID animation for both `RFID_TOKEN` and `EMV`; only the person image switches, so the logo lands on VISA. Fix: show the animation only for `RFID_TOKEN` |
+
+Open: the allow-list option (report every front/back image pair not on a reviewed list) would separate the bug from the intended RFID case; geometry alone cannot.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
