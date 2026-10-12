@@ -111,6 +111,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-charging-ro.json) | [Screenshot](../output/screenshots/dual-charging-ro.png)
 <!-- language:ro:end -->
 
@@ -119,6 +121,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-charging-hu.json) | [Screenshot](../output/screenshots/dual-charging-hu.png)
 <!-- language:hu:end -->
 
@@ -126,6 +130,8 @@ No automatic findings.
 ## `lb`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-charging-lb.json) | [Screenshot](../output/screenshots/dual-charging-lb.png)
 <!-- language:lb:end -->

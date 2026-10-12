@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-en.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-en-annotated.png)
@@ -18,7 +18,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-fi.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-fi-annotated.png)
@@ -27,9 +27,10 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:no:start -->
 ## `no`
 
-**2 automatic findings**
+**3 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Tilgjengelig` and image `400v_side.png` (visible image contact: 14 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-no.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-no-annotated.png)
@@ -40,7 +41,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-se.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-se-annotated.png)
@@ -51,7 +52,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-de.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-de-annotated.png)
@@ -62,7 +63,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-it.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-it-annotated.png)
@@ -73,7 +74,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-fr.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-fr-annotated.png)
@@ -84,7 +85,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-es.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-es-annotated.png)
@@ -95,8 +96,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 64 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-nl.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-nl-annotated.png)
@@ -107,7 +108,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-ru.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-ru-annotated.png)
@@ -119,7 +120,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 **3 automatic findings**
 
 - `text-clipping`: text `Сервизно обслужване`
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-bg.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-bg-annotated.png)
@@ -130,7 +131,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-lt.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-lt-annotated.png)
@@ -141,7 +142,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-pl.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-pl-annotated.png)
@@ -152,7 +153,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-ro.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-ro-annotated.png)
@@ -163,7 +164,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-hu.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-hu-annotated.png)
@@ -174,7 +175,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-lb.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-lb-annotated.png)
@@ -185,8 +186,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 18 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 19 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-da.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-da-annotated.png)
@@ -198,7 +199,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 **3 automatic findings**
 
 - `text-clipping`: text `Manteniment en curs`
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-ca.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-ca-annotated.png)
@@ -209,7 +210,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-is.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-is-annotated.png)
@@ -220,7 +221,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-sk.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-sk-annotated.png)
@@ -231,7 +232,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-et.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-et-annotated.png)
@@ -242,7 +243,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-lv.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-lv-annotated.png)
@@ -253,7 +254,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-sl.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-sl-annotated.png)
@@ -264,8 +265,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 106 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 120 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-hr.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-hr-annotated.png)
@@ -276,7 +277,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ccs-cs.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-cs-annotated.png)

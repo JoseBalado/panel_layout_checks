@@ -7,8 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-en.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-en-annotated.png)
@@ -19,8 +19,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-fi.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-fi-annotated.png)
@@ -29,10 +29,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:no:start -->
 ## `no`
 
-**3 automatic findings**
+**4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `Tilgjengelig` and image `400v_side.png` (visible image contact: 14 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-no.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-no-annotated.png)
@@ -43,8 +44,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-se.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-se-annotated.png)
@@ -55,8 +56,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-de.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-de-annotated.png)
@@ -67,8 +68,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-it.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-it-annotated.png)
@@ -79,8 +80,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-fr.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-fr-annotated.png)
@@ -91,8 +92,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-es.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-es-annotated.png)
@@ -103,9 +104,9 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 64 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-nl.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-nl-annotated.png)
@@ -116,8 +117,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-ru.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-ru-annotated.png)
@@ -129,8 +130,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 **4 automatic findings**
 
 - `text-clipping`: text `Сервизно обслужване`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-bg.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-bg-annotated.png)
@@ -141,8 +142,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-lt.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-lt-annotated.png)
@@ -153,8 +154,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-pl.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-pl-annotated.png)
@@ -165,8 +166,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-ro.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-ro-annotated.png)
@@ -177,8 +178,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-hu.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-hu-annotated.png)
@@ -189,8 +190,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-lb.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-lb-annotated.png)
@@ -201,9 +202,9 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 18 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 19 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-da.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-da-annotated.png)
@@ -215,8 +216,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 **4 automatic findings**
 
 - `text-clipping`: text `Manteniment en curs`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-ca.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-ca-annotated.png)
@@ -227,8 +228,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-is.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-is-annotated.png)
@@ -239,8 +240,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-sk.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-sk-annotated.png)
@@ -251,8 +252,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-et.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-et-annotated.png)
@@ -263,8 +264,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-lv.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-lv-annotated.png)
@@ -275,8 +276,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-sl.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-sl-annotated.png)
@@ -287,9 +288,9 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 106 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 120 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-hr.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-hr-annotated.png)
@@ -300,8 +301,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 6.5 px beyond its 326 x 25 px box and reaches no other text or image)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-hw-failure-ccs-long-cs.json) | [Annotated screenshot](../output/screenshots/triple-hw-failure-ccs-long-cs-annotated.png)

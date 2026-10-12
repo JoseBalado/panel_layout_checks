@@ -753,6 +753,54 @@ Worked example, `Tarjeta del banco` in `single-auth-prompt-emv` `es` (30 px font
 
 Predicted from the translations: the bank-card label also clips descenders in `hu` (`Bankkártya`), `pl` (`płatnicza`), and the Cyrillic `р` in `ru` and `bg`; the RFID-card label in the `rfid` plus `emv` variants in `ca`, `es`, `fr` (`Badge`), and `hu`. Every ink position moves by a few pixels, so all 876 captures are rerun in Q5e.
 
+#### Full rerun after Q5c and Q5d (Q5e, 2026-10-12)
+
+All 36 scenarios in every captured language: 876 captures, no errors or retries. The baseline was the committed `findings/` at `9084175`. Findings were compared per capture by type, text, and image, ignoring pixel counts and distances.
+
+| Total | Before | After |
+| --- | --- | --- |
+| Reported findings | 469 | 515 |
+| Captures with a reported finding | | 253 |
+| Ignored findings (captures) | | 410 (395) |
+| Captures whose findings Markdown changed | | 219 |
+
+Most changed captures only have new pixel counts or distances on the same finding, or a new ignored minor overflow: descenders now sit on the baseline and spill 1.5 to 4 px below boxes that do not clip, for example in every `single-ready` language. Findings that appeared or disappeared:
+
+| Change | Captures | Verdict |
+| --- | --- | --- |
+| `STOP`/`STOPP`/`СТОП` touching `image_auth_bank_card.png` gone | `single-auth-prompt-mobile-emv`, all 25 | Expected from Q5d |
+| New `text-clipping` `Bankkártya` | `hu` in the 5 EMV prompt variants | Real descender clipping, predicted in Q5c |
+| New `text-clipping` `Pangakaart` | `et` in the 4 EMV variants not rerun in Q5c | Real, predicted in Q5c |
+| New `Tilgjengelig` touching `400v_side.png` | `no` in the 6 `triple-*` scenarios with the left column | Same class as the existing `nl`, `da`, `hr` badge contacts: the `T` is 0 to 2 px from the badge edge |
+| `Beschikbaar`/`Raspoloživo` low-opacity `plug_transparent_ccs2.png` contact moves from `hr` to `nl` | `triple-ready`, `triple-unavailable-ac` | Alpha 1/255 raster noise, retained conservatively as before |
+| `Töltés folyamatban` contact with `show_button_more.png` is now also a `text-overflow` | `single-charging` `hu`, `reference-charging` `hu` | Same real collision, reported twice |
+| `Ógild auðkenning…` contact with `notif_image_user_invalid.png` gone | `single-auth-invalid` `is`, `single-auth-emv-declined` `is` | Correct: `aftur` has no descender; the old centered ink was 3 px too low |
+| New heading contact with `notif_image_user_invalid.png` | `pl`, `lb`, `hr`, `sl`, `lt`, `ru` in `single-auth-invalid` and `single-auth-emv-declined` (12) | Not visible, see below |
+| New heading overflow or contact with `notif_image_rfid.png` | `single-auth-reading-tag` `fr`, `lb`, `et` | Not visible, see below |
+| New hold-text overflow (`Reservering av belopp` and translations) reaching the bank-card image | `se`, `bg`, `ru`, `pl`, `sl`, `ro`, `lb` in the 5 EMV variants (35) | Not visible, see below |
+| New prompt-heading overflow reaching the terminal image | `bg` in `single-auth-prompt-rfid-emv` and `-rfid-emv-terminal` | Not visible, see below |
+
+Predicted descender clippings that did not appear as new findings: `pl`, `ru`, and `bg` bank-card labels and the RFID-card labels in `ca`, `es`, `fr`, and `hu`. Those labels were either already reported as truncated (the same finding key), or their descenders stay inside the box.
+
+New class, about 55 findings: descender ink that spills 1.5 to 7 px onto opaque near-white image pixels. Nothing is visible, because the pixels are white or very light grey on a white background.
+
+| Image | Pixels under the descenders | Why the existing rules do not catch it |
+| --- | --- | --- |
+| `image_auth_bank_card.png` and the two combined card images | Opaque 242 to 255 grey | White-padding rule needs four identical corners; one corner is 254, not 255 |
+| `notif_image_user_invalid.png`, `notif_image_rfid.png` | Opaque white rim around the black shape | Corners are not opaque white, so no background colour is detected |
+| Terminal illustration in the `rfid` plus `emv` prompts | Very light grey gradient | Same |
+
+Worked example, `Reservering av belopp` in `single-auth-prompt-emv` `se` (box y 394 to 449, 30 px font):
+
+| Question | Work | Result |
+| --- | --- | --- |
+| How far does the ink spill? | Ink bottom 450.5 − box bottom 449 | 1.5 px |
+| Small enough to be minor? | 1.5 ≤ 0.25 × 30 = 7.5 | Yes |
+| Does the spill reach anything? | `pp` descender pixels on `image_auth_bank_card.png` (x 216 to 732, y 179 to 600), image rows 270 to 271: opaque 255/254 white | Yes, so it is not ignored as minor |
+| Visible? | White on white | No |
+
+Decision 2026-10-12: keep these findings reported and triage them visually. Rejected for now: ignore contact pixels within 32/255 of the colour behind the image, or relax the corner-white check.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -843,7 +891,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5d are done. Next: Q5e, the full rerun for the Q5c and Q5d detector changes. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5e are done. Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -866,7 +914,8 @@ State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-09 | Work queue Q5: `rfid` prompt against the single full stack | Pre-charge sessions lacked `stopAvailable: true`; fixed, rerun queued as Q5b | `6c72118` |
 | 2026-10-09 | Work queue Q5b: rerun the 20 pre-charge, prompt, and overlay scenarios | 19 unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP` contact, fix queued as Q5d | `e315657` |
 | 2026-10-09 | Work queue Q5c: glyph ink on the baseline | Visual review found clipped descenders the detector missed; fixed, full rerun queued as Q5e | `5a611e7` |
-| 2026-10-12 | Work queue Q5d: opaque image between the touched image and the text | Any opaque image painted between hides the contact pixel; `single-auth-prompt-mobile-emv` `en` false `STOP` contact gone | See git log |
+| 2026-10-12 | Work queue Q5d: opaque image between the touched image and the text | Any opaque image painted between hides the contact pixel; `single-auth-prompt-mobile-emv` `en` false `STOP` contact gone | `9084175` |
+| 2026-10-12 | Work queue Q5e: full rerun, 876 captures | 469 to 515 findings; expected changes plus about 55 invisible descender contacts on near-white image pixels, kept reported | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -910,7 +959,7 @@ Rules for every step:
 | Q5b | Rerun the 20 scenarios built on `configurePreparingState()` (`single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, 9 `single-auth-prompt-*`, 7 overlay scenarios) in 25 languages, 500 captures | `git diff findings/` reviewed; changes only near the bottom-right `STOP` button, each explained | Done 2026-10-09: 19 scenarios unchanged; `single-auth-prompt-mobile-emv` gained a false `STOP`/bank-card contact in every language (see "Rerun with `STOP`"); fix queued as Q5d |
 | Q5c | Detector: place glyph ink on the font baseline and measure each wrapped line from its own text | Clipped `g`/`j` descenders found in the Q5b review are reported; tests fail on the old detector | Done 2026-10-09: 60 tests; `et` `Pangakaart` now flagged; findings rerun in Q5e (see "Detector change: glyph ink sits on the baseline") |
 | Q5d | Detector: ignore image contact pixels hidden by an opaque image painted between the image and the text (here `button_bottom_right.png`). Decide the rule first: any opaque image, or only soft-button images, given Q1's lesson that any opaque image as cover hid real collisions | Test covers the case; the `single-auth-prompt-mobile-emv` `en` contact is gone | Done 2026-10-12: user chose any opaque image, per pixel, only between image and text; 61 tests; `en` 0 findings (see "Detector change: opaque image between the touched image and the text") |
-| Q5e | Rerun every scenario in every captured language (36 scenarios, 876 captures) for Q5c and Q5d | `git diff findings/`: new descender clippings as predicted, the 25 false `STOP` contacts gone, every other change explained and reviewed visually | Open |
+| Q5e | Rerun every scenario in every captured language (36 scenarios, 876 captures) for Q5c and Q5d | `git diff findings/`: new descender clippings as predicted, the 25 false `STOP` contacts gone, every other change explained and reviewed visually | Done 2026-10-12: 469 to 515 findings; `STOP` contacts gone, `hu`/`et` clippings added; about 55 invisible near-white descender contacts kept reported by decision (see "Full rerun after Q5c and Q5d") |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |

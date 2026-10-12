@@ -79,6 +79,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-to-stop-emv-ru.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-ru.png)
 <!-- language:ru:end -->
 
@@ -103,6 +105,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-to-stop-emv-pl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-pl.png)
 <!-- language:pl:end -->
 
@@ -110,6 +114,8 @@ No automatic findings.
 ## `ro`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-to-stop-emv-ro.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-ro.png)
 <!-- language:ro:end -->
@@ -119,6 +125,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-to-stop-emv-hu.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-hu.png)
 <!-- language:hu:end -->
 
@@ -126,6 +134,8 @@ No automatic findings.
 ## `lb`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-to-stop-emv-lb.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-lb.png)
 <!-- language:lb:end -->
@@ -177,6 +187,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-to-stop-emv-lv.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-lv.png)
 <!-- language:lv:end -->
 
@@ -185,6 +197,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-to-stop-emv-sl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-sl.png)
 <!-- language:sl:end -->
 
@@ -192,6 +206,8 @@ No automatic findings.
 ## `hr`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-to-stop-emv-hr.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-hr.png)
 <!-- language:hr:end -->

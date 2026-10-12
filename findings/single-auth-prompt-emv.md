@@ -17,6 +17,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-emv-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-fi.png)
 <!-- language:fi:end -->
 
@@ -31,15 +33,19 @@ No automatic findings.
 <!-- language:se:start -->
 ## `se`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-se.png)
+- `text-overflow`: text `Reservering av belopp` (text ink 184 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+[JSON report](../output/reports/single-auth-prompt-emv-se.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-se-annotated.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-de.png)
 <!-- language:de:end -->
@@ -48,6 +54,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-it.png)
 <!-- language:it:end -->
@@ -58,6 +66,8 @@ No automatic findings.
 **1 automatic finding**
 
 - `text-clipping`: text `Carte bancaire`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-fr-annotated.png)
 <!-- language:fr:end -->
@@ -79,15 +89,20 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-emv-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
 ## `ru`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Банковская карта`
+- `text-overflow`: text `Удержание авторизации` (text ink 176 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-ru.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-ru-annotated.png)
 <!-- language:ru:end -->
@@ -95,9 +110,13 @@ No automatic findings.
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-bg.png)
+- `text-overflow`: text `Задържане на разрешение` (text ink 188 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
+
+[JSON report](../output/reports/single-auth-prompt-emv-bg.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-bg-annotated.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -111,9 +130,12 @@ No automatic findings.
 <!-- language:pl:start -->
 ## `pl`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Karta płatnicza`
+- `text-overflow`: text `Autoryzacja wstrzymana` (text ink 154 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-pl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-pl-annotated.png)
 <!-- language:pl:end -->
@@ -121,25 +143,33 @@ No automatic findings.
 <!-- language:ro:start -->
 ## `ro`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-ro.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-ro.png)
+- `text-overflow`: text `Autorizare în așteptare` (text ink 163 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+[JSON report](../output/reports/single-auth-prompt-emv-ro.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-ro-annotated.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
 ## `hu`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-hu.png)
+- `text-clipping`: text `Bankkártya`
+
+Ignored by rule: 1 `minor-overflow`.
+
+[JSON report](../output/reports/single-auth-prompt-emv-hu.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-hu-annotated.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
 ## `lb`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-prompt-emv-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-lb.png)
+- `text-overflow`: text `Autoriséierung gehalen` (text ink 187 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+[JSON report](../output/reports/single-auth-prompt-emv-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-lb-annotated.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -197,15 +227,20 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-emv-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-emv-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
 ## `sl`
 
-**1 automatic finding**
+**2 automatic findings**
 
 - `text-clipping`: text `Bančna kartica`
+- `text-overflow`: text `Zadržanje avtorizacije` (text ink 145 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-sl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-sl-annotated.png)
 <!-- language:sl:end -->
@@ -226,6 +261,8 @@ No automatic findings.
 **1 automatic finding**
 
 - `text-clipping`: text `Bankovní karta`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-emv-cs.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-emv-cs-annotated.png)
 <!-- language:cs:end -->

@@ -23,8 +23,6 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
-
 [JSON report](../output/reports/single-auth-reading-tag-hu.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-hu.png)
 <!-- language:hu:end -->
 
@@ -71,11 +69,12 @@ No automatic findings.
 <!-- language:fr:start -->
 ## `fr`
 
-No automatic findings.
+**2 automatic findings**
 
-Ignored by rule: 1 `minor-overflow`.
+- `text-overflow`: text `Lecture de la carte / du badge, maintenez le lecteur en place` (text ink 462 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
+- `text-icon-intersection`: text `Lecture de la carte / du badge, maintenez le lecteur en place` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
-[JSON report](../output/reports/single-auth-reading-tag-fr.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-fr.png)
+[JSON report](../output/reports/single-auth-reading-tag-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-fr-annotated.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
@@ -83,8 +82,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 **2 automatic findings**
 
-- `text-overflow`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` (text ink 409 x 183 px extends 50 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
-- `text-icon-intersection`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` and image `notif_image_rfid.png` (visible image contact: 3746 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` (text ink 409 x 174 px extends 46 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
+- `text-icon-intersection`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` and image `notif_image_rfid.png` (visible image contact: 3314 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-reading-tag-es.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-es-annotated.png)
 <!-- language:es:end -->
@@ -126,19 +125,18 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
-
 [JSON report](../output/reports/single-auth-reading-tag-ro.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-ro.png)
 <!-- language:ro:end -->
 
 <!-- language:lb:start -->
 ## `lb`
 
-No automatic findings.
+**2 automatic findings**
 
-Ignored by rule: 1 `minor-overflow`.
+- `text-overflow`: text `RFID Kaart oder Tag liesen, haalt se iwwert den Liesapparat` (text ink 448 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
+- `text-icon-intersection`: text `RFID Kaart oder Tag liesen, haalt se iwwert den Liesapparat` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
-[JSON report](../output/reports/single-auth-reading-tag-lb.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-lb.png)
+[JSON report](../output/reports/single-auth-reading-tag-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-lb-annotated.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
@@ -154,8 +152,8 @@ No automatic findings.
 
 **2 automatic findings**
 
-- `text-overflow`: text `Llegint tarja / identificador, mantínguila sobre el lector.` (text ink 411 x 183 px extends 50 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
-- `text-icon-intersection`: text `Llegint tarja / identificador, mantínguila sobre el lector.` and image `notif_image_rfid.png` (visible image contact: 3746 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Llegint tarja / identificador, mantínguila sobre el lector.` (text ink 411 x 174 px extends 46 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
+- `text-icon-intersection`: text `Llegint tarja / identificador, mantínguila sobre el lector.` and image `notif_image_rfid.png` (visible image contact: 3314 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-reading-tag-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-ca-annotated.png)
 <!-- language:ca:end -->
@@ -179,11 +177,12 @@ No automatic findings.
 <!-- language:et:start -->
 ## `et`
 
-No automatic findings.
+**2 automatic findings**
 
-Ignored by rule: 1 `minor-overflow`.
+- `text-overflow`: text `Autoriseerin, hoia laadimiskaarti- või kiipi märgitud kohas` (text ink 470 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
+- `text-icon-intersection`: text `Autoriseerin, hoia laadimiskaarti- või kiipi märgitud kohas` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
-[JSON report](../output/reports/single-auth-reading-tag-et.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-et.png)
+[JSON report](../output/reports/single-auth-reading-tag-et.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-et-annotated.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
@@ -206,8 +205,6 @@ No automatic findings.
 ## `hr`
 
 No automatic findings.
-
-Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-reading-tag-hr.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-hr.png)
 <!-- language:hr:end -->

@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-bg.json) | [Screenshot](../output/screenshots/single-ready-bg.png)
 <!-- language:bg:end -->
 
@@ -14,6 +16,8 @@ No automatic findings.
 ## `ca`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-ca.json) | [Screenshot](../output/screenshots/single-ready-ca.png)
 <!-- language:ca:end -->
@@ -23,6 +27,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-cs.json) | [Screenshot](../output/screenshots/single-ready-cs.png)
 <!-- language:cs:end -->
 
@@ -30,6 +36,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-da.json) | [Screenshot](../output/screenshots/single-ready-da.png)
 <!-- language:da:end -->
@@ -39,6 +47,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-de.json) | [Screenshot](../output/screenshots/single-ready-de.png)
 <!-- language:de:end -->
 
@@ -46,6 +56,8 @@ No automatic findings.
 ## `en`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-en.json) | [Screenshot](../output/screenshots/single-ready-en.png)
 <!-- language:en:end -->
@@ -55,6 +67,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-es.json) | [Screenshot](../output/screenshots/single-ready-es.png)
 <!-- language:es:end -->
 
@@ -62,6 +76,8 @@ No automatic findings.
 ## `et`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-et.json) | [Screenshot](../output/screenshots/single-ready-et.png)
 <!-- language:et:end -->
@@ -71,6 +87,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-fi.json) | [Screenshot](../output/screenshots/single-ready-fi.png)
 <!-- language:fi:end -->
 
@@ -78,6 +96,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-fr.json) | [Screenshot](../output/screenshots/single-ready-fr.png)
 <!-- language:fr:end -->
@@ -87,6 +107,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-hr.json) | [Screenshot](../output/screenshots/single-ready-hr.png)
 <!-- language:hr:end -->
 
@@ -94,6 +116,8 @@ No automatic findings.
 ## `hu`
 
 No automatic findings.
+
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-hu.json) | [Screenshot](../output/screenshots/single-ready-hu.png)
 <!-- language:hu:end -->
@@ -103,6 +127,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-is.json) | [Screenshot](../output/screenshots/single-ready-is.png)
 <!-- language:is:end -->
 
@@ -110,6 +136,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-it.json) | [Screenshot](../output/screenshots/single-ready-it.png)
 <!-- language:it:end -->
@@ -119,6 +147,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-lb.json) | [Screenshot](../output/screenshots/single-ready-lb.png)
 <!-- language:lb:end -->
 
@@ -126,6 +156,8 @@ No automatic findings.
 ## `lt`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-lt.json) | [Screenshot](../output/screenshots/single-ready-lt.png)
 <!-- language:lt:end -->
@@ -135,6 +167,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-lv.json) | [Screenshot](../output/screenshots/single-ready-lv.png)
 <!-- language:lv:end -->
 
@@ -142,6 +176,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-nl.json) | [Screenshot](../output/screenshots/single-ready-nl.png)
 <!-- language:nl:end -->
@@ -151,6 +187,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-no.json) | [Screenshot](../output/screenshots/single-ready-no.png)
 <!-- language:no:end -->
 
@@ -158,6 +196,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-pl.json) | [Screenshot](../output/screenshots/single-ready-pl.png)
 <!-- language:pl:end -->
@@ -167,6 +207,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-ro.json) | [Screenshot](../output/screenshots/single-ready-ro.png)
 <!-- language:ro:end -->
 
@@ -174,6 +216,8 @@ No automatic findings.
 ## `ru`
 
 No automatic findings.
+
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-ru.json) | [Screenshot](../output/screenshots/single-ready-ru.png)
 <!-- language:ru:end -->
@@ -183,6 +227,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-se.json) | [Screenshot](../output/screenshots/single-ready-se.png)
 <!-- language:se:end -->
 
@@ -191,6 +237,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ready-sk.json) | [Screenshot](../output/screenshots/single-ready-sk.png)
 <!-- language:sk:end -->
 
@@ -198,6 +246,8 @@ No automatic findings.
 ## `sl`
 
 No automatic findings.
+
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ready-sl.json) | [Screenshot](../output/screenshots/single-ready-sl.png)
 <!-- language:sl:end -->

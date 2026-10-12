@@ -95,7 +95,7 @@ No automatic findings.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `Vykdoma techninė priežiūra` and image `image_maintenance_225.png` (visible image contact: 1861 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Vykdoma techninė priežiūra` and image `image_maintenance_225.png` (visible image contact: 1363 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-maintenance-lt.json) | [Annotated screenshot](../output/screenshots/single-maintenance-lt-annotated.png)
 <!-- language:lt:end -->
@@ -121,7 +121,7 @@ No automatic findings.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `Karbantartás folyamatban` and image `image_maintenance_225.png` (visible image contact: 1381 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Karbantartás folyamatban` and image `image_maintenance_225.png` (visible image contact: 1043 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-maintenance-hu.json) | [Annotated screenshot](../output/screenshots/single-maintenance-hu-annotated.png)
 <!-- language:hu:end -->

@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-en.json) | [Annotated screenshot](../output/screenshots/triple-charging-en-annotated.png)
@@ -18,7 +18,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-fi.json) | [Annotated screenshot](../output/screenshots/triple-charging-fi-annotated.png)
@@ -27,9 +27,10 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:no:start -->
 ## `no`
 
-**2 automatic findings**
+**3 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Tilgjengelig` and image `400v_side.png` (visible image contact: 14 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-no.json) | [Annotated screenshot](../output/screenshots/triple-charging-no-annotated.png)
@@ -40,7 +41,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-se.json) | [Annotated screenshot](../output/screenshots/triple-charging-se-annotated.png)
@@ -51,7 +52,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-de.json) | [Annotated screenshot](../output/screenshots/triple-charging-de-annotated.png)
@@ -62,7 +63,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-it.json) | [Annotated screenshot](../output/screenshots/triple-charging-it-annotated.png)
@@ -73,7 +74,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-fr.json) | [Annotated screenshot](../output/screenshots/triple-charging-fr-annotated.png)
@@ -84,7 +85,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-es.json) | [Annotated screenshot](../output/screenshots/triple-charging-es-annotated.png)
@@ -95,11 +96,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **5 automatic findings**
 
-- `text-overflow`: text `Laadproces actief` (text ink 261 x 83 px extends 37.5 px beyond its 261 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
-- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Laadproces actief` (text ink 261 x 83 px extends 39 px beyond its 261 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
+- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 64 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Laadproces actief` and image `icon_power.png` (visible image contact: 250 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Laadproces actief` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-nl.json) | [Annotated screenshot](../output/screenshots/triple-charging-nl-annotated.png)
 <!-- language:nl:end -->
@@ -109,10 +110,10 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `Идет зарядка` (text ink 190 x 92 px extends 42 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Идет зарядка` (text ink 190 x 92 px extends 48 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Идет зарядка` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Идет зарядка` and image `icon_power.png` (visible image contact: 491 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-ru.json) | [Annotated screenshot](../output/screenshots/triple-charging-ru-annotated.png)
 <!-- language:ru:end -->
@@ -122,7 +123,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-bg.json) | [Annotated screenshot](../output/screenshots/triple-charging-bg-annotated.png)
@@ -133,7 +134,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-lt.json) | [Annotated screenshot](../output/screenshots/triple-charging-lt-annotated.png)
@@ -144,7 +145,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-pl.json) | [Annotated screenshot](../output/screenshots/triple-charging-pl-annotated.png)
@@ -155,7 +156,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-ro.json) | [Annotated screenshot](../output/screenshots/triple-charging-ro-annotated.png)
@@ -166,11 +167,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **5 automatic findings**
 
-- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 42 px beyond its 304 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and image `battery_anim06.png` and is partly hidden behind image `icon_power.png`)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Töltés folyamatban` (text ink 304 x 92 px extends 39 px beyond its 304 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and image `battery_anim06.png` and is partly hidden behind image `icon_power.png`)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Töltés folyamatban` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Töltés folyamatban` and image `battery_anim06.png` (visible image contact: 79 painted pixels, max alpha 102/255)
+- `text-icon-intersection`: text `Töltés folyamatban` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Töltés folyamatban` and image `battery_anim06.png` (visible image contact: 73 painted pixels, max alpha 102/255)
 
 [JSON report](../output/reports/triple-charging-hu.json) | [Annotated screenshot](../output/screenshots/triple-charging-hu-annotated.png)
 <!-- language:hu:end -->
@@ -180,10 +181,10 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **4 automatic findings**
 
-- `text-overflow`: text `Gëtt gelueden` (text ink 211 x 92 px extends 42 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Gëtt gelueden` (text ink 211 x 92 px extends 39 px beyond its 250 x 59 px box and reaches text `38` and text `kW` and image `icon_power.png` and is partly hidden behind image `icon_power.png`)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Gëtt gelueden` and image `icon_power.png` (visible image contact: 435 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Gëtt gelueden` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-lb.json) | [Annotated screenshot](../output/screenshots/triple-charging-lb-annotated.png)
 <!-- language:lb:end -->
@@ -193,8 +194,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 18 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 19 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-da.json) | [Annotated screenshot](../output/screenshots/triple-charging-da-annotated.png)
@@ -205,7 +206,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-ca.json) | [Annotated screenshot](../output/screenshots/triple-charging-ca-annotated.png)
@@ -216,7 +217,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-is.json) | [Annotated screenshot](../output/screenshots/triple-charging-is-annotated.png)
@@ -227,7 +228,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-sk.json) | [Annotated screenshot](../output/screenshots/triple-charging-sk-annotated.png)
@@ -238,7 +239,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-et.json) | [Annotated screenshot](../output/screenshots/triple-charging-et-annotated.png)
@@ -249,7 +250,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-lv.json) | [Annotated screenshot](../output/screenshots/triple-charging-lv-annotated.png)
@@ -260,7 +261,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-sl.json) | [Annotated screenshot](../output/screenshots/triple-charging-sl-annotated.png)
@@ -271,8 +272,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 106 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 120 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-hr.json) | [Annotated screenshot](../output/screenshots/triple-charging-hr-annotated.png)
@@ -283,7 +284,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **2 automatic findings**
 
-- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1180 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-charging-cs.json) | [Annotated screenshot](../output/screenshots/triple-charging-cs-annotated.png)

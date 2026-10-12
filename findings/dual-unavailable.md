@@ -15,6 +15,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-fi.json) | [Screenshot](../output/screenshots/dual-unavailable-fi.png)
 <!-- language:fi:end -->
 
@@ -22,8 +24,6 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
-
-Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-no.json) | [Screenshot](../output/screenshots/dual-unavailable-no.png)
 <!-- language:no:end -->
@@ -33,6 +33,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-se.json) | [Screenshot](../output/screenshots/dual-unavailable-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +42,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-de.json) | [Screenshot](../output/screenshots/dual-unavailable-de.png)
 <!-- language:de:end -->
@@ -56,6 +60,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-fr.json) | [Screenshot](../output/screenshots/dual-unavailable-fr.png)
 <!-- language:fr:end -->
@@ -81,6 +87,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-ru.json) | [Screenshot](../output/screenshots/dual-unavailable-ru.png)
 <!-- language:ru:end -->
 
@@ -90,6 +98,8 @@ No automatic findings.
 **1 automatic finding**
 
 - `text-clipping`: text `Сервизно обслужване`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-bg.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-bg-annotated.png)
 <!-- language:bg:end -->
@@ -110,6 +120,8 @@ Ignored by rule: 1 `minor-overflow`.
 **1 automatic finding**
 
 - `text-clipping`: text `Tryb konserwacyjny`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-pl.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-pl-annotated.png)
 <!-- language:pl:end -->
@@ -137,6 +149,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-lb.json) | [Screenshot](../output/screenshots/dual-unavailable-lb.png)
 <!-- language:lb:end -->
 
@@ -144,6 +158,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-da.json) | [Screenshot](../output/screenshots/dual-unavailable-da.png)
 <!-- language:da:end -->
@@ -155,6 +171,8 @@ No automatic findings.
 
 - `text-clipping`: text `Manteniment en curs`
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-ca.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-ca-annotated.png)
 <!-- language:ca:end -->
 
@@ -163,6 +181,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-is.json) | [Screenshot](../output/screenshots/dual-unavailable-is.png)
 <!-- language:is:end -->
 
@@ -170,6 +190,8 @@ No automatic findings.
 ## `sk`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-sk.json) | [Screenshot](../output/screenshots/dual-unavailable-sk.png)
 <!-- language:sk:end -->
@@ -187,6 +209,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-lv.json) | [Screenshot](../output/screenshots/dual-unavailable-lv.png)
 <!-- language:lv:end -->
 
@@ -194,6 +218,8 @@ No automatic findings.
 ## `sl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-sl.json) | [Screenshot](../output/screenshots/dual-unavailable-sl.png)
 <!-- language:sl:end -->
@@ -203,6 +229,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/dual-unavailable-hr.json) | [Screenshot](../output/screenshots/dual-unavailable-hr.png)
 <!-- language:hr:end -->
 
@@ -210,6 +238,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/dual-unavailable-cs.json) | [Screenshot](../output/screenshots/dual-unavailable-cs.png)
 <!-- language:cs:end -->

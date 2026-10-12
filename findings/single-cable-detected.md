@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-en.json) | [Screenshot](../output/screenshots/single-cable-detected-en.png)
 <!-- language:en:end -->
 
@@ -15,6 +17,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-fi.json) | [Screenshot](../output/screenshots/single-cable-detected-fi.png)
 <!-- language:fi:end -->
 
@@ -22,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-no.json) | [Screenshot](../output/screenshots/single-cable-detected-no.png)
 <!-- language:no:end -->
@@ -41,6 +47,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-de.json) | [Screenshot](../output/screenshots/single-cable-detected-de.png)
 <!-- language:de:end -->
 
@@ -48,6 +56,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-it.json) | [Screenshot](../output/screenshots/single-cable-detected-it.png)
 <!-- language:it:end -->
@@ -57,6 +67,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-fr.json) | [Screenshot](../output/screenshots/single-cable-detected-fr.png)
 <!-- language:fr:end -->
 
@@ -64,6 +76,8 @@ No automatic findings.
 ## `es`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-es.json) | [Screenshot](../output/screenshots/single-cable-detected-es.png)
 <!-- language:es:end -->
@@ -81,6 +95,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-ru.json) | [Screenshot](../output/screenshots/single-cable-detected-ru.png)
 <!-- language:ru:end -->
 
@@ -88,6 +104,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-bg.json) | [Screenshot](../output/screenshots/single-cable-detected-bg.png)
 <!-- language:bg:end -->
@@ -97,6 +115,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-lt.json) | [Screenshot](../output/screenshots/single-cable-detected-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +124,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-pl.json) | [Screenshot](../output/screenshots/single-cable-detected-pl.png)
 <!-- language:pl:end -->
@@ -145,6 +167,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-ca.json) | [Screenshot](../output/screenshots/single-cable-detected-ca.png)
 <!-- language:ca:end -->
 
@@ -152,6 +176,8 @@ No automatic findings.
 ## `is`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-is.json) | [Screenshot](../output/screenshots/single-cable-detected-is.png)
 <!-- language:is:end -->
@@ -161,6 +187,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-sk.json) | [Screenshot](../output/screenshots/single-cable-detected-sk.png)
 <!-- language:sk:end -->
 
@@ -168,6 +196,8 @@ No automatic findings.
 ## `et`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-et.json) | [Screenshot](../output/screenshots/single-cable-detected-et.png)
 <!-- language:et:end -->
@@ -185,6 +215,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-cable-detected-sl.json) | [Screenshot](../output/screenshots/single-cable-detected-sl.png)
 <!-- language:sl:end -->
 
@@ -192,6 +224,8 @@ No automatic findings.
 ## `hr`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-cable-detected-hr.json) | [Screenshot](../output/screenshots/single-cable-detected-hr.png)
 <!-- language:hr:end -->

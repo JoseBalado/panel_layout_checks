@@ -79,8 +79,9 @@ No automatic findings.
 <!-- language:ru:start -->
 ## `ru`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Аутентификация не выполнена Повторите попытку` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-ru.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-ru-annotated.png)
@@ -99,8 +100,9 @@ No automatic findings.
 <!-- language:lt:start -->
 ## `lt`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Prieigos kortelė negaliojanti. Pabandykite dar kartą` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-lt.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-lt-annotated.png)
@@ -109,8 +111,9 @@ No automatic findings.
 <!-- language:pl:start -->
 ## `pl`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Błąd uwierzytelnienia. Prosimy spróbować ponownie` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-pl.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-pl-annotated.png)
@@ -137,8 +140,9 @@ No automatic findings.
 <!-- language:lb:start -->
 ## `lb`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Invalide Identifizéierung Probéiert et w.e.g. nach eng Kéier` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-lb-annotated.png)
@@ -165,9 +169,8 @@ No automatic findings.
 <!-- language:is:start -->
 ## `is`
 
-**2 automatic findings**
+**1 automatic finding**
 
-- `text-icon-intersection`: text `Ógild auðkenning, vinsamlegast reyndu aftur` and image `notif_image_user_invalid.png` (visible image contact: 820 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-is.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-is-annotated.png)
@@ -200,8 +203,9 @@ No automatic findings.
 <!-- language:sl:start -->
 ## `sl`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Neveljavna avtentikacija prosim poskusite ponovno` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-sl.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-sl-annotated.png)
@@ -210,8 +214,9 @@ No automatic findings.
 <!-- language:hr:start -->
 ## `hr`
 
-**1 automatic finding**
+**2 automatic findings**
 
+- `text-icon-intersection`: text `Nevažeća provjera autentičnosti Molimo pokušajte ponovo` and image `notif_image_user_invalid.png` (visible image contact: 1032 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `(ReservationTokenMismatch)` and image `notif_image_user_invalid.png` (text is unreadable on the image: 1934 of its glyph pixels lie on opaque image pixels of the text color)
 
 [JSON report](../output/reports/single-auth-invalid-hr.json) | [Annotated screenshot](../output/screenshots/single-auth-invalid-hr-annotated.png)

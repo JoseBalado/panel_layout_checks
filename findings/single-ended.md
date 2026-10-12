@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-en.json) | [Screenshot](../output/screenshots/single-ended-en.png)
 <!-- language:en:end -->
 
@@ -14,6 +16,8 @@ No automatic findings.
 ## `fi`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-fi.json) | [Screenshot](../output/screenshots/single-ended-fi.png)
 <!-- language:fi:end -->
@@ -43,6 +47,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-de.json) | [Screenshot](../output/screenshots/single-ended-de.png)
 <!-- language:de:end -->
 
@@ -59,6 +65,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-fr.json) | [Screenshot](../output/screenshots/single-ended-fr.png)
 <!-- language:fr:end -->
 
@@ -67,6 +75,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-es.json) | [Screenshot](../output/screenshots/single-ended-es.png)
 <!-- language:es:end -->
 
@@ -74,6 +84,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-nl.json) | [Screenshot](../output/screenshots/single-ended-nl.png)
 <!-- language:nl:end -->
@@ -91,7 +103,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-bg.json) | [Screenshot](../output/screenshots/single-ended-bg.png)
 <!-- language:bg:end -->
@@ -109,6 +121,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-pl.json) | [Screenshot](../output/screenshots/single-ended-pl.png)
 <!-- language:pl:end -->
 
@@ -116,6 +130,8 @@ No automatic findings.
 ## `ro`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-ro.json) | [Screenshot](../output/screenshots/single-ended-ro.png)
 <!-- language:ro:end -->
@@ -135,6 +151,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-lb.json) | [Screenshot](../output/screenshots/single-ended-lb.png)
 <!-- language:lb:end -->
 
@@ -153,6 +171,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 2 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-ca.json) | [Screenshot](../output/screenshots/single-ended-ca.png)
 <!-- language:ca:end -->
 
@@ -160,8 +180,6 @@ No automatic findings.
 ## `is`
 
 No automatic findings.
-
-Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-is.json) | [Screenshot](../output/screenshots/single-ended-is.png)
 <!-- language:is:end -->
@@ -171,7 +189,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-sk.json) | [Screenshot](../output/screenshots/single-ended-sk.png)
 <!-- language:sk:end -->
@@ -181,6 +199,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-ended-et.json) | [Screenshot](../output/screenshots/single-ended-et.png)
 <!-- language:et:end -->
 
@@ -188,6 +208,8 @@ No automatic findings.
 ## `lv`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-lv.json) | [Screenshot](../output/screenshots/single-ended-lv.png)
 <!-- language:lv:end -->
@@ -217,7 +239,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`.
 
 [JSON report](../output/reports/single-ended-cs.json) | [Screenshot](../output/screenshots/single-ended-cs.png)
 <!-- language:cs:end -->

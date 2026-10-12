@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-en.png)
 <!-- language:en:end -->
 
@@ -14,6 +16,8 @@ No automatic findings.
 ## `fi`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-fi.png)
 <!-- language:fi:end -->
@@ -23,6 +27,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-no.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-no.png)
 <!-- language:no:end -->
 
@@ -30,6 +36,8 @@ No automatic findings.
 ## `se`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-se.png)
 <!-- language:se:end -->
@@ -39,6 +47,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-de.png)
 <!-- language:de:end -->
 
@@ -46,6 +56,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-it.png)
 <!-- language:it:end -->
@@ -55,6 +67,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-fr.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-fr.png)
 <!-- language:fr:end -->
 
@@ -63,6 +77,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-es.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-es.png)
 <!-- language:es:end -->
 
@@ -70,6 +86,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-nl.png)
 <!-- language:nl:end -->
@@ -89,6 +107,8 @@ Ignored by rule: 1 `shadow-only`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-bg.png)
 <!-- language:bg:end -->
 
@@ -97,6 +117,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +126,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-pl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-pl.png)
 <!-- language:pl:end -->
@@ -121,6 +145,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-hu.png)
 <!-- language:hu:end -->
 
@@ -129,6 +155,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-lb.png)
 <!-- language:lb:end -->
 
@@ -136,6 +164,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-da.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-da.png)
 <!-- language:da:end -->
@@ -153,6 +183,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-is.png)
 <!-- language:is:end -->
 
@@ -160,6 +192,8 @@ No automatic findings.
 ## `sk`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-sk.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-sk.png)
 <!-- language:sk:end -->
@@ -169,6 +203,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-et.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-et.png)
 <!-- language:et:end -->
 
@@ -176,6 +212,8 @@ No automatic findings.
 ## `lv`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-lv.png)
 <!-- language:lv:end -->
@@ -185,6 +223,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-sl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-sl.png)
 <!-- language:sl:end -->
 
@@ -193,6 +233,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-rfid-hr.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-hr.png)
 <!-- language:hr:end -->
 
@@ -200,6 +242,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-cs.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-cs.png)
 <!-- language:cs:end -->

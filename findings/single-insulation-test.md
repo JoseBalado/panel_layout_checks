@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-en.json) | [Screenshot](../output/screenshots/single-insulation-test-en.png)
 <!-- language:en:end -->
 
@@ -23,6 +25,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-no.json) | [Screenshot](../output/screenshots/single-insulation-test-no.png)
 <!-- language:no:end -->
 
@@ -30,6 +34,8 @@ No automatic findings.
 ## `se`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-se.json) | [Screenshot](../output/screenshots/single-insulation-test-se.png)
 <!-- language:se:end -->
@@ -39,6 +45,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-de.json) | [Screenshot](../output/screenshots/single-insulation-test-de.png)
 <!-- language:de:end -->
 
@@ -46,6 +54,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-it.json) | [Screenshot](../output/screenshots/single-insulation-test-it.png)
 <!-- language:it:end -->
@@ -55,6 +65,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-fr.json) | [Screenshot](../output/screenshots/single-insulation-test-fr.png)
 <!-- language:fr:end -->
 
@@ -62,6 +74,8 @@ No automatic findings.
 ## `es`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-es.json) | [Screenshot](../output/screenshots/single-insulation-test-es.png)
 <!-- language:es:end -->
@@ -71,6 +85,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-nl.json) | [Screenshot](../output/screenshots/single-insulation-test-nl.png)
 <!-- language:nl:end -->
 
@@ -78,6 +94,8 @@ No automatic findings.
 ## `ru`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-ru.json) | [Screenshot](../output/screenshots/single-insulation-test-ru.png)
 <!-- language:ru:end -->
@@ -87,6 +105,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-bg.json) | [Screenshot](../output/screenshots/single-insulation-test-bg.png)
 <!-- language:bg:end -->
 
@@ -94,6 +114,8 @@ No automatic findings.
 ## `lt`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-lt.json) | [Screenshot](../output/screenshots/single-insulation-test-lt.png)
 <!-- language:lt:end -->
@@ -103,6 +125,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-pl.json) | [Screenshot](../output/screenshots/single-insulation-test-pl.png)
 <!-- language:pl:end -->
 
@@ -110,6 +134,8 @@ No automatic findings.
 ## `ro`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-ro.json) | [Screenshot](../output/screenshots/single-insulation-test-ro.png)
 <!-- language:ro:end -->
@@ -127,6 +153,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-lb.json) | [Screenshot](../output/screenshots/single-insulation-test-lb.png)
 <!-- language:lb:end -->
 
@@ -134,6 +162,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-da.json) | [Screenshot](../output/screenshots/single-insulation-test-da.png)
 <!-- language:da:end -->
@@ -143,6 +173,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-ca.json) | [Screenshot](../output/screenshots/single-insulation-test-ca.png)
 <!-- language:ca:end -->
 
@@ -151,6 +183,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-is.json) | [Screenshot](../output/screenshots/single-insulation-test-is.png)
 <!-- language:is:end -->
 
@@ -158,6 +192,8 @@ No automatic findings.
 ## `sk`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-sk.json) | [Screenshot](../output/screenshots/single-insulation-test-sk.png)
 <!-- language:sk:end -->
@@ -183,6 +219,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-sl.json) | [Screenshot](../output/screenshots/single-insulation-test-sl.png)
 <!-- language:sl:end -->
 
@@ -191,6 +229,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-insulation-test-hr.json) | [Screenshot](../output/screenshots/single-insulation-test-hr.png)
 <!-- language:hr:end -->
 
@@ -198,6 +238,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-insulation-test-cs.json) | [Screenshot](../output/screenshots/single-insulation-test-cs.png)
 <!-- language:cs:end -->

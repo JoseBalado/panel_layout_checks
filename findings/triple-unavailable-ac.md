@@ -21,9 +21,11 @@ No automatic findings.
 <!-- language:no:start -->
 ## `no`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/triple-unavailable-ac-no.json) | [Screenshot](../output/screenshots/triple-unavailable-ac-no.png)
+- `text-icon-intersection`: text `Tilgjengelig` and image `400v_side.png` (visible image contact: 14 painted pixels, max alpha 255/255)
+
+[JSON report](../output/reports/triple-unavailable-ac-no.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ac-no-annotated.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -73,9 +75,10 @@ No automatic findings.
 <!-- language:nl:start -->
 ## `nl`
 
-**1 automatic finding**
+**2 automatic findings**
 
-- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 65 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 64 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Beschikbaar` and image `plug_transparent_ccs2.png` (low-opacity-only image contact: 9 painted pixels, max alpha 1/255; retained conservatively)
 
 [JSON report](../output/reports/triple-unavailable-ac-nl.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ac-nl-annotated.png)
 <!-- language:nl:end -->
@@ -148,7 +151,7 @@ No automatic findings.
 **2 automatic findings**
 
 - `text-clipping`: text `Vedligeholdelse`
-- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 18 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 19 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ac-da.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ac-da-annotated.png)
 <!-- language:da:end -->
@@ -206,11 +209,10 @@ No automatic findings.
 <!-- language:hr:start -->
 ## `hr`
 
-**3 automatic findings**
+**2 automatic findings**
 
-- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 106 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 30 painted pixels, max alpha 255/255)
-- `text-icon-intersection`: text `Raspoloživo` and image `plug_transparent_ccs2.png` (low-opacity-only image contact: 21 painted pixels, max alpha 1/255; retained conservatively)
+- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 120 painted pixels, max alpha 255/255)
+- `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 36 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/triple-unavailable-ac-hr.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ac-hr-annotated.png)
 <!-- language:hr:end -->

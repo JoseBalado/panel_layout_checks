@@ -15,21 +15,21 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:fi:start -->
 ## `fi`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-fi.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fi-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fi.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
 ## `no`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-no.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-no-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-no.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-no.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
@@ -37,7 +37,9 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `STOPP` and image `image_auth_bank_card.png` (visible image contact: 2383 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Reservering av belopp` (text ink 184 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-se.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-se-annotated.png)
 <!-- language:se:end -->
@@ -45,30 +47,31 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:de:start -->
 ## `de`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-de.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-de-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-de.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
 ## `it`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-it.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-it-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-it.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
 ## `fr`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Carte bancaire`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-fr-annotated.png)
 <!-- language:fr:end -->
@@ -76,10 +79,11 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:es:start -->
 ## `es`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Tarjeta del banco`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-es.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-es-annotated.png)
 <!-- language:es:end -->
@@ -87,11 +91,11 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:nl:start -->
 ## `nl`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-nl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-nl-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-nl.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
@@ -100,7 +104,9 @@ Ignored by rule: 1 `minor-overflow`.
 **2 automatic findings**
 
 - `text-clipping`: text `Банковская карта`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Удержание авторизации` (text ink 176 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-ru.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ru-annotated.png)
 <!-- language:ru:end -->
@@ -110,7 +116,9 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `СТОП` and image `image_auth_bank_card.png` (visible image contact: 282 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Задържане на разрешение` (text ink 188 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-bg.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-bg-annotated.png)
 <!-- language:bg:end -->
@@ -118,11 +126,11 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:lt:start -->
 ## `lt`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-lt.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lt-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lt.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
@@ -131,7 +139,9 @@ Ignored by rule: 1 `minor-overflow`.
 **2 automatic findings**
 
 - `text-clipping`: text `Karta płatnicza`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Autoryzacja wstrzymana` (text ink 154 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-pl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-pl-annotated.png)
 <!-- language:pl:end -->
@@ -141,7 +151,9 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Autorizare în așteptare` (text ink 163 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-ro.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ro-annotated.png)
 <!-- language:ro:end -->
@@ -151,7 +163,9 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-clipping`: text `Bankkártya`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-hu.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-hu-annotated.png)
 <!-- language:hu:end -->
@@ -161,7 +175,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Autoriséierung gehalen` (text ink 187 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lb-annotated.png)
 <!-- language:lb:end -->
@@ -169,20 +183,19 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:da:start -->
 ## `da`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-da.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-da-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-da.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-da.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
 ## `ca`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Targeta bancària`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-ca-annotated.png)
 <!-- language:ca:end -->
@@ -190,20 +203,21 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:is:start -->
 ## `is`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-is.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-is-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-is.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Platobná karta`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-sk.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-sk-annotated.png)
 <!-- language:sk:end -->
@@ -213,7 +227,9 @@ Ignored by rule: 1 `minor-overflow`.
 
 **1 automatic finding**
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-clipping`: text `Pangakaart`
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-et.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-et-annotated.png)
 <!-- language:et:end -->
@@ -221,11 +237,9 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:lv:start -->
 ## `lv`
 
-**1 automatic finding**
+No automatic findings.
 
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
-
-[JSON report](../output/reports/single-auth-prompt-mobile-emv-lv.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lv-annotated.png)
+[JSON report](../output/reports/single-auth-prompt-mobile-emv-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-emv-lv.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
@@ -234,7 +248,9 @@ Ignored by rule: 1 `minor-overflow`.
 **2 automatic findings**
 
 - `text-clipping`: text `Bančna kartica`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+- `text-overflow`: text `Zadržanje avtorizacije` (text ink 145 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-sl.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-sl-annotated.png)
 <!-- language:sl:end -->
@@ -242,10 +258,11 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:hr:start -->
 ## `hr`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Bankovna kartica`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-hr.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-hr-annotated.png)
 <!-- language:hr:end -->
@@ -253,10 +270,11 @@ Ignored by rule: 1 `minor-overflow`.
 <!-- language:cs:start -->
 ## `cs`
 
-**2 automatic findings**
+**1 automatic finding**
 
 - `text-clipping`: text `Bankovní karta`
-- `text-icon-intersection`: text `STOP` and image `image_auth_bank_card.png` (visible image contact: 1397 painted pixels, max alpha 255/255)
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-emv-cs.json) | [Annotated screenshot](../output/screenshots/single-auth-prompt-mobile-emv-cs-annotated.png)
 <!-- language:cs:end -->

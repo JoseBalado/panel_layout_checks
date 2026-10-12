@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-en.png)
 <!-- language:en:end -->
 
@@ -33,6 +35,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-se.png)
 <!-- language:se:end -->
 
@@ -41,6 +45,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-de.png)
 <!-- language:de:end -->
 
@@ -48,6 +54,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-it.png)
 <!-- language:it:end -->
@@ -65,6 +73,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-es.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-es.png)
 <!-- language:es:end -->
 
@@ -72,6 +82,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-nl.png)
 <!-- language:nl:end -->
@@ -81,6 +93,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-ru.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-ru.png)
 <!-- language:ru:end -->
 
@@ -88,6 +102,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-bg.png)
 <!-- language:bg:end -->
@@ -97,6 +113,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +122,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-pl.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-pl.png)
 <!-- language:pl:end -->
@@ -121,6 +141,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-hu.png)
 <!-- language:hu:end -->
 
@@ -128,6 +150,8 @@ No automatic findings.
 ## `lb`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-lb.png)
 <!-- language:lb:end -->
@@ -155,6 +179,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-is.png)
 <!-- language:is:end -->
 
@@ -162,6 +188,8 @@ No automatic findings.
 ## `sk`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-sk.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-sk.png)
 <!-- language:sk:end -->
@@ -179,6 +207,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-lv.png)
 <!-- language:lv:end -->
 
@@ -186,6 +216,8 @@ No automatic findings.
 ## `sl`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-sl.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-sl.png)
 <!-- language:sl:end -->
@@ -195,6 +227,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `minor-overflow`.
+
 [JSON report](../output/reports/single-auth-prompt-none-hr.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-hr.png)
 <!-- language:hr:end -->
 
@@ -202,6 +236,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 1 `minor-overflow`.
 
 [JSON report](../output/reports/single-auth-prompt-none-cs.json) | [Screenshot](../output/screenshots/single-auth-prompt-none-cs.png)
 <!-- language:cs:end -->
