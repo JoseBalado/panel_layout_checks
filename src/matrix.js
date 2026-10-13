@@ -1,44 +1,63 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
 const screenshotScript = path.join(projectDirectory, 'src', 'screenshot.js');
 const panelDirectory = path.resolve(projectDirectory, '../charger-node-mono/projects/services/panel');
-const {
-    values: { 'dry-run': dryRun, scenario: scenarioName, language: languageName },
-} = parseArgs({
-    options: {
-        'dry-run': { type: 'boolean', default: false },
-        scenario: { type: 'string' },
-        language: { type: 'string' },
-    },
-});
+const MAX_CONSECUTIVE_FAILURES = 3;
 
-const scenarios = scenarioName
-    ? configuration.scenarios.filter(({ name }) => name === scenarioName)
-    : configuration.scenarios;
-if (scenarioName && scenarios.length === 0) {
-    throw new Error(
-        `scenario not found: ${scenarioName}. Available scenarios: ${configuration.scenarios.map(({ name }) => name).join(', ')}`
+function selectCombinations({ scenarioName, languageName }) {
+    const scenarios = scenarioName
+        ? configuration.scenarios.filter(({ name }) => name === scenarioName)
+        : configuration.scenarios;
+    if (scenarioName && scenarios.length === 0) {
+        throw new Error(
+            `scenario not found: ${scenarioName}. Available scenarios: ${configuration.scenarios.map(({ name }) => name).join(', ')}`
+        );
+    }
+
+    const combinations = scenarios.flatMap(({ name: scenario, matrixLanguages }) =>
+        (matrixLanguages || configuration.languages)
+            .filter((language) => !languageName || language === languageName)
+            .map((language) => ({ scenario, language }))
     );
+    if (languageName && !configuration.languages.includes(languageName)) {
+        throw new Error(
+            `language not found: ${languageName}. Available languages: ${configuration.languages.join(', ')}`
+        );
+    }
+    if (combinations.length === 0) {
+        throw new Error(`no captures match scenario ${scenarioName} and language ${languageName}`);
+    }
+    return combinations;
 }
 
-const combinations = scenarios.flatMap(({ name: scenario, matrixLanguages }) =>
-    (matrixLanguages || configuration.languages)
-        .filter((language) => !languageName || language === languageName)
-        .map((language) => ({ scenario, language }))
-);
-if (languageName && !configuration.languages.includes(languageName)) {
-    throw new Error(
-        `language not found: ${languageName}. Available languages: ${configuration.languages.join(', ')}`
-    );
-}
-if (combinations.length === 0) {
-    throw new Error(`no captures match scenario ${scenarioName} and language ${languageName}`);
+export async function runCaptures(
+    combinations,
+    runCapture,
+    { maxConsecutiveFailures = MAX_CONSECUTIVE_FAILURES, log = console.log } = {}
+) {
+    const failures = [];
+    let consecutiveFailures = 0;
+    for (const [index, combination] of combinations.entries()) {
+        log(`[${index + 1}/${combinations.length}] Running ${combination.scenario}/${combination.language}`);
+        try {
+            await runCapture(combination);
+            consecutiveFailures = 0;
+        } catch (error) {
+            failures.push({ ...combination, message: error.message });
+            consecutiveFailures += 1;
+            log(`Capture failed: ${error.message}`);
+            if (consecutiveFailures >= maxConsecutiveFailures) {
+                return { failures, notRun: combinations.slice(index + 1) };
+            }
+        }
+    }
+    return { failures, notRun: [] };
 }
 
 function runCapture({ scenario, language }) {
@@ -104,22 +123,59 @@ function stopPanel(child) {
     }
 }
 
-console.log(`Layout matrix: ${combinations.length} captures`);
-let panelProcess;
-try {
-    if (!dryRun && !(await panelIsAvailable())) {
-        panelProcess = await startPanel();
+function reportFailures({ failures, notRun }, total) {
+    console.error(`\n${failures.length} of ${total} captures failed. Rerun each with:`);
+    for (const { scenario, language } of failures) {
+        console.error(`  npm run analyze:matrix -- --scenario ${scenario} --language ${language}`);
     }
-
-    for (const [index, combination] of combinations.entries()) {
-        const label = `${combination.scenario}/${combination.language}`;
-        console.log(`[${index + 1}/${combinations.length}] ${dryRun ? 'Would run' : 'Running'} ${label}`);
-        if (!dryRun) {
-            await runCapture(combination);
-        }
+    if (notRun.length > 0) {
+        console.error(
+            `Stopped after ${MAX_CONSECUTIVE_FAILURES} failures in a row; check the MQTT broker and panel-ui. ` +
+                `${notRun.length} captures not run, starting at ${notRun[0].scenario}/${notRun[0].language}`
+        );
     }
-} finally {
-    stopPanel(panelProcess);
 }
 
-console.log(`Layout matrix ${dryRun ? 'plan complete' : 'complete'}`);
+async function main() {
+    const {
+        values: { 'dry-run': dryRun, scenario: scenarioName, language: languageName },
+    } = parseArgs({
+        options: {
+            'dry-run': { type: 'boolean', default: false },
+            scenario: { type: 'string' },
+            language: { type: 'string' },
+        },
+    });
+    const combinations = selectCombinations({ scenarioName, languageName });
+
+    console.log(`Layout matrix: ${combinations.length} captures`);
+    if (dryRun) {
+        for (const [index, { scenario, language }] of combinations.entries()) {
+            console.log(`[${index + 1}/${combinations.length}] Would run ${scenario}/${language}`);
+        }
+        console.log('Layout matrix plan complete');
+        return;
+    }
+
+    let panelProcess;
+    let result;
+    try {
+        if (!(await panelIsAvailable())) {
+            panelProcess = await startPanel();
+        }
+        result = await runCaptures(combinations, runCapture);
+    } finally {
+        stopPanel(panelProcess);
+    }
+
+    if (result.failures.length > 0) {
+        reportFailures(result, combinations.length);
+        process.exitCode = 1;
+        return;
+    }
+    console.log('Layout matrix complete');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    await main();
+}

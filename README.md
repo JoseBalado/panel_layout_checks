@@ -51,7 +51,20 @@ npm run analyze:matrix -- --scenario single-charging --language nl
 
 Unknown options are rejected.
 
-The matrix runs sequentially and stops on the first failed capture.
+The matrix runs sequentially. A failed capture does not stop the run:
+
+| Situation | Behavior |
+| --- | --- |
+| One capture fails | The matrix continues with the next capture; that language section in `findings/<scenario>.md` keeps its previous content |
+| 3 captures fail in a row | The matrix stops, because the MQTT broker or panel-ui is probably down, and reports how many captures were not run and where it stopped |
+| Any capture failed | At the end, the matrix lists one rerun command per failed capture and exits with code 1 |
+
+Example summary after one failure:
+
+```text
+1 of 876 captures failed. Rerun each with:
+  npm run analyze:matrix -- --scenario single-ended --language hu
+```
 
 ## Individual captures
 
