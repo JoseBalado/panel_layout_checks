@@ -23,6 +23,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-fi.json) | [Annotated screenshot](../output/screenshots/triple-charging-fi-annotated.png)
 <!-- language:fi:end -->
 
@@ -35,6 +37,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-no.json) | [Annotated screenshot](../output/screenshots/triple-charging-no-annotated.png)
 <!-- language:no:end -->
 
@@ -45,6 +49,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-se.json) | [Annotated screenshot](../output/screenshots/triple-charging-se-annotated.png)
 <!-- language:se:end -->
@@ -57,6 +63,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-de.json) | [Annotated screenshot](../output/screenshots/triple-charging-de-annotated.png)
 <!-- language:de:end -->
 
@@ -67,6 +75,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-it.json) | [Annotated screenshot](../output/screenshots/triple-charging-it-annotated.png)
 <!-- language:it:end -->
@@ -79,6 +89,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-fr.json) | [Annotated screenshot](../output/screenshots/triple-charging-fr-annotated.png)
 <!-- language:fr:end -->
 
@@ -89,6 +101,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-es.json) | [Annotated screenshot](../output/screenshots/triple-charging-es-annotated.png)
 <!-- language:es:end -->
@@ -104,6 +118,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Laadproces actief` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-nl.json) | [Annotated screenshot](../output/screenshots/triple-charging-nl-annotated.png)
 <!-- language:nl:end -->
 
@@ -117,6 +133,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Идет зарядка` and image `icon_power.png` (visible image contact: 491 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-ru.json) | [Annotated screenshot](../output/screenshots/triple-charging-ru-annotated.png)
 <!-- language:ru:end -->
 
@@ -127,6 +145,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-bg.json) | [Annotated screenshot](../output/screenshots/triple-charging-bg-annotated.png)
 <!-- language:bg:end -->
@@ -139,6 +159,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-lt.json) | [Annotated screenshot](../output/screenshots/triple-charging-lt-annotated.png)
 <!-- language:lt:end -->
 
@@ -150,6 +172,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-pl.json) | [Annotated screenshot](../output/screenshots/triple-charging-pl-annotated.png)
 <!-- language:pl:end -->
 
@@ -160,6 +184,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-ro.json) | [Annotated screenshot](../output/screenshots/triple-charging-ro-annotated.png)
 <!-- language:ro:end -->
@@ -175,6 +201,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `Töltés folyamatban` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `battery_anim06.png` (visible image contact: 73 painted pixels, max alpha 102/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-hu.json) | [Annotated screenshot](../output/screenshots/triple-charging-hu-annotated.png)
 <!-- language:hu:end -->
 
@@ -188,6 +216,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Gëtt gelueden` and image `icon_power.png` (visible image contact: 324 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-lb.json) | [Annotated screenshot](../output/screenshots/triple-charging-lb-annotated.png)
 <!-- language:lb:end -->
 
@@ -200,6 +230,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-da.json) | [Annotated screenshot](../output/screenshots/triple-charging-da-annotated.png)
 <!-- language:da:end -->
 
@@ -210,6 +242,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-ca.json) | [Annotated screenshot](../output/screenshots/triple-charging-ca-annotated.png)
 <!-- language:ca:end -->
@@ -222,6 +256,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-is.json) | [Annotated screenshot](../output/screenshots/triple-charging-is-annotated.png)
 <!-- language:is:end -->
 
@@ -232,6 +268,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-sk.json) | [Annotated screenshot](../output/screenshots/triple-charging-sk-annotated.png)
 <!-- language:sk:end -->
@@ -244,6 +282,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-et.json) | [Annotated screenshot](../output/screenshots/triple-charging-et-annotated.png)
 <!-- language:et:end -->
 
@@ -255,6 +295,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-lv.json) | [Annotated screenshot](../output/screenshots/triple-charging-lv-annotated.png)
 <!-- language:lv:end -->
 
@@ -265,6 +307,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-sl.json) | [Annotated screenshot](../output/screenshots/triple-charging-sl-annotated.png)
 <!-- language:sl:end -->
@@ -278,6 +322,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-charging-hr.json) | [Annotated screenshot](../output/screenshots/triple-charging-hr-annotated.png)
 <!-- language:hr:end -->
 
@@ -288,6 +334,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-charging-cs.json) | [Annotated screenshot](../output/screenshots/triple-charging-cs-annotated.png)
 <!-- language:cs:end -->

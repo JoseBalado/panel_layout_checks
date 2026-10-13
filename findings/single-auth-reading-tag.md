@@ -17,6 +17,8 @@ Ignored by rule: 4 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-lt.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-lt.png)
 <!-- language:lt:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `hu`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-hu.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-hu.png)
 <!-- language:hu:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-fi.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-fi.png)
 <!-- language:fi:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-no.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-no.png)
 <!-- language:no:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-se.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-se.png)
 <!-- language:se:end -->
 
@@ -57,6 +67,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-de.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-de.png)
 <!-- language:de:end -->
 
@@ -64,6 +76,8 @@ No automatic findings.
 ## `it`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-it.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-it.png)
 <!-- language:it:end -->
@@ -76,6 +90,8 @@ No automatic findings.
 - `text-overflow`: text `Lecture de la carte / du badge, maintenez le lecteur en place` (text ink 462 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
 - `text-icon-intersection`: text `Lecture de la carte / du badge, maintenez le lecteur en place` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-fr-annotated.png)
 <!-- language:fr:end -->
 
@@ -87,6 +103,8 @@ No automatic findings.
 - `text-overflow`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` (text ink 409 x 174 px extends 46 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
 - `text-icon-intersection`: text `Leyendo la tarjeta/etiqueta, manténgala sobre el lector` and image `notif_image_rfid.png` (visible image contact: 3314 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-es.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-es-annotated.png)
 <!-- language:es:end -->
 
@@ -94,6 +112,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-nl.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-nl.png)
 <!-- language:nl:end -->
@@ -103,6 +123,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-ru.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-ru.png)
 <!-- language:ru:end -->
 
@@ -110,6 +132,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-bg.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-bg.png)
 <!-- language:bg:end -->
@@ -119,6 +143,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-pl.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-pl.png)
 <!-- language:pl:end -->
 
@@ -126,6 +152,8 @@ No automatic findings.
 ## `ro`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-ro.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-ro.png)
 <!-- language:ro:end -->
@@ -138,6 +166,8 @@ No automatic findings.
 - `text-overflow`: text `RFID Kaart oder Tag liesen, haalt se iwwert den Liesapparat` (text ink 448 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
 - `text-icon-intersection`: text `RFID Kaart oder Tag liesen, haalt se iwwert den Liesapparat` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-lb-annotated.png)
 <!-- language:lb:end -->
 
@@ -145,6 +175,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-da.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-da.png)
 <!-- language:da:end -->
@@ -157,6 +189,8 @@ No automatic findings.
 - `text-overflow`: text `Llegint tarja / identificador, mantínguila sobre el lector.` (text ink 411 x 174 px extends 46 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
 - `text-icon-intersection`: text `Llegint tarja / identificador, mantínguila sobre el lector.` and image `notif_image_rfid.png` (visible image contact: 3314 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-ca-annotated.png)
 <!-- language:ca:end -->
 
@@ -165,6 +199,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-is.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-is.png)
 <!-- language:is:end -->
 
@@ -172,6 +208,8 @@ No automatic findings.
 ## `sk`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-sk.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-sk.png)
 <!-- language:sk:end -->
@@ -184,6 +222,8 @@ No automatic findings.
 - `text-overflow`: text `Autoriseerin, hoia laadimiskaarti- või kiipi märgitud kohas` (text ink 470 x 135 px extends 7 px beyond its 517 x 137 px box and reaches image `notif_image_rfid.png`)
 - `text-icon-intersection`: text `Autoriseerin, hoia laadimiskaarti- või kiipi märgitud kohas` and image `notif_image_rfid.png` (visible image contact: 131 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-et.json) | [Annotated screenshot](../output/screenshots/single-auth-reading-tag-et-annotated.png)
 <!-- language:et:end -->
 
@@ -191,6 +231,8 @@ No automatic findings.
 ## `lv`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-lv.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-lv.png)
 <!-- language:lv:end -->
@@ -200,6 +242,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-sl.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-sl.png)
 <!-- language:sl:end -->
 
@@ -208,6 +252,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-reading-tag-hr.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-hr.png)
 <!-- language:hr:end -->
 
@@ -215,6 +261,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-reading-tag-cs.json) | [Screenshot](../output/screenshots/single-auth-reading-tag-cs.png)
 <!-- language:cs:end -->

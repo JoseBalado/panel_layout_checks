@@ -17,6 +17,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-fi.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-fi.png)
 <!-- language:fi:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-no.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-no.png)
 <!-- language:no:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-se.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-de.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-de.png)
 <!-- language:de:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-it.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-it.png)
 <!-- language:it:end -->
 
@@ -56,6 +66,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-fr.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-fr.png)
 <!-- language:fr:end -->
@@ -65,6 +77,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-es.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-es.png)
 <!-- language:es:end -->
 
@@ -72,6 +86,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-nl.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-nl.png)
 <!-- language:nl:end -->
@@ -81,6 +97,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-ru.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-ru.png)
 <!-- language:ru:end -->
 
@@ -88,6 +106,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-bg.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-bg.png)
 <!-- language:bg:end -->
@@ -97,6 +117,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-lt.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +126,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-pl.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-pl.png)
 <!-- language:pl:end -->
@@ -113,6 +137,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-ro.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-ro.png)
 <!-- language:ro:end -->
 
@@ -120,6 +146,8 @@ No automatic findings.
 ## `hu`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-hu.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-hu.png)
 <!-- language:hu:end -->
@@ -129,6 +157,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-lb.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-lb.png)
 <!-- language:lb:end -->
 
@@ -136,6 +166,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-da.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-da.png)
 <!-- language:da:end -->
@@ -145,6 +177,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-ca.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-ca.png)
 <!-- language:ca:end -->
 
@@ -152,6 +186,8 @@ No automatic findings.
 ## `is`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-is.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-is.png)
 <!-- language:is:end -->
@@ -161,6 +197,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-sk.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-sk.png)
 <!-- language:sk:end -->
 
@@ -168,6 +206,8 @@ No automatic findings.
 ## `et`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-et.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-et.png)
 <!-- language:et:end -->
@@ -177,6 +217,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-lv.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-lv.png)
 <!-- language:lv:end -->
 
@@ -184,6 +226,8 @@ No automatic findings.
 ## `sl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-sl.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-sl.png)
 <!-- language:sl:end -->
@@ -193,6 +237,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-pnc-hr.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-hr.png)
 <!-- language:hr:end -->
 
@@ -200,6 +246,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-pnc-cs.json) | [Screenshot](../output/screenshots/single-auth-checking-pnc-cs.png)
 <!-- language:cs:end -->

@@ -17,7 +17,7 @@ Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-fi.png)
 <!-- language:fi:end -->
@@ -27,7 +27,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-no.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-no.png)
 <!-- language:no:end -->
@@ -37,7 +37,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-se.png)
 <!-- language:se:end -->
@@ -47,7 +47,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-de.png)
 <!-- language:de:end -->
@@ -57,7 +57,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-it.png)
 <!-- language:it:end -->
@@ -67,7 +67,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-fr.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-fr.png)
 <!-- language:fr:end -->
@@ -77,7 +77,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-es.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-es.png)
 <!-- language:es:end -->
@@ -87,7 +87,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-nl.png)
 <!-- language:nl:end -->
@@ -97,7 +97,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-ru.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-ru.png)
 <!-- language:ru:end -->
@@ -107,7 +107,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-bg.png)
 <!-- language:bg:end -->
@@ -117,7 +117,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-lt.png)
 <!-- language:lt:end -->
@@ -127,7 +127,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-pl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-pl.png)
 <!-- language:pl:end -->
@@ -137,7 +137,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-ro.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-ro.png)
 <!-- language:ro:end -->
@@ -147,7 +147,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-hu.png)
 <!-- language:hu:end -->
@@ -157,7 +157,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-lb.png)
 <!-- language:lb:end -->
@@ -167,7 +167,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-da.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-da.png)
 <!-- language:da:end -->
@@ -177,7 +177,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-ca.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-ca.png)
 <!-- language:ca:end -->
@@ -187,7 +187,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-is.png)
 <!-- language:is:end -->
@@ -197,7 +197,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-sk.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-sk.png)
 <!-- language:sk:end -->
@@ -207,7 +207,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-et.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-et.png)
 <!-- language:et:end -->
@@ -217,7 +217,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-lv.png)
 <!-- language:lv:end -->
@@ -227,7 +227,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-sl.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-sl.png)
 <!-- language:sl:end -->
@@ -237,7 +237,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-hr.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-hr.png)
 <!-- language:hr:end -->
@@ -247,7 +247,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-cs.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-cs.png)
 <!-- language:cs:end -->

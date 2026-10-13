@@ -15,211 +15,259 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:fi:start -->
 ## `fi`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-fi.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-fi.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-fi.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-fi-annotated.png)
 <!-- language:fi:end -->
 
 <!-- language:no:start -->
 ## `no`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-no.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-no.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-no.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-no-annotated.png)
 <!-- language:no:end -->
 
 <!-- language:se:start -->
 ## `se`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-se.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-se.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-se.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-se-annotated.png)
 <!-- language:se:end -->
 
 <!-- language:de:start -->
 ## `de`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-de.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-de.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-de.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-de-annotated.png)
 <!-- language:de:end -->
 
 <!-- language:it:start -->
 ## `it`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-it.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-it.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-it.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-it-annotated.png)
 <!-- language:it:end -->
 
 <!-- language:fr:start -->
 ## `fr`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-fr.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-fr.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-fr.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-fr-annotated.png)
 <!-- language:fr:end -->
 
 <!-- language:es:start -->
 ## `es`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-es.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-es.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-es.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-es-annotated.png)
 <!-- language:es:end -->
 
 <!-- language:nl:start -->
 ## `nl`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-nl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-nl.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-nl.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-nl-annotated.png)
 <!-- language:nl:end -->
 
 <!-- language:ru:start -->
 ## `ru`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-ru.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-ru.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-ru.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-ru-annotated.png)
 <!-- language:ru:end -->
 
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-bg.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-bg.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-bg.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-bg-annotated.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
 ## `lt`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-lt.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-lt.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-lt.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-lt-annotated.png)
 <!-- language:lt:end -->
 
 <!-- language:pl:start -->
 ## `pl`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-pl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-pl.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-pl.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-pl-annotated.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
 ## `ro`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-ro.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-ro.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-ro.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-ro-annotated.png)
 <!-- language:ro:end -->
 
 <!-- language:hu:start -->
 ## `hu`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-hu.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-hu.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-hu.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-hu-annotated.png)
 <!-- language:hu:end -->
 
 <!-- language:lb:start -->
 ## `lb`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-lb.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-lb.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-lb.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-lb-annotated.png)
 <!-- language:lb:end -->
 
 <!-- language:da:start -->
 ## `da`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-da.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-da.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-da.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-da-annotated.png)
 <!-- language:da:end -->
 
 <!-- language:ca:start -->
 ## `ca`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-ca.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-ca.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-ca.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-ca-annotated.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->
 ## `is`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-is.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-is.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-is.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-is-annotated.png)
 <!-- language:is:end -->
 
 <!-- language:sk:start -->
 ## `sk`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-sk.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-sk.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-sk.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-sk-annotated.png)
 <!-- language:sk:end -->
 
 <!-- language:et:start -->
 ## `et`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-et.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-et.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-et.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-et-annotated.png)
 <!-- language:et:end -->
 
 <!-- language:lv:start -->
 ## `lv`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-lv.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-lv.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-lv.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-lv-annotated.png)
 <!-- language:lv:end -->
 
 <!-- language:sl:start -->
 ## `sl`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-sl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-sl.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-sl.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-sl-annotated.png)
 <!-- language:sl:end -->
 
 <!-- language:hr:start -->
 ## `hr`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-hr.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-hr.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-hr.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-hr-annotated.png)
 <!-- language:hr:end -->
 
 <!-- language:cs:start -->
 ## `cs`
 
-No automatic findings.
+**1 automatic finding**
+
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
 
 Ignored by rule: 1 `minor-overflow`.
 
-[JSON report](../output/reports/single-auth-to-stop-emv-cs.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-cs.png)
+[JSON report](../output/reports/single-auth-to-stop-emv-cs.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-cs-annotated.png)
 <!-- language:cs:end -->

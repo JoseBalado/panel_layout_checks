@@ -17,6 +17,8 @@ Ignored by rule: 4 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-fi.json) | [Screenshot](../output/screenshots/dual-charging-fi.png)
 <!-- language:fi:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-no.json) | [Screenshot](../output/screenshots/dual-charging-no.png)
 <!-- language:no:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-se.json) | [Screenshot](../output/screenshots/dual-charging-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-de.json) | [Screenshot](../output/screenshots/dual-charging-de.png)
 <!-- language:de:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-it.json) | [Screenshot](../output/screenshots/dual-charging-it.png)
 <!-- language:it:end -->
 
@@ -56,6 +66,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-fr.json) | [Screenshot](../output/screenshots/dual-charging-fr.png)
 <!-- language:fr:end -->
@@ -65,6 +77,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-es.json) | [Screenshot](../output/screenshots/dual-charging-es.png)
 <!-- language:es:end -->
 
@@ -72,6 +86,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-nl.json) | [Screenshot](../output/screenshots/dual-charging-nl.png)
 <!-- language:nl:end -->
@@ -81,6 +97,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-ru.json) | [Screenshot](../output/screenshots/dual-charging-ru.png)
 <!-- language:ru:end -->
 
@@ -88,6 +106,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-bg.json) | [Screenshot](../output/screenshots/dual-charging-bg.png)
 <!-- language:bg:end -->
@@ -97,6 +117,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-lt.json) | [Screenshot](../output/screenshots/dual-charging-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +126,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-pl.json) | [Screenshot](../output/screenshots/dual-charging-pl.png)
 <!-- language:pl:end -->
@@ -113,7 +137,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-ro.json) | [Screenshot](../output/screenshots/dual-charging-ro.png)
 <!-- language:ro:end -->
@@ -123,7 +147,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-hu.json) | [Screenshot](../output/screenshots/dual-charging-hu.png)
 <!-- language:hu:end -->
@@ -133,7 +157,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-lb.json) | [Screenshot](../output/screenshots/dual-charging-lb.png)
 <!-- language:lb:end -->
@@ -143,6 +167,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-da.json) | [Screenshot](../output/screenshots/dual-charging-da.png)
 <!-- language:da:end -->
 
@@ -150,6 +176,8 @@ No automatic findings.
 ## `ca`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-ca.json) | [Screenshot](../output/screenshots/dual-charging-ca.png)
 <!-- language:ca:end -->
@@ -159,6 +187,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-is.json) | [Screenshot](../output/screenshots/dual-charging-is.png)
 <!-- language:is:end -->
 
@@ -167,7 +197,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-sk.json) | [Screenshot](../output/screenshots/dual-charging-sk.png)
 <!-- language:sk:end -->
@@ -177,6 +207,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-et.json) | [Screenshot](../output/screenshots/dual-charging-et.png)
 <!-- language:et:end -->
 
@@ -184,6 +216,8 @@ No automatic findings.
 ## `lv`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-lv.json) | [Screenshot](../output/screenshots/dual-charging-lv.png)
 <!-- language:lv:end -->
@@ -193,6 +227,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-sl.json) | [Screenshot](../output/screenshots/dual-charging-sl.png)
 <!-- language:sl:end -->
 
@@ -200,6 +236,8 @@ No automatic findings.
 ## `hr`
 
 No automatic findings.
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-hr.json) | [Screenshot](../output/screenshots/dual-charging-hr.png)
 <!-- language:hr:end -->
@@ -209,7 +247,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/dual-charging-cs.json) | [Screenshot](../output/screenshots/dual-charging-cs.png)
 <!-- language:cs:end -->

@@ -17,7 +17,7 @@ Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-fi.json) | [Screenshot](../output/screenshots/single-ended-fi.png)
 <!-- language:fi:end -->
@@ -27,7 +27,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-no.json) | [Screenshot](../output/screenshots/single-ended-no.png)
 <!-- language:no:end -->
@@ -37,7 +37,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-se.json) | [Screenshot](../output/screenshots/single-ended-se.png)
 <!-- language:se:end -->
@@ -47,7 +47,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-de.json) | [Screenshot](../output/screenshots/single-ended-de.png)
 <!-- language:de:end -->
@@ -57,6 +57,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-ended-it.json) | [Screenshot](../output/screenshots/single-ended-it.png)
 <!-- language:it:end -->
 
@@ -65,7 +67,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-fr.json) | [Screenshot](../output/screenshots/single-ended-fr.png)
 <!-- language:fr:end -->
@@ -75,7 +77,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-es.json) | [Screenshot](../output/screenshots/single-ended-es.png)
 <!-- language:es:end -->
@@ -85,7 +87,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-nl.json) | [Screenshot](../output/screenshots/single-ended-nl.png)
 <!-- language:nl:end -->
@@ -95,6 +97,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-ended-ru.json) | [Screenshot](../output/screenshots/single-ended-ru.png)
 <!-- language:ru:end -->
 
@@ -103,7 +107,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 2 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-bg.json) | [Screenshot](../output/screenshots/single-ended-bg.png)
 <!-- language:bg:end -->
@@ -113,6 +117,8 @@ Ignored by rule: 2 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-ended-lt.json) | [Screenshot](../output/screenshots/single-ended-lt.png)
 <!-- language:lt:end -->
 
@@ -121,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-pl.json) | [Screenshot](../output/screenshots/single-ended-pl.png)
 <!-- language:pl:end -->
@@ -131,7 +137,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-ro.json) | [Screenshot](../output/screenshots/single-ended-ro.png)
 <!-- language:ro:end -->
@@ -141,7 +147,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-hu.json) | [Screenshot](../output/screenshots/single-ended-hu.png)
 <!-- language:hu:end -->
@@ -151,7 +157,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-lb.json) | [Screenshot](../output/screenshots/single-ended-lb.png)
 <!-- language:lb:end -->
@@ -161,7 +167,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-da.json) | [Screenshot](../output/screenshots/single-ended-da.png)
 <!-- language:da:end -->
@@ -171,7 +177,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 2 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-ca.json) | [Screenshot](../output/screenshots/single-ended-ca.png)
 <!-- language:ca:end -->
@@ -181,6 +187,8 @@ Ignored by rule: 2 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-ended-is.json) | [Screenshot](../output/screenshots/single-ended-is.png)
 <!-- language:is:end -->
 
@@ -189,7 +197,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 2 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-sk.json) | [Screenshot](../output/screenshots/single-ended-sk.png)
 <!-- language:sk:end -->
@@ -199,7 +207,7 @@ Ignored by rule: 2 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-et.json) | [Screenshot](../output/screenshots/single-ended-et.png)
 <!-- language:et:end -->
@@ -209,7 +217,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-lv.json) | [Screenshot](../output/screenshots/single-ended-lv.png)
 <!-- language:lv:end -->
@@ -219,7 +227,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-sl.json) | [Screenshot](../output/screenshots/single-ended-sl.png)
 <!-- language:sl:end -->
@@ -229,7 +237,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-hr.json) | [Screenshot](../output/screenshots/single-ended-hr.png)
 <!-- language:hr:end -->
@@ -239,7 +247,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 2 `minor-overflow`.
+Ignored by rule: 2 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ended-cs.json) | [Screenshot](../output/screenshots/single-ended-cs.png)
 <!-- language:cs:end -->

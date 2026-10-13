@@ -17,6 +17,8 @@ Ignored by rule: 2 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-fi.json) | [Screenshot](../output/screenshots/single-charging-fi.png)
 <!-- language:fi:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-no.json) | [Screenshot](../output/screenshots/single-charging-no.png)
 <!-- language:no:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-se.json) | [Screenshot](../output/screenshots/single-charging-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-de.json) | [Screenshot](../output/screenshots/single-charging-de.png)
 <!-- language:de:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-it.json) | [Screenshot](../output/screenshots/single-charging-it.png)
 <!-- language:it:end -->
 
@@ -56,6 +66,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-fr.json) | [Screenshot](../output/screenshots/single-charging-fr.png)
 <!-- language:fr:end -->
@@ -67,6 +79,8 @@ No automatic findings.
 
 - `text-overflow`: text `Siga el estado de la carga en su móvil` (text ink 207 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-es.json) | [Annotated screenshot](../output/screenshots/single-charging-es-annotated.png)
 <!-- language:es:end -->
 
@@ -75,7 +89,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `shadow-only`.
+Ignored by rule: 1 `shadow-only`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-nl.json) | [Screenshot](../output/screenshots/single-charging-nl.png)
 <!-- language:nl:end -->
@@ -87,7 +101,7 @@ Ignored by rule: 1 `shadow-only`.
 
 - `text-overflow`: text `Следить с мобильного устройства` (text ink 193 x 89 px extends 30 px beyond its 225 x 63 px box and reaches no other text or image)
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-ru.json) | [Annotated screenshot](../output/screenshots/single-charging-ru-annotated.png)
 <!-- language:ru:end -->
@@ -98,6 +112,8 @@ Ignored by rule: 1 `minor-overflow`.
 **1 automatic finding**
 
 - `text-overflow`: text `Следвай на мобилния телефон` (text ink 181 x 91 px extends 30 px beyond its 225 x 63 px box and reaches no other text or image)
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-bg.json) | [Annotated screenshot](../output/screenshots/single-charging-bg-annotated.png)
 <!-- language:bg:end -->
@@ -110,6 +126,8 @@ Ignored by rule: 1 `minor-overflow`.
 - `text-overflow`: text `Sekite instrukcijas mobiliajame telefone` (text ink 187 x 113 px extends 53 px beyond its 225 x 63 px box and is partly hidden behind image `button_bottom_right.png`)
 - `text-icon-intersection`: text `Automobilis riboja krovimo galią` and SVG `body > app-root > div > app-panel > section > div:nth-of-type(1) > app-charging > div:nth-of-type(2) > app-mobile-link > div > div:nth-of-type(1) > svg`
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-lt.json) | [Annotated screenshot](../output/screenshots/single-charging-lt-annotated.png)
 <!-- language:lt:end -->
 
@@ -120,7 +138,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 - `text-overflow`: text `Śledź na urządzeniu mobilnym` (text ink 166 x 96 px extends 30 px beyond its 225 x 63 px box and reaches no other text or image)
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-pl.json) | [Annotated screenshot](../output/screenshots/single-charging-pl-annotated.png)
 <!-- language:pl:end -->
@@ -130,7 +148,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-ro.json) | [Screenshot](../output/screenshots/single-charging-ro.png)
 <!-- language:ro:end -->
@@ -144,6 +162,8 @@ Ignored by rule: 1 `minor-overflow`.
 - `text-overflow`: text `Kövesse a töltést mobilon` (text ink 147 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Töltés folyamatban` and image `show_button_more.png` (visible image contact: 2773 painted pixels, max alpha 255/255)
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-hu.json) | [Annotated screenshot](../output/screenshots/single-charging-hu-annotated.png)
 <!-- language:hu:end -->
 
@@ -154,7 +174,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 - `text-overflow`: text `Suivéiert den Luedevirgang um Handy` (text ink 203 x 90 px extends 30 px beyond its 225 x 63 px box and reaches no other text or image)
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-lb.json) | [Annotated screenshot](../output/screenshots/single-charging-lb-annotated.png)
 <!-- language:lb:end -->
@@ -163,6 +183,8 @@ Ignored by rule: 1 `minor-overflow`.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-da.json) | [Screenshot](../output/screenshots/single-charging-da.png)
 <!-- language:da:end -->
@@ -174,6 +196,8 @@ No automatic findings.
 
 - `text-overflow`: text `Segueixi l'estat des del seu mòbil` (text ink 207 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-ca.json) | [Annotated screenshot](../output/screenshots/single-charging-ca-annotated.png)
 <!-- language:ca:end -->
 
@@ -181,6 +205,8 @@ No automatic findings.
 ## `is`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-is.json) | [Screenshot](../output/screenshots/single-charging-is.png)
 <!-- language:is:end -->
@@ -190,7 +216,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-sk.json) | [Screenshot](../output/screenshots/single-charging-sk.png)
 <!-- language:sk:end -->
@@ -200,6 +226,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-charging-et.json) | [Screenshot](../output/screenshots/single-charging-et.png)
 <!-- language:et:end -->
 
@@ -208,7 +236,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-lv.json) | [Screenshot](../output/screenshots/single-charging-lv.png)
 <!-- language:lv:end -->
@@ -220,7 +248,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 - `text-overflow`: text `Sledi na mobilnem telefonu` (text ink 152 x 83 px extends 23 px beyond its 225 x 63 px box and reaches no other text or image)
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-sl.json) | [Annotated screenshot](../output/screenshots/single-charging-sl-annotated.png)
 <!-- language:sl:end -->
@@ -232,7 +260,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 - `text-overflow`: text `Pratite na mobilnom uređaju` (text ink 153 x 90 px extends 30 px beyond its 225 x 63 px box and reaches no other text or image)
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-hr.json) | [Annotated screenshot](../output/screenshots/single-charging-hr-annotated.png)
 <!-- language:hr:end -->
@@ -242,7 +270,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-charging-cs.json) | [Screenshot](../output/screenshots/single-charging-cs.png)
 <!-- language:cs:end -->

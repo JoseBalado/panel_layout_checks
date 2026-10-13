@@ -17,6 +17,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-fi.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-fi.png)
 <!-- language:fi:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-no.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-no.png)
 <!-- language:no:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-se.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-de.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-de.png)
 <!-- language:de:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-it.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-it.png)
 <!-- language:it:end -->
 
@@ -56,6 +66,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-fr.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-fr.png)
 <!-- language:fr:end -->
@@ -65,6 +77,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-es.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-es.png)
 <!-- language:es:end -->
 
@@ -72,6 +86,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-nl.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-nl.png)
 <!-- language:nl:end -->
@@ -81,6 +97,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-ru.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-ru.png)
 <!-- language:ru:end -->
 
@@ -88,6 +106,8 @@ No automatic findings.
 ## `bg`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-bg.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-bg.png)
 <!-- language:bg:end -->
@@ -97,6 +117,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-lt.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-lt.png)
 <!-- language:lt:end -->
 
@@ -104,6 +126,8 @@ No automatic findings.
 ## `pl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-pl.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-pl.png)
 <!-- language:pl:end -->
@@ -113,6 +137,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-ro.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-ro.png)
 <!-- language:ro:end -->
 
@@ -120,6 +146,8 @@ No automatic findings.
 ## `hu`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-hu.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-hu.png)
 <!-- language:hu:end -->
@@ -129,6 +157,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-lb.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-lb.png)
 <!-- language:lb:end -->
 
@@ -136,6 +166,8 @@ No automatic findings.
 ## `da`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-da.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-da.png)
 <!-- language:da:end -->
@@ -145,6 +177,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-ca.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-ca.png)
 <!-- language:ca:end -->
 
@@ -152,6 +186,8 @@ No automatic findings.
 ## `is`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-is.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-is.png)
 <!-- language:is:end -->
@@ -161,6 +197,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-sk.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-sk.png)
 <!-- language:sk:end -->
 
@@ -168,6 +206,8 @@ No automatic findings.
 ## `et`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-et.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-et.png)
 <!-- language:et:end -->
@@ -177,6 +217,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-lv.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-lv.png)
 <!-- language:lv:end -->
 
@@ -184,6 +226,8 @@ No automatic findings.
 ## `sl`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-sl.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-sl.png)
 <!-- language:sl:end -->
@@ -193,6 +237,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-tag-hr.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-hr.png)
 <!-- language:hr:end -->
 
@@ -200,6 +246,8 @@ No automatic findings.
 ## `cs`
 
 No automatic findings.
+
+Ignored by rule: 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-tag-cs.json) | [Screenshot](../output/screenshots/single-auth-checking-tag-cs.png)
 <!-- language:cs:end -->

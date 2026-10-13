@@ -17,7 +17,7 @@ Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-fi.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-fi.png)
 <!-- language:fi:end -->
@@ -27,7 +27,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-no.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-no.png)
 <!-- language:no:end -->
@@ -37,7 +37,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-se.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-se.png)
 <!-- language:se:end -->
@@ -47,7 +47,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-de.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-de.png)
 <!-- language:de:end -->
@@ -57,7 +57,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-it.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-it.png)
 <!-- language:it:end -->
@@ -67,7 +67,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-fr.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-fr.png)
 <!-- language:fr:end -->
@@ -77,7 +77,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-es.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-es.png)
 <!-- language:es:end -->
@@ -87,7 +87,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-nl.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-nl.png)
 <!-- language:nl:end -->
@@ -97,7 +97,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `shadow-only`.
+Ignored by rule: 1 `shadow-only`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-ru.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-ru.png)
 <!-- language:ru:end -->
@@ -107,7 +107,7 @@ Ignored by rule: 1 `shadow-only`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-bg.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-bg.png)
 <!-- language:bg:end -->
@@ -117,7 +117,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-lt.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-lt.png)
 <!-- language:lt:end -->
@@ -127,7 +127,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-pl.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-pl.png)
 <!-- language:pl:end -->
@@ -137,6 +137,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 6 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-ev-ro.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-ro.png)
 <!-- language:ro:end -->
 
@@ -145,7 +147,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-hu.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-hu.png)
 <!-- language:hu:end -->
@@ -155,7 +157,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-lb.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-lb.png)
 <!-- language:lb:end -->
@@ -165,7 +167,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-da.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-da.png)
 <!-- language:da:end -->
@@ -175,6 +177,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 6 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-checking-ev-ca.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-ca.png)
 <!-- language:ca:end -->
 
@@ -183,7 +187,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-is.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-is.png)
 <!-- language:is:end -->
@@ -193,7 +197,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-sk.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-sk.png)
 <!-- language:sk:end -->
@@ -203,7 +207,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-et.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-et.png)
 <!-- language:et:end -->
@@ -213,7 +217,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-lv.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-lv.png)
 <!-- language:lv:end -->
@@ -223,7 +227,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-sl.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-sl.png)
 <!-- language:sl:end -->
@@ -233,7 +237,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-hr.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-hr.png)
 <!-- language:hr:end -->
@@ -243,7 +247,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-cs.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-cs.png)
 <!-- language:cs:end -->

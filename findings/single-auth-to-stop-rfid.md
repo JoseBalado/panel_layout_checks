@@ -17,6 +17,8 @@ Ignored by rule: 1 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-fi.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-fi.png)
 <!-- language:fi:end -->
 
@@ -24,6 +26,8 @@ No automatic findings.
 ## `no`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-no.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-no.png)
 <!-- language:no:end -->
@@ -33,6 +37,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-se.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-se.png)
 <!-- language:se:end -->
 
@@ -40,6 +46,8 @@ No automatic findings.
 ## `de`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-de.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-de.png)
 <!-- language:de:end -->
@@ -49,6 +57,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-it.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-it.png)
 <!-- language:it:end -->
 
@@ -56,6 +66,8 @@ No automatic findings.
 ## `fr`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-fr.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-fr.png)
 <!-- language:fr:end -->
@@ -65,6 +77,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-es.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-es.png)
 <!-- language:es:end -->
 
@@ -72,6 +86,8 @@ No automatic findings.
 ## `nl`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-nl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-nl.png)
 <!-- language:nl:end -->
@@ -81,7 +97,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-ru.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-ru.png)
 <!-- language:ru:end -->
@@ -91,6 +107,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-bg.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-bg.png)
 <!-- language:bg:end -->
 
@@ -98,6 +116,8 @@ No automatic findings.
 ## `lt`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-lt.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-lt.png)
 <!-- language:lt:end -->
@@ -107,7 +127,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-pl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-pl.png)
 <!-- language:pl:end -->
@@ -117,7 +137,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-ro.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-ro.png)
 <!-- language:ro:end -->
@@ -127,7 +147,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-hu.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-hu.png)
 <!-- language:hu:end -->
@@ -137,7 +157,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-lb.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-lb.png)
 <!-- language:lb:end -->
@@ -147,6 +167,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-da.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-da.png)
 <!-- language:da:end -->
 
@@ -154,6 +176,8 @@ No automatic findings.
 ## `ca`
 
 No automatic findings.
+
+Ignored by rule: 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-ca.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-ca.png)
 <!-- language:ca:end -->
@@ -163,6 +187,8 @@ No automatic findings.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-is.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-is.png)
 <!-- language:is:end -->
 
@@ -171,7 +197,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-sk.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-sk.png)
 <!-- language:sk:end -->
@@ -181,6 +207,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-et.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-et.png)
 <!-- language:et:end -->
 
@@ -189,7 +217,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-lv.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-lv.png)
 <!-- language:lv:end -->
@@ -199,7 +227,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-sl.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-sl.png)
 <!-- language:sl:end -->
@@ -209,7 +237,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-hr.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-hr.png)
 <!-- language:hr:end -->
@@ -219,7 +247,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 1 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-to-stop-rfid-cs.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-cs.png)
 <!-- language:cs:end -->

@@ -17,6 +17,8 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-prompt-mobile-fi.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-fi.png)
 <!-- language:fi:end -->
 
@@ -25,7 +27,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-no.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-no.png)
 <!-- language:no:end -->
@@ -35,7 +37,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-se.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-se.png)
 <!-- language:se:end -->
@@ -45,7 +47,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-de.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-de.png)
 <!-- language:de:end -->
@@ -55,7 +57,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-it.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-it.png)
 <!-- language:it:end -->
@@ -65,7 +67,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-fr.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-fr.png)
 <!-- language:fr:end -->
@@ -75,7 +77,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-es.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-es.png)
 <!-- language:es:end -->
@@ -85,7 +87,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-nl.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-nl.png)
 <!-- language:nl:end -->
@@ -95,7 +97,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-ru.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-ru.png)
 <!-- language:ru:end -->
@@ -105,7 +107,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-bg.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-bg.png)
 <!-- language:bg:end -->
@@ -115,7 +117,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-lt.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-lt.png)
 <!-- language:lt:end -->
@@ -125,7 +127,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-pl.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-pl.png)
 <!-- language:pl:end -->
@@ -135,7 +137,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-ro.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-ro.png)
 <!-- language:ro:end -->
@@ -145,6 +147,8 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-prompt-mobile-hu.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-hu.png)
 <!-- language:hu:end -->
 
@@ -152,6 +156,8 @@ No automatic findings.
 ## `lb`
 
 No automatic findings.
+
+Ignored by rule: 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-lb.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-lb.png)
 <!-- language:lb:end -->
@@ -161,7 +167,7 @@ No automatic findings.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-da.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-da.png)
 <!-- language:da:end -->
@@ -171,7 +177,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-ca.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-ca.png)
 <!-- language:ca:end -->
@@ -181,7 +187,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-is.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-is.png)
 <!-- language:is:end -->
@@ -191,7 +197,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-sk.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-sk.png)
 <!-- language:sk:end -->
@@ -201,7 +207,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-et.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-et.png)
 <!-- language:et:end -->
@@ -211,7 +217,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-lv.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-lv.png)
 <!-- language:lv:end -->
@@ -221,7 +227,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-sl.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-sl.png)
 <!-- language:sl:end -->
@@ -231,7 +237,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-hr.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-hr.png)
 <!-- language:hr:end -->
@@ -241,7 +247,7 @@ Ignored by rule: 1 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-mobile-cs.json) | [Screenshot](../output/screenshots/single-auth-prompt-mobile-cs.png)
 <!-- language:cs:end -->

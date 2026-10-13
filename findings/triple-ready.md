@@ -23,6 +23,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-fi.json) | [Annotated screenshot](../output/screenshots/triple-ready-fi-annotated.png)
 <!-- language:fi:end -->
 
@@ -35,6 +37,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-no.json) | [Annotated screenshot](../output/screenshots/triple-ready-no-annotated.png)
 <!-- language:no:end -->
 
@@ -45,6 +49,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-se.json) | [Annotated screenshot](../output/screenshots/triple-ready-se-annotated.png)
 <!-- language:se:end -->
@@ -57,6 +63,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-de.json) | [Annotated screenshot](../output/screenshots/triple-ready-de-annotated.png)
 <!-- language:de:end -->
 
@@ -67,6 +75,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-it.json) | [Annotated screenshot](../output/screenshots/triple-ready-it-annotated.png)
 <!-- language:it:end -->
@@ -79,6 +89,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-fr.json) | [Annotated screenshot](../output/screenshots/triple-ready-fr-annotated.png)
 <!-- language:fr:end -->
 
@@ -89,6 +101,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-es.json) | [Annotated screenshot](../output/screenshots/triple-ready-es-annotated.png)
 <!-- language:es:end -->
@@ -103,6 +117,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Beschikbaar` and image `plug_transparent_ccs2.png` (low-opacity-only image contact: 9 painted pixels, max alpha 1/255; retained conservatively)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-nl.json) | [Annotated screenshot](../output/screenshots/triple-ready-nl-annotated.png)
 <!-- language:nl:end -->
 
@@ -113,6 +129,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-ru.json) | [Annotated screenshot](../output/screenshots/triple-ready-ru-annotated.png)
 <!-- language:ru:end -->
@@ -125,6 +143,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-bg.json) | [Annotated screenshot](../output/screenshots/triple-ready-bg-annotated.png)
 <!-- language:bg:end -->
 
@@ -135,6 +155,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-lt.json) | [Annotated screenshot](../output/screenshots/triple-ready-lt-annotated.png)
 <!-- language:lt:end -->
@@ -147,6 +169,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-pl.json) | [Annotated screenshot](../output/screenshots/triple-ready-pl-annotated.png)
 <!-- language:pl:end -->
 
@@ -157,6 +181,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-ro.json) | [Annotated screenshot](../output/screenshots/triple-ready-ro-annotated.png)
 <!-- language:ro:end -->
@@ -169,6 +195,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-hu.json) | [Annotated screenshot](../output/screenshots/triple-ready-hu-annotated.png)
 <!-- language:hu:end -->
 
@@ -179,6 +207,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-lb.json) | [Annotated screenshot](../output/screenshots/triple-ready-lb-annotated.png)
 <!-- language:lb:end -->
@@ -192,6 +222,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-da.json) | [Annotated screenshot](../output/screenshots/triple-ready-da-annotated.png)
 <!-- language:da:end -->
 
@@ -202,6 +234,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-ca.json) | [Annotated screenshot](../output/screenshots/triple-ready-ca-annotated.png)
 <!-- language:ca:end -->
@@ -214,6 +248,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-is.json) | [Annotated screenshot](../output/screenshots/triple-ready-is-annotated.png)
 <!-- language:is:end -->
 
@@ -224,6 +260,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-sk.json) | [Annotated screenshot](../output/screenshots/triple-ready-sk-annotated.png)
 <!-- language:sk:end -->
@@ -236,6 +274,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-et.json) | [Annotated screenshot](../output/screenshots/triple-ready-et-annotated.png)
 <!-- language:et:end -->
 
@@ -247,6 +287,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-lv.json) | [Annotated screenshot](../output/screenshots/triple-ready-lv-annotated.png)
 <!-- language:lv:end -->
 
@@ -257,6 +299,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-sl.json) | [Annotated screenshot](../output/screenshots/triple-ready-sl-annotated.png)
 <!-- language:sl:end -->
@@ -271,6 +315,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 36 painted pixels, max alpha 255/255)
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-ready-hr.json) | [Annotated screenshot](../output/screenshots/triple-ready-hr-annotated.png)
 <!-- language:hr:end -->
 
@@ -281,6 +327,8 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
+
+Ignored by rule: 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/triple-ready-cs.json) | [Annotated screenshot](../output/screenshots/triple-ready-cs-annotated.png)
 <!-- language:cs:end -->
