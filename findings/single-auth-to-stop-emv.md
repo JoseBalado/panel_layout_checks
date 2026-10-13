@@ -5,9 +5,11 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:en:start -->
 ## `en`
 
-No automatic findings.
+**1 automatic finding**
 
-[JSON report](../output/reports/single-auth-to-stop-emv-en.json) | [Screenshot](../output/screenshots/single-auth-to-stop-emv-en.png)
+- `image-overlap`: image `notif_image_rfid_logo_01.png` in front of image `notif_image_user_bankcard.png` (4677 visible of 5772 overlapping pixels)
+
+[JSON report](../output/reports/single-auth-to-stop-emv-en.json) | [Annotated screenshot](../output/screenshots/single-auth-to-stop-emv-en-annotated.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->

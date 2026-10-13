@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 6 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-checking-ev-en.json) | [Screenshot](../output/screenshots/single-auth-checking-ev-en.png)
 <!-- language:en:end -->

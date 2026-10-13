@@ -12,9 +12,8 @@ const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono
 const findingsDirectory = path.join(projectDirectory, 'findings');
 const screenshotDirectory = path.join(projectDirectory, 'output', 'screenshots');
 const reportDirectory = path.join(projectDirectory, 'output', 'reports');
-const imageOverlapDirectory = path.join(projectDirectory, 'output', 'image-overlaps');
-const measuresImageOverlaps = process.env.IMAGE_OVERLAPS === '1';
 const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+const allowedImagePairs = JSON.parse(await readFile(path.join(projectDirectory, 'image-overlap-allowlist.json'), 'utf8'));
 const scenarioIndex = process.argv.indexOf('--scenario');
 const languageIndex = process.argv.indexOf('--language');
 const scenarioName = scenarioIndex === -1 ? 'single-ready' : process.argv[scenarioIndex + 1];
@@ -218,23 +217,14 @@ async function capture(page) {
     if (!analyze) {
         return { screenshot };
     }
-    const { imageOverlaps, ...measurement } = await page.evaluate(measureLayout, { imageOverlaps: measuresImageOverlaps });
+    const measurement = await page.evaluate(measureLayout, { allowedImagePairs });
     let annotatedScreenshot;
     if (measurement.findings.length > 0) {
         await page.evaluate(drawLayoutAnnotations, measurement.findings);
         annotatedScreenshot = await page.screenshot({ clip });
         await page.evaluate(() => document.getElementById('panel-layout-check-annotations')?.remove());
     }
-    let imageOverlapScreenshot;
-    if (imageOverlaps?.length > 0) {
-        await page.evaluate(
-            drawLayoutAnnotations,
-            imageOverlaps.map(({ bounds }) => ({ type: 'image-overlap', bounds }))
-        );
-        imageOverlapScreenshot = await page.screenshot({ clip });
-        await page.evaluate(() => document.getElementById('panel-layout-check-annotations')?.remove());
-    }
-    return { screenshot, measurement, annotatedScreenshot, imageOverlaps, imageOverlapScreenshot };
+    return { screenshot, measurement, annotatedScreenshot };
 }
 
 function switchTransientPublications(publicationsToUse) {
@@ -342,18 +332,6 @@ try {
             console.log(`Annotated screenshot saved: ${annotatedPath}`);
         }
         console.log(`Findings summary updated: ${findingsPath} (${language})`);
-
-        if (result.imageOverlaps) {
-            const overlapBase = path.join(imageOverlapDirectory, `${scenario.name}-${language}`);
-            await mkdir(imageOverlapDirectory, { recursive: true });
-            await writeFile(`${overlapBase}.json`, `${JSON.stringify(result.imageOverlaps, null, 2)}\n`);
-            if (result.imageOverlapScreenshot) {
-                await writeFile(`${overlapBase}.png`, result.imageOverlapScreenshot);
-            } else {
-                await rm(`${overlapBase}.png`, { force: true });
-            }
-            console.log(`Image overlaps saved: ${overlapBase}.json (${result.imageOverlaps.length} pairs)`);
-        }
     }
 } finally {
     clearInterval(transientPublicationInterval);

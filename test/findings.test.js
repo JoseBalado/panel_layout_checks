@@ -123,6 +123,40 @@ test('labels text that is unreadable on an image of its own color', () => {
     assert.doesNotMatch(markdown, /visible image contact/);
 });
 
+test('names the front and back image of an image overlap', () => {
+    const report = createReport('en', [
+        {
+            type: 'image-overlap',
+            elementIds: ['icon-2', 'icon-3'],
+            pixelCount: 5772,
+            contrastingPixelCount: 4677,
+        },
+        {
+            type: 'image-overlap',
+            elementIds: ['icon-3', 'icon-2'],
+            pixelCount: 127,
+            contrastingPixelCount: 90,
+            orderKnown: false,
+        },
+    ]);
+    report.elements.push(
+        { id: 'icon-2', type: 'icon', source: 'assets/images/notif_image_rfid_logo_01.png' },
+        { id: 'icon-3', type: 'icon', source: 'assets/images/notif_image_user_bankcard.png' }
+    );
+    report.ignoredFindings = [{ type: 'image-overlap', ignoredReason: 'allowed-image-pair' }];
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(
+        markdown,
+        /- `image-overlap`: image `notif_image_rfid_logo_01\.png` in front of image `notif_image_user_bankcard\.png` \(4677 visible of 5772 overlapping pixels\)\n/
+    );
+    assert.match(
+        markdown,
+        /- `image-overlap`: image `notif_image_user_bankcard\.png` and image `notif_image_rfid_logo_01\.png` \(paint order unknown, 90 visible of 127 overlapping pixels\)\n/
+    );
+    assert.match(markdown, /Ignored by rule: 1 `allowed-image-pair`\./);
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [

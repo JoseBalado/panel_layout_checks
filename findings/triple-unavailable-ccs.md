@@ -10,6 +10,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/triple-unavailable-ccs-en.json) | [Annotated screenshot](../output/screenshots/triple-unavailable-ccs-en-annotated.png)
 <!-- language:en:end -->
 

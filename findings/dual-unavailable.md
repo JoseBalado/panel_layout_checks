@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 3 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-unavailable-en.json) | [Screenshot](../output/screenshots/dual-unavailable-en.png)
 <!-- language:en:end -->
 

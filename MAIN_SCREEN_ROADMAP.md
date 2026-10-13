@@ -958,6 +958,31 @@ Expected effect of the Q5k rerun:
 
 About 125 new findings. Any other new `image-overlap` (for example another animation frame or plug type) is reviewed and either added to the list or kept.
 
+#### `image-overlap` finding results (Q5j, 2026-10-13)
+
+| Item | Implementation |
+| --- | --- |
+| Allow list | `image-overlap-allowlist.json`, a JSON array of the 13 entries above; `src/screenshot.js` reads it and passes it as `measureLayout({ allowedImagePairs })` |
+| One entry per image pair | Pixels of unknown order are added to the same pair as the ordered pixels, because two images always paint in the same order. The Q5i "Unordered only" rows (reverse direction, 1-pixel rows at the screen edge) are now part of their ordered pair. A pair with no ordered pixel gets `orderKnown: false` |
+| Contrasting pixels | Counted for every overlapping pixel, including those of unknown order |
+| Threshold | Reported or allowed only when `contrastingPixelCount` > 8; otherwise dropped without an entry |
+| Report fields | `type: image-overlap`, `elementIds` [front, back], `bounds` (all overlapping pixels), `pixelCount`, `contrastingPixelCount`, `orderKnown: false` when unknown; allowed pairs add `ignoredReason: allowed-image-pair` and `allowedBecause` (the entry's reason) |
+| Element ids | Decorative images (toolbar, soft buttons) get `cover-N` entries, the same function as the hidden-text check (`elementIdOf`) |
+| Removed | `IMAGE_OVERLAPS=1`, `output/image-overlaps/` |
+| Tests | The Q5i test now checks findings: reported pair, transparent, background, covered, same colour, allowed pair, and an allowed pair of unknown order matched in reverse (`pointer-events: none`). The page is served from a same-origin test URL so the file names match. One Markdown test. 69 tests |
+
+Check on the 36 captures (`en`, `hu` for `reference-charging`):
+
+| Result | Count |
+| --- | --- |
+| New findings | 5: `single-auth-to-stop-emv` (`notif_image_rfid_logo_01.png` in front of `notif_image_user_bankcard.png`, 4677 visible of 5772 overlapping pixels); `single-cable-detected` (`progress_step_01.png` in front of `image_hold_plug_ccs2.png`, 736 of 8328); `single-ev-detected`, `single-insulation-test`, `single-preparing` (`progress_step_02` to `_04` in front of `image_charging_ccs2.png`, 814, 892, 904 of 8328) |
+| Other finding changes | None |
+| Allowed pairs | 93 entries, all from the 13 list entries; `single-maintenance` has none. Q5i had 117 pairs: 93 allowed + 5 reported + 10 white on white (now dropped) + 9 pixel sets of unknown order (now merged into their ordered pair) |
+| Unlisted pair that was not reported | None |
+| Measurement time | `measureLayout` took on average 334 ms more than before (largest 1565 ms, `single-auth-checking-ev`; 1036 and 1080 ms in the `rfid` prompts with the large `image_auth_rfid.png` under several images). A capture takes about 6 s, so the 876-capture rerun grows by about 5 minutes. The `ReadingTag` overlay capture took 300 ms of its 2 s window; no overlay retry was needed |
+
+The annotated PNGs of `single-auth-to-stop-emv` and `single-preparing` were checked visually: the box is on the RFID logo over VISA and on the progress bar across the cable end.
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -1048,7 +1073,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f and Q5i are done. The user classified the Q5i pairs and chose an `image-overlap` finding type with an allow list (see "Plan: `image-overlap` finding with an allow list"). Next: Q5j (implement, `en` check), then Q5k (full rerun, about 1.5 hours, its own session), then Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-13: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f, Q5i, and Q5j are done. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"); only the `en` sections (`hu` for `reference-charging`) were rerun with it. Next: Q5k (full rerun, about 1.5 hours, its own session), then Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1075,6 +1100,7 @@ State on 2026-10-12: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-12 | Work queue Q5e: full rerun, 876 captures | 469 to 515 findings; expected changes plus about 55 invisible descender contacts on near-white image pixels, kept reported | `50c3336` |
 | 2026-10-12 | Work queue Q5f: language review sheets | 36 sheets cover all 876 captures, flagged or not; Q5g to Q5i queued | `5027288` |
 | 2026-10-12 | Work queue Q5i: image-over-image experiment | Visa/RFID overlap found; 117 pairs in 36 `en` captures, mostly intended layers; opt-in only, findings unchanged | See git log |
+| 2026-10-13 | Work queue Q5j: `image-overlap` finding with an allow list | 5 new findings in the 36 `en` captures (Visa/RFID, 4 progress bars over the plug), 93 allowed pairs; about 334 ms more per capture | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -1123,8 +1149,8 @@ Rules for every step:
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
 | Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Done 2026-10-12: found, but 1 bug among 117 pairs (mostly intended icon and animation layers); kept off by default (`IMAGE_OVERLAPS=1`), user to classify (see "Image-over-image experiment results") |
-| Q5j | Implement the `image-overlap` finding with the allow list (see "Plan: `image-overlap` finding with an allow list"): allow-list JSON, matching with `*` and either direction for unknown order, contrasting-pixel threshold, finding and ignored entries, findings Markdown, annotation, tests; remove the `IMAGE_OVERLAPS` switch. Check on the 36 `en` captures (`hu` for `reference-charging`) | `npm test` passes; in `git diff findings/` the only new findings are `single-auth-to-stop-emv` and the 4 progress-bar scenarios; every other change explained. Measure the extra time per capture | Next |
-| Q5k | Full rerun, all 36 scenarios in every captured language (876 captures, about 1.5 hours) | `git diff findings/` matches "Expected effect of the Q5k rerun"; every other new `image-overlap` reviewed and either listed or kept | Open |
+| Q5j | Implement the `image-overlap` finding with the allow list (see "Plan: `image-overlap` finding with an allow list"): allow-list JSON, matching with `*` and either direction for unknown order, contrasting-pixel threshold, finding and ignored entries, findings Markdown, annotation, tests; remove the `IMAGE_OVERLAPS` switch. Check on the 36 `en` captures (`hu` for `reference-charging`) | `npm test` passes; in `git diff findings/` the only new findings are `single-auth-to-stop-emv` and the 4 progress-bar scenarios; every other change explained. Measure the extra time per capture | Done 2026-10-13: exactly those 5 new findings, otherwise only `allowed-image-pair` counts; 69 tests; on average 334 ms more per capture (see "`image-overlap` finding results") |
+| Q5k | Full rerun, all 36 scenarios in every captured language (876 captures, about 1.5 hours) | `git diff findings/` matches "Expected effect of the Q5k rerun"; every other new `image-overlap` reviewed and either listed or kept | Next |
 | Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Open |
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |

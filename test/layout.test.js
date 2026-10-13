@@ -234,68 +234,115 @@ test('ignores image contacts hidden by an opaque image painted between the image
     }
 });
 
-test('reports opaque image-over-image pixels only when asked, excluding backgrounds and covered pixels', async () => {
+test('reports visible image-over-image pixels unless the image pair is on the allow list', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {
         const page = await browser.newPage();
-        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
-        const [black, white, transparent] = await page.evaluate(() =>
-            ['#000', '#fff', 'rgba(0, 0, 0, 0)'].map((color) => {
-                const canvas = document.createElement('canvas');
-                canvas.width = 2;
-                canvas.height = 2;
-                const context = canvas.getContext('2d');
-                context.fillStyle = color;
-                context.fillRect(0, 0, 2, 2);
-                return canvas.toDataURL();
-            })
+        await page.setViewport({ width: 400, height: 450, deviceScaleFactor: 1 });
+        const colors = await page.evaluate(() =>
+            Object.fromEntries(
+                Object.entries({ black: '#000', white: '#fff', transparent: 'rgba(0, 0, 0, 0)' }).map(([name, color]) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 2;
+                    canvas.height = 2;
+                    const context = canvas.getContext('2d');
+                    context.fillStyle = color;
+                    context.fillRect(0, 0, 2, 2);
+                    return [name, canvas.toDataURL().split(',')[1]];
+                })
+            )
         );
-        const pair = (name, top, frontSource, frontClass = '') =>
-            `<img id="${name}-back" src="${black}" style="left: 0; top: ${top}px; width: 100px; height: 40px;">` +
-            `<img id="${name}-front" class="${frontClass}" src="${frontSource}" style="left: 80px; top: ${top}px; width: 40px; height: 40px;">`;
-        await page.setContent(`
+        const fileColors = {
+            'back.png': 'black',
+            'front.png': 'white',
+            'clear.png': 'transparent',
+            'dark.png': 'black',
+            'slot.png': 'black',
+            'logo_01.png': 'white',
+            'car.png': 'black',
+            'plug_a.png': 'white',
+        };
+        const pair = (name, top, back, front, frontAttributes = '') =>
+            `<img id="${name}-back" src="/${back}" style="left: 0; top: ${top}px; width: 100px; height: 40px;">` +
+            `<img id="${name}-front" src="/${front}" ${frontAttributes} style="left: 80px; top: ${top}px; width: 40px; height: 40px;">`;
+        const html = `
             <style>img, div { position: absolute; }</style>
-            ${pair('opaque', 0, white)}
-            ${pair('transparent', 60, transparent)}
-            ${pair('background', 120, black, 'background')}
-            ${pair('covered', 180, black)}
+            ${pair('reported', 0, 'back.png', 'front.png')}
+            ${pair('transparent', 60, 'back.png', 'clear.png')}
+            ${pair('background', 120, 'back.png', 'front.png', 'class="background"')}
+            ${pair('covered', 180, 'back.png', 'front.png')}
             <div style="left: 60px; top: 170px; width: 100px; height: 60px; background: #fff;"></div>
-            ${pair('same-color', 240, black)}
-        `);
+            ${pair('same-color', 240, 'back.png', 'dark.png')}
+            ${pair('allowed', 300, 'slot.png', 'logo_01.png')}
+            ${pair('unordered', 360, 'car.png', 'plug_a.png', 'class="no-hit"')}
+            <style>.no-hit { pointer-events: none; }</style>
+        `;
+        // Same-origin files so the allow list can match file names and canvas can read the pixels.
+        await page.setRequestInterception(true);
+        page.on('request', (request) => {
+            const name = new URL(request.url()).pathname.slice(1);
+            if (name && !fileColors[name]) {
+                request.respond({ status: 404 });
+                return;
+            }
+            request.respond(
+                name
+                    ? { contentType: 'image/png', body: Buffer.from(colors[fileColors[name]], 'base64') }
+                    : { contentType: 'text/html', body: html }
+            );
+        });
+        await page.goto('http://layout.test/');
         await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
 
-        const withoutOption = await page.evaluate(measureLayout);
-        const report = await page.evaluate(measureLayout, { imageOverlaps: true });
+        const report = await page.evaluate(measureLayout, {
+            allowedImagePairs: [
+                { front: 'logo_0*.png', back: 'slot.png', reason: 'Logo slot' },
+                { front: 'plug_*.png', back: 'car.png', reason: 'Plug drawn into the car' },
+            ],
+        });
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const summarize = ({ elementIds, pixelCount, contrastingPixelCount, orderKnown, ignoredReason, allowedBecause, bounds }) => ({
+            images: elementIds.map(locatorOf),
+            pixelCount,
+            contrastingPixelCount,
+            orderKnown,
+            ignoredReason,
+            allowedBecause,
+            bounds: [bounds.left, bounds.top, bounds.width, bounds.height],
+        });
+        const ofType = (findings) => findings.filter(({ type }) => type === 'image-overlap').map(summarize);
 
-        assert.equal('imageOverlaps' in withoutOption, false);
-        assert.deepEqual(
-            report.imageOverlaps.map(({ front, back, pixelCount, contrastingPixelCount, unorderedPixelCount, bounds }) => ({
-                front: front.locator,
-                back: back.locator,
-                pixelCount,
-                contrastingPixelCount,
-                unorderedPixelCount,
-                bounds: [bounds.left, bounds.top, bounds.width, bounds.height],
-            })),
-            [
-                {
-                    front: '#opaque-front',
-                    back: '#opaque-back',
-                    pixelCount: 800,
-                    contrastingPixelCount: 800,
-                    unorderedPixelCount: 0,
-                    bounds: [80, 0, 20, 40],
-                },
-                {
-                    front: '#same-color-front',
-                    back: '#same-color-back',
-                    pixelCount: 800,
-                    contrastingPixelCount: 0,
-                    unorderedPixelCount: 0,
-                    bounds: [80, 240, 20, 40],
-                },
-            ]
-        );
+        assert.deepEqual(ofType(report.findings), [
+            {
+                images: ['#reported-front', '#reported-back'],
+                pixelCount: 800,
+                contrastingPixelCount: 800,
+                orderKnown: undefined,
+                ignoredReason: undefined,
+                allowedBecause: undefined,
+                bounds: [80, 0, 20, 40],
+            },
+        ]);
+        assert.deepEqual(ofType(report.ignoredFindings), [
+            {
+                images: ['#allowed-front', '#allowed-back'],
+                pixelCount: 800,
+                contrastingPixelCount: 800,
+                orderKnown: undefined,
+                ignoredReason: 'allowed-image-pair',
+                allowedBecause: 'Logo slot',
+                bounds: [80, 300, 20, 40],
+            },
+            {
+                images: ['#unordered-back', '#unordered-front'],
+                pixelCount: 800,
+                contrastingPixelCount: 800,
+                orderKnown: false,
+                ignoredReason: 'allowed-image-pair',
+                allowedBecause: 'Plug drawn into the car',
+                bounds: [80, 360, 20, 40],
+            },
+        ]);
     } finally {
         await browser.close();
     }

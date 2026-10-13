@@ -57,7 +57,7 @@ Ignored by rule: 2 `minor-overflow`.
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-ready-en.json) | [Screenshot](../output/screenshots/single-ready-en.png)
 <!-- language:en:end -->

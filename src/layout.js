@@ -657,6 +657,27 @@ export function measureLayout(options = {}) {
         return alphaReaders.get(image)(x, y);
     }
 
+    function elementIdOf(image) {
+        const icon = iconElements.find(({ locator }) => document.querySelector(locator) === image);
+        if (icon) {
+            return icon.id;
+        }
+        const locator = createLocator(image);
+        let cover = coverElements.find((element) => element.locator === locator);
+        if (!cover) {
+            cover = {
+                id: `cover-${coverElements.length + 1}`,
+                type: 'icon',
+                decorative: true,
+                locator,
+                source: image.getAttribute('src'),
+                bounds: boundsOf(image.getBoundingClientRect()),
+            };
+            coverElements.push(cover);
+        }
+        return cover.id;
+    }
+
     // Decorative images are skipped as backgrounds, but one painted in front of spilled text hides it.
     function hidingImageIds(text, regions) {
         const textElement = document.querySelector(text.locator);
@@ -680,26 +701,7 @@ export function measureLayout(options = {}) {
                 }
             }
         }
-        return [...hiding].map((image) => {
-            const icon = iconElements.find(({ locator }) => document.querySelector(locator) === image);
-            if (icon) {
-                return icon.id;
-            }
-            const locator = createLocator(image);
-            let cover = coverElements.find((element) => element.locator === locator);
-            if (!cover) {
-                cover = {
-                    id: `cover-${coverElements.length + 1}`,
-                    type: 'icon',
-                    decorative: true,
-                    locator,
-                    source: image.getAttribute('src'),
-                    bounds: boundsOf(image.getBoundingClientRect()),
-                };
-                coverElements.push(cover);
-            }
-            return cover.id;
-        });
+        return [...hiding].map(elementIdOf);
     }
 
     for (const text of textElements) {
@@ -778,26 +780,22 @@ export function measureLayout(options = {}) {
         }
     }
 
-    // Experiment (Q5i): opaque pixels of one content image painted over opaque pixels of another.
+    // Opaque pixels of one content image painted over opaque pixels of another.
     function measureImageOverlaps() {
         const images = [...document.querySelectorAll('img')].filter(
             (image) => !isBackgroundImage(image) && image.complete && image.naturalWidth && isVisible(image)
         );
-        const describe = (image) => ({
-            locator: createLocator(image),
-            source: image.getAttribute('src'),
-            bounds: boundsOf(image.getBoundingClientRect()),
-        });
         const pairs = new Map();
         const record = (front, back, x, y, unordered) => {
-            const key = `${images.indexOf(front)}:${images.indexOf(back)}`;
+            // Two images always paint in the same order, so pixels of unknown order belong to the same pair.
+            const key = [images.indexOf(front), images.indexOf(back)].sort((first, second) => first - second).join(':');
             if (!pairs.has(key)) {
                 pairs.set(key, {
-                    front: describe(front),
-                    back: describe(back),
+                    front,
+                    back,
+                    orderKnown: false,
                     pixelCount: 0,
                     contrastingPixelCount: 0,
-                    unorderedPixelCount: 0,
                     left: x,
                     top: y,
                     right: x + 1,
@@ -805,11 +803,14 @@ export function measureLayout(options = {}) {
                 });
             }
             const pair = pairs.get(key);
-            pair[unordered ? 'unorderedPixelCount' : 'pixelCount'] += 1;
+            if (!unordered && !pair.orderKnown) {
+                Object.assign(pair, { front, back, orderKnown: true });
+            }
+            pair.pixelCount += 1;
             const frontPixel = readImagePixel(front, x + 0.5, y + 0.5);
             const backPixel = readImagePixel(back, x + 0.5, y + 0.5);
             // White on white hides nothing; only a color change shows that the back image lost visible content.
-            if (!unordered && [0, 1, 2].some((channel) => Math.abs(frontPixel[channel] - backPixel[channel]) > shadowContrastLimit)) {
+            if ([0, 1, 2].some((channel) => Math.abs(frontPixel[channel] - backPixel[channel]) > shadowContrastLimit)) {
                 pair.contrastingPixelCount += 1;
             }
             pair.left = Math.min(pair.left, x);
@@ -856,18 +857,52 @@ export function measureLayout(options = {}) {
                 }
             }
         }
-        return [...pairs.values()].map(({ left, top, right, bottom, ...pair }, index) => ({
-            id: `image-overlap-${index + 1}`,
-            ...pair,
+        return [...pairs.values()];
+    }
+
+    function fileNameOf(image) {
+        return (image.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop();
+    }
+
+    function matchesFileGlob(glob, name) {
+        const pattern = glob
+            .split('*')
+            .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+            .join('.*');
+        return new RegExp(`^${pattern}$`).test(name);
+    }
+
+    function allowedImagePair({ front, back, orderKnown }) {
+        const [frontName, backName] = [fileNameOf(front), fileNameOf(back)];
+        const matches = (entry, first, second) => matchesFileGlob(entry.front, first) && matchesFileGlob(entry.back, second);
+        return (options.allowedImagePairs ?? []).find(
+            (entry) => matches(entry, frontName, backName) || (!orderKnown && matches(entry, backName, frontName))
+        );
+    }
+
+    for (const pair of measureImageOverlaps()) {
+        if (pair.contrastingPixelCount <= paintedPixelTolerance) {
+            continue;
+        }
+        const { left, top, right, bottom } = pair;
+        const allowed = allowedImagePair(pair);
+        const target = allowed ? ignoredFindings : findings;
+        target.push({
+            id: `${allowed ? 'ignored' : 'finding'}-${target.length + 1}`,
+            type: 'image-overlap',
+            ...(allowed && { ignoredReason: 'allowed-image-pair', allowedBecause: allowed.reason }),
+            elementIds: [elementIdOf(pair.front), elementIdOf(pair.back)],
             bounds: boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left }),
-        }));
+            pixelCount: pair.pixelCount,
+            contrastingPixelCount: pair.contrastingPixelCount,
+            ...(!pair.orderKnown && { orderKnown: false }),
+        });
     }
 
     return {
         elements: [...textElements, ...iconElements, ...coverElements],
         findings,
         ignoredFindings,
-        ...(options.imageOverlaps && { imageOverlaps: measureImageOverlaps() }),
     };
 }
 

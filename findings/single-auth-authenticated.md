@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-authenticated-en.json) | [Screenshot](../output/screenshots/single-auth-authenticated-en.png)
 <!-- language:en:end -->
 

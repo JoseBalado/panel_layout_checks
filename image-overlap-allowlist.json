@@ -1,0 +1,15 @@
+[
+    { "front": "icon_help.png", "back": "toolbar_top_*.png", "reason": "Icon on its toolbar button" },
+    { "front": "icon_language.png", "back": "toolbar_top_*.png", "reason": "Icon on its toolbar button" },
+    { "front": "button_bottom_icon_arrows_*.png", "back": "button_bottom_*.png", "reason": "Arrows on their soft button" },
+    { "front": "button_bottom_right.png", "back": "image_auth_rfid.png", "reason": "User: looks fine" },
+    { "front": "direction_anim_0*.png", "back": "image_auth_rfid.png", "reason": "Animation frame on its base image" },
+    { "front": "direction_anim_0*.png", "back": "notif_image_rfid.png", "reason": "Animation frame on its base image" },
+    { "front": "notif_image_rfid_logo_0*.png", "back": "notif_image_rfid.png", "reason": "The tag's circle is the logo slot (ReadingTag)" },
+    { "front": "notif_image_rfid_logo_0*.png", "back": "notif_image_user_rfid.png", "reason": "The tag's circle is the logo slot (authorize-to-stop RFID)" },
+    { "front": "notif_image_user_rfid_progress_0*.png", "back": "notif_image_user_rfid.png", "reason": "Progress frame on its base image" },
+    { "front": "notif_image_ev_progress_0*.png", "back": "notif_image_ev.png", "reason": "Progress frame on its base image" },
+    { "front": "progress_focus_0*.png", "back": "progress_step_0*.png", "reason": "Focus frame on its progress step" },
+    { "front": "notif_image_ev.png", "back": "image_auth_rfid.png", "reason": "CheckingEV overlay has a transparent background (known, step 5c)" },
+    { "front": "image_ready_unplug_plug_*.png", "back": "image_ready_unplug_car.png", "reason": "Plug drawn into the car" }
+]

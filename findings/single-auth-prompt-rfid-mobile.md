@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
-Ignored by rule: 1 `minor-overflow`.
+Ignored by rule: 1 `minor-overflow`, 4 `allowed-image-pair`.
 
 [JSON report](../output/reports/single-auth-prompt-rfid-mobile-en.json) | [Screenshot](../output/screenshots/single-auth-prompt-rfid-mobile-en.png)
 <!-- language:en:end -->

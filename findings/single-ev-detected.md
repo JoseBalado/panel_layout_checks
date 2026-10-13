@@ -5,11 +5,13 @@ Each language contains the latest successful analyzed capture. Results are detec
 <!-- language:en:start -->
 ## `en`
 
-No automatic findings.
+**1 automatic finding**
 
-Ignored by rule: 1 `minor-overflow`.
+- `image-overlap`: image `progress_step_02.png` in front of image `image_charging_ccs2.png` (814 visible of 8328 overlapping pixels)
 
-[JSON report](../output/reports/single-ev-detected-en.json) | [Screenshot](../output/screenshots/single-ev-detected-en.png)
+Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
+
+[JSON report](../output/reports/single-ev-detected-en.json) | [Annotated screenshot](../output/screenshots/single-ev-detected-en-annotated.png)
 <!-- language:en:end -->
 
 <!-- language:fi:start -->

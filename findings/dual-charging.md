@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 4 `allowed-image-pair`.
+
 [JSON report](../output/reports/dual-charging-en.json) | [Screenshot](../output/screenshots/dual-charging-en.png)
 <!-- language:en:end -->
 

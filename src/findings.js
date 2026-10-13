@@ -56,7 +56,13 @@ export function renderLanguageFindings(report) {
         lines.push(`**${count} automatic ${count === 1 ? 'finding' : 'findings'}**`, '');
         const elementsById = new Map(report.elements.map((element) => [element.id, element]));
         for (const finding of report.findings) {
-            const elements = finding.elementIds.map((id) => describeElement(elementsById.get(id))).join(' and ');
+            const isImageOverlap = finding.type === 'image-overlap';
+            const elements = finding.elementIds
+                .map((id) => describeElement(elementsById.get(id)))
+                .join(isImageOverlap && finding.orderKnown !== false ? ' in front of ' : ' and ');
+            const imageOverlap = isImageOverlap
+                ? ` (${finding.orderKnown === false ? 'paint order unknown, ' : ''}${finding.contrastingPixelCount} visible of ${finding.pixelCount} overlapping pixels)`
+                : '';
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
             const overflow =
                 finding.type === 'text-overflow'
@@ -73,7 +79,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}${imageOverlap}`);
         }
     }
 

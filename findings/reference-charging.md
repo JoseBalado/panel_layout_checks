@@ -16,5 +16,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 - `text-icon-intersection`: text `Connector CCS or something` and image `icon_limit_001_car.gif` (visible image contact: 84 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `Connector CCS or something` and image `icon_language.png` (visible image contact: 712 painted pixels, max alpha 255/255)
 
+Ignored by rule: 2 `allowed-image-pair`.
+
 [JSON report](../output/reports/reference-charging-hu.json) | [Annotated screenshot](../output/screenshots/reference-charging-hu-annotated.png)
 <!-- language:hu:end -->

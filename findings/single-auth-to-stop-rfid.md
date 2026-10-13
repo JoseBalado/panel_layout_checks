@@ -7,6 +7,8 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 No automatic findings.
 
+Ignored by rule: 1 `allowed-image-pair`.
+
 [JSON report](../output/reports/single-auth-to-stop-rfid-en.json) | [Screenshot](../output/screenshots/single-auth-to-stop-rfid-en.png)
 <!-- language:en:end -->
 
