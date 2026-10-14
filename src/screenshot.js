@@ -16,11 +16,14 @@ const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'sce
 const allowedImagePairs = JSON.parse(await readFile(path.join(projectDirectory, 'image-overlap-allowlist.json'), 'utf8'));
 const scenarioIndex = process.argv.indexOf('--scenario');
 const languageIndex = process.argv.indexOf('--language');
+const triggerIndex = process.argv.indexOf('--trigger');
 const scenarioName = scenarioIndex === -1 ? 'single-ready' : process.argv[scenarioIndex + 1];
 const scenario = configuration.scenarios.find(({ name }) => name === scenarioName);
 const captureOnly = process.argv.includes('--capture-only');
 const analyze = process.argv.includes('--analyze');
 const language = languageIndex === -1 ? 'hu' : process.argv[languageIndex + 1];
+const evsimTrigger = triggerIndex === -1 ? undefined : process.argv[triggerIndex + 1];
+const evsimTopic = 'kempower/1/2/evsim/run';
 const selectsLanguage = !captureOnly || languageIndex !== -1;
 const panelUrl = new URL(configuration.panelUrl);
 const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot;
@@ -37,6 +40,9 @@ if (!scenario) {
 }
 if (!language || !configuration.languages.includes(language)) {
     throw new Error(`language is not configured: ${language || '(missing)'}`);
+}
+if (evsimTrigger && (!captureOnly || !scenario.switchTo)) {
+    throw new Error('--trigger needs --capture-only and a scenario with switchTo');
 }
 
 const publications = captureOnly
@@ -60,10 +66,10 @@ const AUTH_STEPS_OVERLAYS = {
     ReadingTag: '.reading-tag',
 };
 const switchesState = switchedPublications.length > 0;
-const overlaySelector = switchesState
+const overlaySelector = scenario.switchTo
     ? `app-auth-steps .auth-outer-container:not(.hidden) ${AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]}:not(.hidden)`
     : undefined;
-if (switchesState && !AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]) {
+if (scenario.switchTo && !AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]) {
     throw new Error(`${scenario.name}: unknown switchTo.overlay ${scenario.switchTo.overlay}`);
 }
 
@@ -261,6 +267,22 @@ async function captureSwitchedOverlay(page) {
     }
 }
 
+// The real stack shows the overlay once per trigger, so there is no retry.
+async function captureTriggeredOverlay(page) {
+    publishMessage({ ...configuration.mqtt, topic: evsimTopic, message: JSON.stringify({ command: evsimTrigger }) });
+    console.log(`Published evsim command: ${evsimTrigger}`);
+    await page.waitForSelector(overlaySelector, { timeout: 35_000 });
+    const overlayVisibleAt = Date.now();
+    await waitForImagesToSettle(page);
+    const result = await capture(page);
+    const elapsed = Date.now() - overlayVisibleAt;
+    if (!(await page.$(overlaySelector))) {
+        throw new Error(`${scenario.switchTo.overlay} overlay disappeared during the capture (${elapsed} ms)`);
+    }
+    console.log(`${scenario.switchTo.overlay} overlay verified visible for the whole capture (${elapsed} ms)`);
+    return result;
+}
+
 await verifyPanelIsAvailable();
 
 if (!captureOnly) {
@@ -300,6 +322,8 @@ try {
     let result;
     if (switchesState && !captureOnly) {
         result = await captureSwitchedOverlay(page);
+    } else if (evsimTrigger) {
+        result = await captureTriggeredOverlay(page);
     } else {
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);

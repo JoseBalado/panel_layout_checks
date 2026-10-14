@@ -43,8 +43,8 @@ Outside screenshot mode, panel-ui reads station settings from retained `kempower
 | 1 | Start a local stack | See the table above |
 | 2 | `node src/fullstack.js backup` | Saves every retained `kempower/config/#` topic to `output/fullstack/retained-config-backup.json`; refuses to overwrite an existing backup |
 | 3 | `node src/fullstack.js apply --scenario <name> --language <code>` | Publishes the scenario's `playlist`, `productcode`, `DisplayCtrlr`, `AuthCtrlr`, `TariffCostCtrlr`, serial, and `evse/<satellite*10+connector>/DisplayMessageCtrlr`; never `system_structure`. Rerun it for each language, because only that language is added to the language list |
-| 4 | Put the real stack in the state: `kempower/<sat>/<conn>/request/disable` `{"reason":"REMOTE"}`, or evsim `kempower/<sat>/<conn>/evsim/run` `{"command":"plugin"\|"stop"\|"unplug"}` | Real sessmgr state |
-| 5 | `npm run screenshot:full -- --scenario <name> --language <code>` | Full-stack capture `output/screenshots/full-<name>-<code>.png` |
+| 4 | Put the real stack in the state: `kempower/<sat>/<conn>/request/disable` `{"reason":"REMOTE"}`, or evsim `kempower/<sat>/<conn>/evsim/run` `{"command":"plugin"\|"stop"\|"plugout"}` | Real sessmgr state |
+| 5 | `npm run screenshot:full -- --scenario <name> --language <code>`; for a `switchTo` overlay add `--trigger '<evsim command>'` | Full-stack capture `output/screenshots/full-<name>-<code>.png`. With `--trigger`, the evsim command is published to `kempower/1/2/evsim/run` after language selection and the overlay is captured as soon as it appears |
 | 6 | `node src/screenshot.js --scenario <name> --language <code> --analyze` | Synthetic capture on the same panel build |
 | 7 | `node src/fullstack.js compare --scenario <name> --language <code>` | Counts differing decoded pixels and writes `diff-<name>-<code>.png` with differences in red |
 | 8 | Undo step 4, then `node src/fullstack.js restore` | Republishes the backup, clears topics that did not exist before, verifies every topic, and deletes the backup |
@@ -69,7 +69,7 @@ Stack: `start_all_apps_dual_2.0.sh`. Its structure script gives both outputs the
 | --- | --- | --- | --- |
 | `dual-ready` | Both connectors idle | `en`, `hu` | Identical (0 differing pixels) |
 | `dual-unavailable` | `kempower/1/2/request/disable` `{"reason":"REMOTE"}`, re-enabled afterwards | `en`, `bg`, `pl` | Identical (0 differing pixels). The clipped `Maintenance` heading in `bg` and `pl` is the real panel output |
-| `dual-charging` | evsim `plugin` on `kempower/1/2/evsim/run`, then `stop` and `unplug` | `en`, `hu` | Identical except 7355 pixels at x 941-1023, y 151-450: the animated stripes inside the battery fill, whose phase depends on capture time |
+| `dual-charging` | evsim `plugin` on `kempower/1/2/evsim/run`, then `stop` and `plugout` | `en`, `hu` | Identical except 7355 pixels at x 941-1023, y 151-450: the animated stripes inside the battery fill, whose phase depends on capture time |
 
 The evsim session starts at SoC 19 and charges at 38 kW, the same values as `dual_charging.json`, so the recording was evidently made with evsim. The real session is `simulated: true`; the dual layout shows no `Demo mode` label for it, so both captures render the same. No new hidden input was found, and no scenario or matrix change was needed.
 
@@ -999,6 +999,44 @@ The annotated PNGs of `single-auth-to-stop-emv` and `single-preparing` were chec
 
 The 120 changed sections all had `No automatic findings` before, so each now shows `1 automatic finding`. The result matches "Expected effect of the Q5k rerun" exactly.
 
+### Full-stack comparison of `CheckingTag` and `InvalidAuth` (Q6, 2026-10-14)
+
+Stack: `start_all_apps_single_2.0.sh`. The overlays appear only on a state change and `InvalidAuth` hides after 2 s, so the full-stack capture needs the trigger after language selection, like the synthetic two-phase capture. `src/screenshot.js` got `--trigger '<evsim command>'` (only with `--capture-only` and a `switchTo` scenario): it publishes `{"command": "<evsim command>"}` to `kempower/1/2/evsim/run`, waits up to 35 s for the overlay, captures once, and fails if the overlay vanished during the capture. There is no retry, because each trigger shows the overlay once.
+
+| Step | Command |
+| --- | --- |
+| 1 | `node src/fullstack.js backup`, then `node src/fullstack.js apply --scenario <name> --language en` |
+| 2 | Record sessmgr: `mosquitto_sub -t kempower/1/2/session -F '%I %j' > output/fullstack/q6-session-1-2.jsonl` |
+| 3 | evsim `plugin`; wait until the session is `EVDetected` with no `authorizationState` (the prompt) |
+| 4 | `npm run screenshot:full -- --scenario <name> --language en --trigger '<evsim command>'` |
+| 5 | `node src/screenshot.js --scenario <name> --language en --analyze`, then `node src/fullstack.js compare --scenario <name> --language en` |
+| 6 | evsim `stop` and `plugout`; for the next state start again at step 3 |
+| 7 | `node src/fullstack.js restore` |
+
+Real sessmgr session fields while the overlay was shown, compared with the synthetic `switchTo`:
+
+| Scenario | evsim trigger | Real fields | Synthetic `switchTo` | Same? |
+| --- | --- | --- | --- | --- |
+| `single-auth-checking-tag` | `rfid delay20000` | `authorized: false`, `RFID_TOKEN`, `AUTHORIZATION_PENDING`, `EVDetected`, `stopAvailable: true` | `authorized: false`, `RFID_TOKEN`, `AUTHORIZATION_PENDING` on the prompt session (`CableDetected`, `stopAvailable: true`) | Yes; `CableDetected` versus `EVDetected` is not visible, as in Q5 |
+| `single-auth-invalid` | `rfid invalid` | `authorized: false`, `RFID_TOKEN`, `AUTHORIZATION_FAILED`, `authorizationFailedDetail: Invalid`; `AUTHORIZATION_PENDING` came 259 ms earlier | Same fields with `authorizationFailedDetail: ReservationTokenMismatch` | Yes, except the detail, chosen as the longest value on purpose (step 4) |
+
+Pixel comparison, `en`:
+
+| Scenario | Overlay visible during capture | Differing decoded pixels | Bounding box | Cause |
+| --- | --- | --- | --- | --- |
+| `single-auth-checking-tag` | Full stack 81 ms, synthetic 404 ms | 3227 | x 374-649, y 410-589 | The animated progress arcs inside the tag image (different frame) and the `Demo mode - Simulation` label |
+| `single-auth-invalid` | Full stack 49 ms, synthetic 154 ms | 6011 | x 336-686, y 257-589 | The detail line, `(Invalid)` versus `(ReservationTokenMismatch)`, and the demo label |
+
+Both differences are expected: the progress frames were excluded by plan, the demo label comes from evsim (`simulated: true`), and the detail differs by design. Nothing in the scenarios changed; `git diff findings/` is empty after the two synthetic `en` captures.
+
+Observed on the way, not a layout problem:
+
+| Observation | Evidence | Consequence |
+| --- | --- | --- |
+| Sessmgr gives up on a pending Authorize after about 15 s: `AUTHORIZATION_PENDING` at 12:53:20.715, `AUTHORIZATION_ERROR` with `authorizationFailedDetail: Timeout` at 12:53:36.100 (15.4 s) | `rfid delay20000` delays the simulator's answer by 20 s | `CheckingTag` stays at most about 15 s on the real stack, not the 30 s the panel allows. Panel-ui shows `AUTHORIZATION_ERROR` with the same `InvalidAuth` overlay as `AUTHORIZATION_FAILED` (`auth-steps.component.ts:88`), so `(Timeout)` is covered by the same layout as the longer `(ReservationTokenMismatch)` |
+| After `AUTHORIZATION_FAILED`, sessmgr ends the session about 9 s later: `NOT_AUTHORIZED`, `Stopping`, then `Stopped` | Recording at 12:57:58.590 and 12:57:59.016 | A second `rfid` on the same plug-in needs a new `plugin`; step 6 above |
+| The evsim unplug command is `plugout`; `unplug` is ignored | `Commands` in `projects/tools/evsim/src/index.ts` | Fixed in "How to run a full-stack comparison" and the dual table |
+
 ## Single-ended evidence
 
 `single-ended` covers the first ended phase after charging stops while the CCS cable remains connected. Sessmgr sets `isCharging: false`, `chargingState: Stopped`, and `chargingEndTime` at this point. Panel-ui selects its single-connector `app-ended` view when `chargingEndTime` is present and `checkConnection` is false, and displays the charging summary, translated end reason, and cable-disconnect guidance.
@@ -1089,7 +1127,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-13: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q5f and Q5i to Q5k are done. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Next: Q6, the full-stack `CheckingTag` and `InvalidAuth` comparison. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The captures overwrote the broker's retained scenario config, including `TariffCostCtrlr` and `tariffs`; no local stack was running.
+State on 2026-10-14: authorization steps 1 to 4 and step 5a to 5d are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q6 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q6 matched `CheckingTag` and `InvalidAuth` with the full stack (see "Full-stack comparison of `CheckingTag` and `InvalidAuth`"). Next: Q7, one EMV prompt against the full stack. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. Q6 ran with the single stack started and restored the retained config from its backup; the stack was left running with the EV unplugged.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1119,6 +1157,7 @@ State on 2026-10-13: authorization steps 1 to 4 and step 5a to 5d are done and d
 | 2026-10-13 | Work queue Q5j: `image-overlap` finding with an allow list | 5 new findings in the 36 `en` captures (Visa/RFID, 4 progress bars over the plug), 93 allowed pairs; about 334 ms more per capture | See git log |
 | 2026-10-13 | Matrix failure handling, before Q5k | A failed capture no longer stops the run; the matrix stops after 3 failures in a row (broker or panel-ui down), lists a rerun command per failed capture, and exits with code 1. A failed capture leaves its old findings section, so the summary is the only sign of it. 72 tests | See git log |
 | 2026-10-13 | Work queue Q5k: full rerun with `image-overlap`, 876 captures | 515 to 640 findings: exactly the expected 125 `image-overlap` findings (Visa/RFID, progress bar over the plug), 2421 allowed pairs, nothing else changed | See git log |
+| 2026-10-14 | Work queue Q6: `CheckingTag` and `InvalidAuth` against the single full stack | Session fields match the synthetic `switchTo`; only expected pixel differences; `screenshot:full --trigger` added; config restored | See git log |
 
 Next session: authorization and payment (priority 10), in this order:
 
@@ -1169,8 +1208,8 @@ Rules for every step:
 | Q5i | Image-over-image experiment on the 36 `en` captures: two content images with opaque pixels at the same place, background images and popup panels excluded | Finds the Visa/RFID overlap; keep only if the rest is low noise; `git diff findings/` stays empty | Done 2026-10-12: found, but 1 bug among 117 pairs (mostly intended icon and animation layers); kept off by default (`IMAGE_OVERLAPS=1`), user to classify (see "Image-over-image experiment results") |
 | Q5j | Implement the `image-overlap` finding with the allow list (see "Plan: `image-overlap` finding with an allow list"): allow-list JSON, matching with `*` and either direction for unknown order, contrasting-pixel threshold, finding and ignored entries, findings Markdown, annotation, tests; remove the `IMAGE_OVERLAPS` switch. Check on the 36 `en` captures (`hu` for `reference-charging`) | `npm test` passes; in `git diff findings/` the only new findings are `single-auth-to-stop-emv` and the 4 progress-bar scenarios; every other change explained. Measure the extra time per capture | Done 2026-10-13: exactly those 5 new findings, otherwise only `allowed-image-pair` counts; 69 tests; on average 334 ms more per capture (see "`image-overlap` finding results") |
 | Q5k | Full rerun, all 36 scenarios in every captured language (876 captures, about 1.5 hours) | The matrix exits with code 0, or every failed capture listed in its summary is rerun; `git diff findings/` matches "Expected effect of the Q5k rerun"; every other new `image-overlap` reviewed and either listed or kept | Done 2026-10-13: exit code 0, 515 to 640 findings, exactly the expected 125 new `image-overlap` findings, no other change (see "Full rerun with `image-overlap`") |
-| Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Next |
-| Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Open |
+| Q6 | Full stack 5e, part 2: `CheckingTag` (evsim `rfid delay20000`) and `InvalidAuth` (evsim `rfid invalid`) in `en` | Differences explained (exclude progress frames); restore | Done 2026-10-14: session fields match; pixels differ only in the progress frames, the demo label, and the intentionally longer `InvalidAuth` detail; new `--trigger` option; config restored (see "Full-stack comparison of `CheckingTag` and `InvalidAuth`") |
+| Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Next |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Open |
 | Q9 | Pending rerun without the operator playlist, part 1: single-connector main screens (`single-ready`, pre-charge states, `single-charging`, `single-ended`, `single-maintenance`) in 25 languages | `git diff findings/` reviewed; every change explained (see "Pending: rerun every scenario without the operator playlist") | Open |
 | Q10 | Pending rerun, part 2: dual and triple scenarios, `reference-charging` | Same | Open |

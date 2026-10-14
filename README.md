@@ -90,7 +90,7 @@ npm run screenshot:reference-charging -- --language hu --analyze
 npm run screenshot:triple-charging -- --language hu --analyze
 ```
 
-`screenshot:minimal` captures `single-ready`. `screenshot:full` captures the current full-stack panel without publishing synthetic MQTT. Without `--language` it leaves the language unchanged and expects Hungarian ready text; with `--language` it selects that language through the panel menu, which requires it in the stack's `AvailableUiLanguages`. Its output is `output/screenshots/full-<scenario>-<language>.png`.
+`screenshot:minimal` captures `single-ready`. `screenshot:full` captures the current full-stack panel without publishing synthetic MQTT. Without `--language` it leaves the language unchanged and expects Hungarian ready text; with `--language` it selects that language through the panel menu, which requires it in the stack's `AvailableUiLanguages`. For a `switchTo` overlay scenario, `--trigger '<evsim command>'` (for example `'rfid invalid'`) publishes that command to `kempower/1/2/evsim/run` after language selection and captures the overlay as soon as it appears. Its output is `output/screenshots/full-<scenario>-<language>.png`.
 
 ## Generated artifacts
 
