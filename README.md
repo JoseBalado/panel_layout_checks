@@ -13,7 +13,7 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian.
 
-Current baseline findings are complete in all 25 languages for all 17 baseline scenarios, from a complete rerun on 2026-10-02 after the full-stack comparison fixes (plug type, explicit online status, download wait). Full-stack comparison results and the next steps are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
+Current baseline findings are complete in all 25 languages for all 35 baseline scenarios, from a complete 876-capture rerun on 2026-10-13 (including the 18 authorization and payment scenarios). Full-stack comparison results and the next steps are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
 
 ## Requirements
 
