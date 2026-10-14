@@ -30,6 +30,21 @@ test('publishes an explicit cloud online status, offline only for the simulated 
     }
 });
 
+test('publishes the station config without operator playlist content and with explicit tariffs', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const config = (topic) => publications.find((publication) => publication.topic === topic);
+        const state = JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
+
+        assert.deepEqual(Object.keys(JSON.parse(config('kempower/config/playlist').message)), ['lastModified'], scenario.name);
+        assert.equal(config('kempower/config/TariffCostCtrlr').retain, true, scenario.name);
+        assert.deepEqual(JSON.parse(config('kempower/config/TariffCostCtrlr').message), state.settings.TariffCostCtrlr, scenario.name);
+        assert.equal(config('kempower/config/tariffs').retain, true, scenario.name);
+        assert.equal(config('kempower/config/tariffs').message === '', !scenario.tariffCurrency, scenario.name);
+    }
+});
+
 test('normalizes dual ready into two current CCS connector publications', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'dual-ready');
@@ -375,7 +390,6 @@ test('creates an unauthorized cable-first session for every authentication promp
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
         const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
         const { session, settings } = JSON.parse(statePublications[0].message);
-        const playlist = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/playlist').message);
         const tariffs = publications.find(({ topic }) => topic === 'kempower/config/tariffs');
         const emv = scenario.authorizationMethods.includes('emv');
 
@@ -391,10 +405,6 @@ test('creates an unauthorized cable-first session for every authentication promp
         assert.equal(session.session.authorizationState, undefined);
         assert.equal(session.session.mustAuthorizeBeforeTime, undefined);
         assert.equal(session.session.emvDeviceState, emv ? 'ENABLED' : 'UNKNOWN', scenario.name);
-        for (const position of ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage']) {
-            assert.equal(playlist[position], undefined, `${scenario.name} ${position}`);
-        }
-        assert.ok(playlist.readyImage, scenario.name);
         assert.equal(tariffs.retain, true);
         assert.equal(
             JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/TariffCostCtrlr').message).Enabled,
@@ -502,7 +512,6 @@ test('creates an authorized charging session waiting for authentication to stop'
         const publications = await createScenarioPublications({ language: 'hu', repositoryRoot, scenario });
         const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
         const { session, settings } = JSON.parse(statePublications[0].message);
-        const playlist = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/playlist').message);
         const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
 
         assert.equal(statePublications.length, 1, scenario.name);
@@ -519,9 +528,6 @@ test('creates an authorized charging session waiting for authentication to stop'
         assert.equal(session.session.stopWaitingForAuthentication, true);
         assert.equal(session.session.isCharging, true);
         assert.equal(session.session.chargingEndTime, undefined);
-        for (const position of ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage']) {
-            assert.equal(playlist[position], undefined, `${scenario.name} ${position}`);
-        }
     }
 });
 

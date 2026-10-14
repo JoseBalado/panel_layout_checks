@@ -55,8 +55,6 @@ const PREPARING_STATE_DETAILS = {
     InsulationTest: { cableIsLocked: true, insulationTestStatus: 'IN_PROGRESS' },
     PrepareToCharge: { cableIsLocked: true, insulationTestStatus: 'PASSED' },
 };
-// Operator content that would replace the panel's translated authorization texts and images.
-const AUTHORIZATION_PLAYLIST_POSITIONS = ['authorizationText', 'authorizationImage', 'authToStopText', 'authToStopImage'];
 const TARIFF_FIXTURE_FILE = 'dual_charging.json';
 const PLAYLIST_TOPIC = 'kempower/config/playlist';
 const SYSTEM_STRUCTURE_TOPIC = 'kempower/config/system_structure';
@@ -421,12 +419,8 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         throw new Error(`display controller settings were not found in fixture: ${fixturePath}`);
     }
 
-    const playlist = structuredClone(fixture.playlist || {});
-    if (scenario.authorizationRequired) {
-        for (const position of AUTHORIZATION_PLAYLIST_POSITIONS) {
-            delete playlist[position];
-        }
-    }
+    // Every fixture playlist position is English-only operator content that replaces the panel's translated content.
+    const playlist = { lastModified: fixture.playlist?.lastModified };
 
     const publications = [
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(playlist), retain: true },
@@ -482,18 +476,16 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             message: JSON.stringify({ tariffs: [{ tariff }] }),
             retain: true,
         });
-    } else if (scenario.authorizationRequired) {
+    } else {
         // An empty retained message clears a tariff left on the broker by an earlier scenario.
         publications.splice(4, 0, { topic: TARIFFS_TOPIC, message: '', retain: true });
     }
-    if (scenario.authorizationRequired) {
-        // The EMV reservation amount depends on the station-level Enabled flag, not the connector state settings.
-        publications.splice(4, 0, {
-            topic: TARIFF_COST_CONTROLLER_TOPIC,
-            message: JSON.stringify(states[0].settings.TariffCostCtrlr),
-            retain: true,
-        });
-    }
+    // Panel-ui reads Enabled and the Show* flags from this retained topic, not from the connector state settings.
+    publications.splice(4, 0, {
+        topic: TARIFF_COST_CONTROLLER_TOPIC,
+        message: JSON.stringify(states[0].settings.TariffCostCtrlr),
+        retain: true,
+    });
 
     return publications;
 }
