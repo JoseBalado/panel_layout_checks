@@ -223,7 +223,7 @@ async function capture(page) {
     if (!analyze) {
         return { screenshot };
     }
-    const measurement = await page.evaluate(measureLayout, { allowedImagePairs });
+    const measurement = await page.evaluate(measureLayout, { allowedImagePairs, surveyCssLines: process.env.CSS_LINES === '1' });
     let annotatedScreenshot;
     if (measurement.findings.length > 0) {
         await page.evaluate(drawLayoutAnnotations, measurement.findings);

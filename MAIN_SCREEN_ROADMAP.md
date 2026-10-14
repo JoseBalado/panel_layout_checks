@@ -484,6 +484,29 @@ The new position trades clipping for a collision the detector cannot see: the ve
 
 Verdict: the heading has no width limit in either case. With an operator customer image it is clipped at the screen edge (`bg`, `pl`, `ca`, matched with the dual full stack on 2026-10-05, which had the operator image); without one, Bulgarian collides with the divider. Same fix as "Add a width limit with shrink or ellipsis to headings". The detector limitation (CSS elements invisible) is already known from the `text-overflow` work; it stays a manual finding.
 
+#### CSS line experiment (2026-10-14)
+
+Question: can the detector report text drawn over a CSS-painted line, such as the divider, without false positives?
+
+| Item | Detail |
+| --- | --- |
+| Divider source | `.panel-divider` in `dual-panel.component.scss` (8 px wide, `max-height` 448 px) and `triple-panel.component.scss` (8 x 290 px), `background-color` `$dark-gray` = `rgb(55, 58, 59)`, `border-radius: 5px`; a `div` with no text and no image |
+| Survey (opt-in, `CSS_LINES=1`) | `measureLayout` option `surveyCssLines` adds `cssLineSurvey` to the JSON report: every visible, fully opaque element whose opaque background, or one of whose opaque borders, is 1 to 12 px thick and at least 30 px long; and every text whose ink box intersects one, with the glyph pixels of the text (`renderTextPixels`) inside the line box. Findings are not changed |
+| Run | 37 captures: `en` for the 35 other scenarios, `reference-charging` `hu`, `dual-unavailable` `bg`; findings files unchanged |
+
+Results:
+
+| Line | Size | Captures with it | Texts touching it |
+| --- | --- | --- | --- |
+| Dual divider | 8 x 448 px | 4 (`dual-ready`, `dual-charging`, `dual-unavailable` `en` and `bg`) | 1: `dual-unavailable` `bg` heading `Сервизно обслужване`, 166 glyph pixels in x 508 to 516, y 123 to 151 |
+| Triple left divider | 8 x 290 px | 6 (all `triple-*` `en`) | 0 |
+| Triple right divider | 8 x 290 px | 6 | 0 |
+| Any border line | none | 0 | 0 |
+
+No other thin CSS line is painted on any covered screen (the single-connector and authorization screens have none), and the only contact is the known real one. A first run had a survey bug (a spread `DOMRect` has no own properties, so every background line had `NaN` edges and matched every text); fixed before the run above.
+
+Conclusion: detecting it is cheap and, on the current screens, has no false positives. Any future contact can only be text on one of the three dividers, which is a real collision. Rounded corners are ignored (the box is used), which can only matter at the divider's 5 px ends. Implementation and rerun are queued as Q10b and Q10c.
+
 ### State sources (step 4, 2026-10-06)
 
 In screenshot mode, panel-ui renders every authorization state from the published session fields and settings. No state needs a running stack or a payment terminal to be captured; synthetic scenarios cover all of them. The local single stack is needed only for the equivalence comparison, because these scenarios change station metadata (`AuthCtrlr`). Simulator behavior below is from source (`projects/tools/evsim`, `projects/tools/ocpp-backend-simulator/src/ocpp201`); nothing was run yet.
@@ -1211,7 +1234,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). Next: Q11, all authorization scenarios, wrapped in `node src/fullstack.js backup` and `restore` if the single stack still runs. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The single stack was left running after Q7 with the EV unplugged and the retained config restored; Q9 to Q11 overwrite retained config, so wrap them with `node src/fullstack.js backup` and `restore` if the stack is still running.
+State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). The "CSS line experiment" then showed the divider contact can be detected with no false positives on the 37 surveyed captures. Next: Q10b, the CSS line finding type, then Q10c and Q11 (wrap reruns in `node src/fullstack.js backup` and `restore` if the single stack still runs). The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The single stack was left running after Q7 with the EV unplugged and the retained config restored; Q9 to Q11 overwrite retained config, so wrap them with `node src/fullstack.js backup` and `restore` if the stack is still running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1301,7 +1324,9 @@ Rules for every step:
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Done 2026-10-14: COVERAGE.md has the 7 overlay and 2 authorize-to-stop scenarios, the pre-charge `image-overlap`, and the full-stack results; README commands were already current (only the status line changed); priority rows 6 and 10 updated |
 | Q9 | Pending rerun without the operator playlist, part 1: single-connector main screens (`single-ready`, pre-charge states, `single-charging`, `single-ended`, `single-maintenance`) in 25 languages | `git diff findings/` reviewed; every change explained (see "Pending: rerun every scenario without the operator playlist") | Done 2026-10-14: every scenario now publishes the playlist with only `lastModified` plus explicit `TariffCostCtrlr` and tariffs; 200 captures, only `single-ready` changed (one ignored minor overflow fewer per language, the English operator text); findings counts unchanged (see "Q9 results") |
 | Q10 | Pending rerun, part 2: dual and triple scenarios, `reference-charging` | Same | Done 2026-10-14: 226 captures; only `dual-unavailable` changed: without the customer image the right container moves 35 px left, so the `bg`/`pl`/`ca` heading clipping is gone, but `bg` now runs over the CSS divider (manual finding, see "Q10 results") |
-| Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Next |
+| Q10b | Turn the CSS line survey into a finding type (for example `text-line-intersection`): same line rule, glyph pixels above `paintedPixelTolerance`, covered and hidden checks like image contacts, findings Markdown, annotation, tests; remove the `CSS_LINES` switch | `npm test` passes; `dual-unavailable` `bg` reports the divider; the 37 survey captures otherwise unchanged | Next |
+| Q10c | Rerun the 9 dual and triple scenarios in 25 languages (225 captures) for Q10b | `git diff findings/`: only new line findings, each checked visually | Open |
+| Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Open |
 | Q12 | Add the missing `single-ready` publication test (structure filtering, explicit metadata) | Test passes | Open |
 | Q13 | Classify the complete findings inventory and order the panel-ui fixes (see "Panel-ui layout patterns and recommended fixes") | One table: finding, languages, verdict, fix, priority | Open |
 

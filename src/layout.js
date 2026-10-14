@@ -899,8 +899,83 @@ export function measureLayout(options = {}) {
         });
     }
 
+    // Experiment: thin opaque CSS-painted lines (backgrounds and borders) and text glyph ink drawn on them.
+    function surveyCssLines() {
+        const isOpaqueColor = (color) => {
+            const [, , , alpha = 1] = (color.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+            return alpha >= 1;
+        };
+        const lines = [];
+        for (const element of document.querySelectorAll('body *')) {
+            if (element instanceof HTMLImageElement || element.closest('svg') || !isVisible(element) || !isFullyOpaque(element)) {
+                continue;
+            }
+            const style = globalThis.getComputedStyle(element);
+            const box = element.getBoundingClientRect();
+            const candidates = [];
+            if (!directText(element) && isOpaqueColor(style.backgroundColor)) {
+                const { left, right, top, bottom } = box;
+                candidates.push({ kind: 'background', color: style.backgroundColor, rect: { left, right, top, bottom } });
+            }
+            for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+                const width = parseFloat(style[`border${side}Width`]);
+                const color = style[`border${side}Color`];
+                if (width >= 1 && style[`border${side}Style`] !== 'none' && style[`border${side}Style`] !== 'hidden' && isOpaqueColor(color)) {
+                    const rect = {
+                        Top: { left: box.left, right: box.right, top: box.top, bottom: box.top + width },
+                        Bottom: { left: box.left, right: box.right, top: box.bottom - width, bottom: box.bottom },
+                        Left: { left: box.left, right: box.left + width, top: box.top, bottom: box.bottom },
+                        Right: { left: box.right - width, right: box.right, top: box.top, bottom: box.bottom },
+                    }[side];
+                    candidates.push({ kind: `border-${side.toLowerCase()}`, color, rect });
+                }
+            }
+            for (const { kind, color, rect } of candidates) {
+                const width = rect.right - rect.left;
+                const height = rect.bottom - rect.top;
+                if (Math.min(width, height) >= 1 && Math.min(width, height) <= 12 && Math.max(width, height) >= 30) {
+                    lines.push({
+                        element,
+                        kind,
+                        color,
+                        locator: createLocator(element),
+                        bounds: boundsOf({ x: rect.left, y: rect.top, width, height, ...rect }),
+                    });
+                }
+            }
+        }
+        const contacts = [];
+        for (const text of textElements) {
+            const textElement = document.querySelector(text.locator);
+            for (const line of lines) {
+                if (line.element.contains(textElement) || textElement.contains(line.element)) {
+                    continue;
+                }
+                const overlap = intersection(text.inkBounds, line.bounds);
+                if (!overlap) {
+                    continue;
+                }
+                const width = Math.max(1, Math.ceil(line.bounds.width));
+                const height = Math.max(1, Math.ceil(line.bounds.height));
+                const textPixels = renderTextPixels(textElement, line.bounds, width, height);
+                let glyphPixelCount;
+                if (textPixels) {
+                    glyphPixelCount = 0;
+                    for (let index = 3; index < textPixels.length; index += 4) {
+                        if (textPixels[index] > 0) {
+                            glyphPixelCount += 1;
+                        }
+                    }
+                }
+                contacts.push({ textId: text.id, text: text.text, line: line.locator, kind: line.kind, overlap, glyphPixelCount });
+            }
+        }
+        return { lines: lines.map(({ element, ...line }) => line), contacts };
+    }
+
     return {
         elements: [...textElements, ...iconElements, ...coverElements],
+        ...(options.surveyCssLines && { cssLineSurvey: surveyCssLines() }),
         findings,
         ignoredFindings,
     };
