@@ -105,13 +105,11 @@ Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 <!-- language:bg:start -->
 ## `bg`
 
-**1 automatic finding**
-
-- `text-clipping`: text `Сервизно обслужване`
+No automatic findings.
 
 Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
-[JSON report](../output/reports/dual-unavailable-bg.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-bg-annotated.png)
+[JSON report](../output/reports/dual-unavailable-bg.json) | [Screenshot](../output/screenshots/dual-unavailable-bg.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
@@ -127,13 +125,11 @@ Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 <!-- language:pl:start -->
 ## `pl`
 
-**1 automatic finding**
-
-- `text-clipping`: text `Tryb konserwacyjny`
+No automatic findings.
 
 Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
-[JSON report](../output/reports/dual-unavailable-pl.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-pl-annotated.png)
+[JSON report](../output/reports/dual-unavailable-pl.json) | [Screenshot](../output/screenshots/dual-unavailable-pl.png)
 <!-- language:pl:end -->
 
 <!-- language:ro:start -->
@@ -179,13 +175,11 @@ Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 <!-- language:ca:start -->
 ## `ca`
 
-**1 automatic finding**
-
-- `text-clipping`: text `Manteniment en curs`
+No automatic findings.
 
 Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
-[JSON report](../output/reports/dual-unavailable-ca.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-ca-annotated.png)
+[JSON report](../output/reports/dual-unavailable-ca.json) | [Screenshot](../output/screenshots/dual-unavailable-ca.png)
 <!-- language:ca:end -->
 
 <!-- language:is:start -->

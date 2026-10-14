@@ -156,7 +156,7 @@ The reason line has a fixed `height: 25px`, and its shrink rule assumes a single
 
 The detector reports only the heading clipping. Visual review of the captures and the panel code found these additional product-design issues for the panel/UX team:
 
-1. The status heading has no width limit or shrink rule, and the right column ends at the screen edge. Long translations of `states.maintenance` are clipped: `bg`, `pl`, `ca` in the dual layout, seven languages in the triple middle column, and `bg`, `ca` on the triple right side. The reason line below it does shrink for long text, so the two blocks follow different rules.
+1. The status heading has no width limit or shrink rule, and the right column ends at the screen edge. Long translations of `states.maintenance` are clipped: `bg`, `pl`, `ca` in the dual layout when an operator customer image is shown, seven languages in the triple middle column, and `bg`, `ca` on the triple right side. Without the customer image the dual heading moves 35 px left and the Bulgarian heading runs over the vertical divider instead (see "Q10 results"). The reason line below it does shrink for long text, so the two blocks follow different rules.
 2. Raw internal reason codes (`REMOTE`, `E_METER_ERROR`, or several joined codes) are shown to drivers untranslated. They are useful to technicians, not drivers.
 3. The `Maintenance` label is used for every reason without a dedicated label. `REMOTE` means the operator set the connector Inoperative through OCPP, not that maintenance is happening.
 4. The customer ready image spans both sides and invites the driver to start charging while one side is unavailable. In this fixture the image is `kp_drop_in_qr.png`, whose English text is baked into the operator image rather than a panel translation.
@@ -439,7 +439,7 @@ The playlist is station-wide retained config, so removing the operator positions
 | Same rerun | Make every scenario publish `kempower/config/TariffCostCtrlr` and `kempower/config/tariffs` (or clear the tariff) explicitly. Panel-ui reads `TariffCostCtrlr.Enabled` and the active tariff from these retained topics, not from the connector state, so the existing scenarios still render whatever the broker holds; a matrix run leaves the `reference-charging` EUR tariff behind for every later scenario. The authentication prompt scenarios already publish both (see "Authentication prompt scenarios") |
 | Size | 17 baseline scenarios times 25 languages plus `reference-charging` `hu`: 426 captures, about 6 s each |
 | Review | `git diff findings/` against the committed baseline. Every changed language needs a visual check; new ready-screen findings are new coverage, not regressions |
-| Status | Scenario change and part 1 done 2026-10-14 in Q9 (see "Q9 results"); parts 2 and 3 are Q10 and Q11 |
+| Status | Scenario change and part 1 done 2026-10-14 in Q9 (see "Q9 results"); part 2 done 2026-10-14 in Q10 (see "Q10 results"); part 3 is Q11 |
 
 #### Q9 results
 
@@ -450,6 +450,39 @@ The playlist is station-wide retained config, so removing the operator positions
 | Run | 8 scenarios x 25 languages = 200 captures, all exit 0; wrapped in `node src/fullstack.js backup`/`restore` because the single stack was running |
 | `single-ready` | Every language loses exactly 1 ignored `minor-overflow`: the English operator text. Still 0 findings in all 25; `en` and `hu` checked visually |
 | `single-cable-detected`, `single-ev-detected`, `single-insulation-test`, `single-preparing`, `single-charging`, `single-ended`, `single-maintenance` | Findings files unchanged: these screens do not render playlist content, and the tariff config does not change them (`ShowTariffsInPanel` and `ShowChargingCostInPanel` are false) |
+
+#### Q10 results
+
+| Item | Detail |
+| --- | --- |
+| Run | 9 dual and triple scenarios x 25 languages plus `reference-charging` `hu` = 226 captures, all exit 0; wrapped in `node src/fullstack.js backup`/`restore` because the single stack was running |
+| Unchanged findings files | `dual-ready`, `dual-charging`, `triple-ready`, `triple-charging`, `triple-unavailable-ac`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `triple-hw-failure-ccs-long`, `reference-charging` |
+| `dual-ready` | Still 0 findings; the screen now shows the built-in ready content (status, plug type, power, plug icon on both sides) instead of the operator image spanning both sides. `en` checked visually |
+| Triple scenarios | Unchanged: the triple components do not take `showCustomerImage` |
+| `dual-unavailable` | `bg`, `pl`, and `ca` lose their `text-clipping` finding on the `Maintenance` heading; now 0 in all 25 languages. Cause below |
+
+Why the dual heading moved. `calculateContainerPosition()` in `dual-ready-layout2.component.ts` places the 345 px connector container (`width: 345px` in the component SCSS) by `showCustomerImage` and `showPlugTypeIcon`. The disabled right side has no plug icon:
+
+| Step | Old run, operator customer image | Q10, no customer image |
+| --- | --- | --- |
+| Branch | `showCustomerImage` only | Neither |
+| `right` | 55 px | 90 px |
+| Container left edge | 1024 − 55 − 345 = 624 | 1024 − 90 − 345 = 589 |
+| Container right edge | 1024 − 55 = 969 | 1024 − 90 = 934 |
+| Heading center | (624 + 969) ÷ 2 = 796.5 | (589 + 934) ÷ 2 = 761.5; measured `en` ink (615.9 + 908.7) ÷ 2 = 762.3 |
+| `bg` heading, 512 px ink | 796.5 − 256 = 540.5 to 796.5 + 256 = 1052.5: past the 1024 px screen edge, clipped | 761.5 − 256 = 505.5 to 1017.5: on screen; measured ink 505.7 to 1017.9 |
+
+The new position trades clipping for a collision the detector cannot see: the vertical divider between the sides is a CSS element (about x 508 to 516, y 108 to 555), not text or an image, so ink drawn over it is not reported. Measured heading ink left edges, sorted:
+
+| Language | Ink left (px) | Gap to divider right edge 516 | Result |
+| --- | --- | --- | --- |
+| `bg` | 505.7 | 505.7 − 516 = −10.3 | `С` drawn over the divider (zoomed crop checked) |
+| `ca` | 522.1 | 522.1 − 516 = 6.1 | Clear |
+| `pl` | 531.0 | 531.0 − 516 = 15.0 | Clear |
+| `ru` | 550.5 | 550.5 − 516 = 34.5 | Clear |
+| Other 21 | 576.9 or more | 60.9 or more | Clear |
+
+Verdict: the heading has no width limit in either case. With an operator customer image it is clipped at the screen edge (`bg`, `pl`, `ca`, matched with the dual full stack on 2026-10-05, which had the operator image); without one, Bulgarian collides with the divider. Same fix as "Add a width limit with shrink or ellipsis to headings". The detector limitation (CSS elements invisible) is already known from the `text-overflow` work; it stays a manual finding.
 
 ### State sources (step 4, 2026-10-06)
 
@@ -1178,7 +1211,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Next: Q10, dual and triple scenarios and `reference-charging`, wrapped in `node src/fullstack.js backup` and `restore` if the single stack still runs. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The single stack was left running after Q7 with the EV unplugged and the retained config restored; Q9 to Q11 overwrite retained config, so wrap them with `node src/fullstack.js backup` and `restore` if the stack is still running.
+State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). Next: Q11, all authorization scenarios, wrapped in `node src/fullstack.js backup` and `restore` if the single stack still runs. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. The single stack was left running after Q7 with the EV unplugged and the retained config restored; Q9 to Q11 overwrite retained config, so wrap them with `node src/fullstack.js backup` and `restore` if the stack is still running.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1212,6 +1245,7 @@ State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 
 | 2026-10-14 | Work queue Q7: EMV prompt against the single full stack | Only the demo label differs; EMV terminal removed again, config restored | See git log |
 | 2026-10-14 | Work queue Q8: authorization and payment documentation (5f) | COVERAGE.md lists all 18 authorization scenarios with current counts and full-stack results, and the pre-charge `image-overlap`; README status line; priority rows 6 and 10; authorization and payment marked complete | See git log |
 | 2026-10-14 | Work queue Q9: rerun without the operator playlist, single-connector main screens | Playlist reduced to `lastModified` and explicit tariff config in every scenario; 200 captures, only `single-ready` lost its ignored English-text overflow | See git log |
+| 2026-10-14 | Work queue Q10: rerun without the operator playlist, dual, triple, and `reference-charging` | 226 captures; only `dual-unavailable` changed: heading clipping gone because the container moves without the customer image; `bg` heading now over the CSS divider (manual finding) | See git log |
 
 Authorization and payment (priority 10), complete; kept for reference:
 
@@ -1266,8 +1300,8 @@ Rules for every step:
 | Q7 | Full stack 5e, part 3: one EMV prompt (evsim `emv_enable`, restart sessmgr and evsim) in `en` | Differences explained; `system_structure` and the rest restored | Done 2026-10-14: `single-auth-prompt-emv` differs only by the demo label; `system_structure` restored and sessmgr and evsim restarted without EMV (see "Full-stack comparison of the EMV prompt") |
 | Q8 | 5f: update COVERAGE.md, README if commands changed, priority table, and the dated table above | Authorization and payment marked complete | Done 2026-10-14: COVERAGE.md has the 7 overlay and 2 authorize-to-stop scenarios, the pre-charge `image-overlap`, and the full-stack results; README commands were already current (only the status line changed); priority rows 6 and 10 updated |
 | Q9 | Pending rerun without the operator playlist, part 1: single-connector main screens (`single-ready`, pre-charge states, `single-charging`, `single-ended`, `single-maintenance`) in 25 languages | `git diff findings/` reviewed; every change explained (see "Pending: rerun every scenario without the operator playlist") | Done 2026-10-14: every scenario now publishes the playlist with only `lastModified` plus explicit `TariffCostCtrlr` and tariffs; 200 captures, only `single-ready` changed (one ignored minor overflow fewer per language, the English operator text); findings counts unchanged (see "Q9 results") |
-| Q10 | Pending rerun, part 2: dual and triple scenarios, `reference-charging` | Same | Next |
-| Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Open |
+| Q10 | Pending rerun, part 2: dual and triple scenarios, `reference-charging` | Same | Done 2026-10-14: 226 captures; only `dual-unavailable` changed: without the customer image the right container moves 35 px left, so the `bg`/`pl`/`ca` heading clipping is gone, but `bg` now runs over the CSS divider (manual finding, see "Q10 results") |
+| Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Next |
 | Q12 | Add the missing `single-ready` publication test (structure filtering, explicit metadata) | Test passes | Open |
 | Q13 | Classify the complete findings inventory and order the panel-ui fixes (see "Panel-ui layout patterns and recommended fixes") | One table: finding, languages, verdict, fix, priority | Open |
 
