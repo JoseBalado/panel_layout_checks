@@ -45,7 +45,7 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `single-auth-to-stop-rfid` | 25 languages with 0 | None; `sk` and `cs` minor overflow of the charging heading under the popup is ignored by rule |
 | `single-auth-to-stop-emv` | 25 languages with 1 | `image-overlap`: the animated RFID logo `notif_image_rfid_logo_0N.png` is drawn over the VISA logo of `notif_image_user_bankcard.png`. Panel bug: `please-auth.component.html` shows the RFID animation for `EMV` too |
 
-These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during fix selection. Minor diacritic overflow that reaches no other element and shadow-only image contacts were visually confirmed invisible and are ignored by rule; they are counted in the findings Markdown and listed in the JSON reports.
+These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during the findings classification. Minor diacritic overflow that reaches no other element and shadow-only image contacts were visually confirmed invisible and are ignored by rule; they are counted in the findings Markdown and listed in the JSON reports.
 
 The latest detector output for each analyzed language is generated under `findings/<scenario>.md`. It is not a human-reviewed issue list.
 

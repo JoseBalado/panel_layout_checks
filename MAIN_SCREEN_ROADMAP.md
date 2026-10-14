@@ -154,7 +154,7 @@ The reason line has a fixed `height: 25px`, and its shrink rule assumes a single
 
 ### Design review (manual)
 
-The detector reports only the heading clipping. Visual review of the captures and the panel code found these additional product-design issues for the panel/UX team:
+The detector reports only the heading clipping. Visual review of the captures and the panel code found these additional product-design issues:
 
 1. The status heading has no width limit or shrink rule, and the right column ends at the screen edge. Long translations of `states.maintenance` are clipped: `bg`, `pl`, `ca` in the dual layout when an operator customer image is shown, seven languages in the triple middle column, and `bg`, `ca` on the triple right side. Without the customer image the dual heading moves 35 px left and the Bulgarian heading runs over the vertical divider instead (see "Q10 results"). The reason line below it does shrink for long text, so the two blocks follow different rules.
 2. Raw internal reason codes (`REMOTE`, `E_METER_ERROR`, or several joined codes) are shown to drivers untranslated. They are useful to technicians, not drivers.
@@ -409,7 +409,7 @@ The authorization-event pipeline in `app.component.ts` uses `switchMap(async (e)
 | `AuthorizationReadingCard` | `instructions.reading_card` for 5 s | `Touchscreen disabled` and `Touchscreen enabled` logged 1 ms apart; nothing rendered |
 | `AuthorizationNotEnabled`, focused connector | `instructions.start_charging` for 5 s | Same |
 
-The code is unchanged since at least the 2024-09 monorepo move (`e1f25a4b9`). Fix for the panel team: remove `async` from the `switchMap` callback; every branch already returns an Observable. Not yet confirmed on the full stack: evsim `rfid <tag>` with `AuthCtrlr.Enabled: false` sends `AuthorizationNotEnabled`.
+The code is unchanged since at least the 2024-09 monorepo move (`e1f25a4b9`). Not yet confirmed on the full stack: evsim `rfid <tag>` with `AuthCtrlr.Enabled: false` sends `AuthorizationNotEnabled`.
 
 ### Fixture playlist overrides
 
@@ -482,7 +482,7 @@ The new position trades clipping for a collision the detector cannot see: the ve
 | `ru` | 550.5 | 550.5 − 516 = 34.5 | Clear |
 | Other 21 | 576.9 or more | 60.9 or more | Clear |
 
-Verdict: the heading has no width limit in either case. With an operator customer image it is clipped at the screen edge (`bg`, `pl`, `ca`, matched with the dual full stack on 2026-10-05, which had the operator image); without one, Bulgarian collides with the divider. Same fix as "Add a width limit with shrink or ellipsis to headings". The detector limitation (CSS elements invisible) is already known from the `text-overflow` work; it stays a manual finding.
+Verdict: the heading has no width limit in either case. With an operator customer image it is clipped at the screen edge (`bg`, `pl`, `ca`, matched with the dual full stack on 2026-10-05, which had the operator image); without one, Bulgarian collides with the divider. The detector limitation (CSS elements invisible) is already known from the `text-overflow` work; it stays a manual finding.
 
 #### CSS line experiment (2026-10-14)
 
@@ -968,7 +968,7 @@ User verdicts 2026-10-12 on the "Needs a look" rows:
 | `button_bottom_right` over `image_auth_rfid` | Fine | Intended look |
 | `progress_step_0N` over the plug illustration | Real, cosmetic | The progress bar's white band cuts off the cable end; invisible unless you know the icon |
 | `notif_image_rfid_logo_01` over `notif_image_user_rfid` | Fine | The tag's empty black circle is the slot for the animated logo (`_01`/`_02`) |
-| `notif_image_rfid_logo_01` over `notif_image_user_bankcard` | Bug | `please-auth.component.html` shows the RFID animation for both `RFID_TOKEN` and `EMV`; only the person image switches, so the logo lands on VISA. Fix: show the animation only for `RFID_TOKEN` |
+| `notif_image_rfid_logo_01` over `notif_image_user_bankcard` | Bug | `please-auth.component.html` shows the RFID animation for both `RFID_TOKEN` and `EMV`; only the person image switches, so the logo lands on VISA |
 
 Open: the allow-list option (report every front/back image pair not on a reviewed list) would separate the bug from the intended RFID case; geometry alone cannot.
 
@@ -1187,7 +1187,7 @@ Apply these rules to every scenario:
 
 For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states. The local dual stack (`start_all_apps_dual_2.0.sh`) runs the same two-CCS2 topology; on 2026-10-05 the synthetic and full-stack captures had identical pixels in `en` and `hu`.
 
-## Panel-ui layout patterns and recommended fixes
+## Panel-ui layout patterns
 
 Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 600 screen, built to match design mockups, and it does not allow for translation length. It works for short strings; the longest languages (`lt`, `hu`, `bg`, `ca`, `pl`) reach its limits first.
 
@@ -1209,24 +1209,11 @@ The main gap is process rather than code:
 | Some driver-facing text is not translated | Raw reason codes such as `RUNTIME_PMC_ERROR` appear in every language |
 | A few logic bugs | `showMiddleImage` in `triple-panel.component.ts` is always false; authorization simple notifications are never rendered (see "Panel bug: simple notifications are never shown") |
 
-Recommended fixes for the panel team, in order of effort:
-
-| Fix | Solves | Example |
-| --- | --- | --- |
-| Give translators a maximum length per string | Long translations before they reach the screen | `states.maintenance`, mobile-QR hint, charging heading |
-| Shrink the font for long text, or let the box grow | Overflow out of fixed boxes | `.hint`, `.maintenance-reason`, triple charging heading |
-| Add a width limit with shrink or ellipsis to headings | Clipping at column and screen edges | Unavailable `Maintenance` heading |
-| Use flex layouts instead of absolute positioning where content length varies | Elements colliding instead of moving apart | `.mobile-link` and its hint; station maintenance heading and wrench |
-| Keep content clear of the soft-button area, or make the button image transparent outside the visible button | Text hidden behind the STOP button | `single-charging` `lt` |
-| Translate driver-facing reasons; keep raw codes for technicians | Untranslated codes on the driver screen | Unavailable and hardware-failure reasons |
-
-The findings files list exactly where to apply each fix.
-
 ## Immediate work
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
 2. Authorization and payment (priority 10) is complete. Station maintenance is done. Add the post-unplug receipt branch separately when representative receipt configuration is available.
-3. Review and classify the complete findings inventory, then prioritize panel-ui fixes. The known `triple-ready` AC note/plug overlap remains a product-fix candidate, but it does not take priority over completing coverage.
+3. Review and classify the complete findings inventory (work queue Q13). The known `triple-ready` AC note/plug overlap stays in the inventory, but it does not take priority over completing coverage.
 4. Add the missing `single-ready` publication test for structure filtering and explicit metadata, and compare `triple-ready` with an equivalent full-stack configuration when one is available. `dual-ready` was compared on 2026-10-05.
 5. Rerun every scenario in 25 languages without the operator playlist positions and with explicit tariff config (see "Pending: rerun every scenario without the operator playlist"). The authorization scenarios are complete, so this is next (work queue Q9 to Q11).
 
@@ -1241,7 +1228,7 @@ State on 2026-10-14: authorization and payment (priority 10) is complete. Steps 
 | 2026-10-02 | Single-connector scenarios compared with the local single full stack (see "Single-stack comparison results") | Fixed a missing plug type in `single-ready`/`single-maintenance`, a hidden dependency on the broker's online status, and a playlist-download race. Full matrix rerun: only `single-charging` changed (mobile-QR text overflows in 10 languages) | `4fb6359` |
 | 2026-10-05 | Dual scenarios compared with the local dual stack (see "Dual-stack comparison results") | All three match; nothing had to change | `8e9300a` |
 | 2026-10-05 | Hidden-text check for overflowing text, phases 1 to 3 (see below) | `text-overflow` reports images painted in front of the spilled text; `single-charging` `lt` is now labeled hidden behind the STOP button image | `ca5e2b0` |
-| 2026-10-05 | Panel-ui layout patterns and recommended fixes (see the section above) | Documented for the panel team | `931bdec` |
+| 2026-10-05 | Panel-ui layout patterns (see the section above) | Documented why the panel layout produces these findings | `931bdec` |
 | 2026-10-05 | Hidden-text check, phase 4: rerun the 110 captures with a `text-overflow` | Counts unchanged; only the `triple-charging` `nl`, `ru`, `hu`, and `lb` heading gained the hidden-behind-`icon_power.png` label | `7ca98e5` |
 | 2026-10-06 | Authorization and payment, step 1: panel-ui inventory | Four rendering places, 9 prompt variants, overlay lifetimes, and the capture-timing problem (see "Authorization and payment evidence") | `f2caa8e` |
 | 2026-10-06 | Authorization and payment, step 2: sessmgr fields per state | Field values and source locations for every state, the event publishers, three inventory corrections, and what the local stacks can produce (see "Sessmgr fields per state") | `65bf6bd` |
@@ -1328,7 +1315,7 @@ Rules for every step:
 | Q10c | Rerun the 9 dual and triple scenarios in 25 languages (225 captures) for Q10b | `git diff findings/`: only new line findings, each checked visually | Open |
 | Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Open |
 | Q12 | Add the missing `single-ready` publication test (structure filtering, explicit metadata) | Test passes | Open |
-| Q13 | Classify the complete findings inventory and order the panel-ui fixes (see "Panel-ui layout patterns and recommended fixes") | One table: finding, languages, verdict, fix, priority | Open |
+| Q13 | Classify the complete findings inventory: detector findings from `findings/*.md` plus the manual findings in this roadmap ("Design review (manual)", panel bugs) | One table: finding, languages, found by (detector or manual), verdict | Open |
 
 Not schedulable now: the `triple-*` full-stack comparisons (no local triple stack), the post-unplug receipt branch (needs representative receipt configuration), mirrored or simultaneous multi-charging (needs tester confirmation), and simple notifications (panel bug).
 
@@ -1376,6 +1363,6 @@ The current `dual-charging` matrix reports zero findings in all 25 languages. Re
 
 The non-simulated, cloud-online `single-charging` matrix shows the mobile QR. Its `Follow the charging on mobile` text overflows the 63 px box by 23 to 56.5 px in `bg`, `ca`, `es`, `hr`, `hu`, `lb`, `lt`, `pl`, `ru`, and `sl`, and the Lithuanian vehicle-limit text touches the QR. The Hungarian charging heading clearly overlaps the details button. The Dutch heading does not touch the button circle; it enters only the faint outer edge of the drop shadow baked into `show_button_more.png`, which is ignored by the shadow-only rule.
 
-The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and product fixes can be prioritized together.
+The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and the inventory is classified (Q13).
 
 The scenario remains fixture-dependent. Its recorded playlist publishes the `kp_drop_in_qr.png` ready image, and its static routing maps the two DC outputs while leaving the AC output unrouted. Compare it with an equivalent triple full-stack state when suitable hardware configuration is available.
