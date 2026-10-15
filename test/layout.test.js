@@ -348,6 +348,81 @@ test('reports visible image-over-image pixels unless the image pair is on the al
     }
 });
 
+test('reports visible glyph pixels on a thin CSS line', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 400, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; font: 24px sans-serif; white-space: nowrap; }
+                .divider { width: 8px; height: 60px; background: rgb(55, 58, 59); }
+                #crossing-line { left: 100px; top: 10px; }
+                #crossing { left: 60px; top: 25px; }
+                #clear-line { left: 300px; top: 10px; }
+                #clear { left: 320px; top: 25px; }
+                #wrapped-line { left: 100px; top: 90px; }
+                #wrapped { left: 60px; top: 95px; width: 90px; white-space: normal; line-height: 30px; }
+                #popup-line { left: 100px; top: 170px; }
+                #popup { left: 50px; top: 183px; width: 200px; height: 34px; background: #fff; }
+                #popup-text { position: static; }
+                #translucent-line { left: 300px; top: 90px; background: rgba(55, 58, 59, 0.5); }
+                #translucent { left: 260px; top: 105px; }
+                #wide { left: 300px; top: 170px; width: 40px; }
+                #wide-text { left: 260px; top: 185px; }
+                #bordered { left: 60px; top: 260px; width: 200px; border-bottom: 2px solid #000; }
+                #underline-crossing { left: 60px; top: 330px; width: 200px; height: 2px; background: #000; }
+                #underline-text { left: 80px; top: 310px; }
+            </style>
+            <div id="crossing-line" class="divider"></div>
+            <div id="crossing">Maintenance</div>
+            <div id="clear-line" class="divider"></div>
+            <div id="clear">Available</div>
+            <div id="wrapped-line" class="divider"></div>
+            <div id="wrapped">Long wrapped heading</div>
+            <div id="popup-line" class="divider"></div>
+            <div id="popup"><div id="popup-text">Popup text</div></div>
+            <div id="translucent-line" class="divider"></div>
+            <div id="translucent">Translucent</div>
+            <div id="wide" class="divider"></div>
+            <div id="wide-text">Wide block</div>
+            <div id="bordered">Bordered label</div>
+            <div id="underline-crossing"></div>
+            <div id="underline-text">Glyph</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const elementsById = new Map(report.elements.map((element) => [element.id, element]));
+        const lineFindings = report.findings.filter(({ type }) => type === 'text-line-intersection');
+        const pairs = lineFindings.map(({ elementIds }) => elementIds.map((id) => elementsById.get(id).locator));
+
+        assert.deepEqual(pairs, [
+            ['#crossing', '#crossing-line'],
+            ['#wrapped', '#wrapped-line'],
+            ['#underline-text', '#underline-crossing'],
+        ]);
+        assert.deepEqual(
+            report.elements.filter(({ type }) => type === 'line').map(({ locator, kind }) => `${locator} ${kind}`),
+            [
+                '#crossing-line background',
+                '#clear-line background',
+                '#wrapped-line background',
+                '#popup-line background',
+                '#bordered border-bottom',
+                '#underline-crossing background',
+            ]
+        );
+        const [crossing] = lineFindings;
+        const crossingLine = elementsById.get(crossing.elementIds[1]);
+        assert.equal(crossingLine.name, 'div.divider');
+        assert.ok(crossing.glyphPixelCount > 8);
+        assert.ok(crossing.bounds.left >= crossingLine.bounds.left && crossing.bounds.right <= crossingLine.bounds.right);
+        assert.ok(crossing.bounds.top >= crossingLine.bounds.top && crossing.bounds.bottom <= crossingLine.bounds.bottom);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

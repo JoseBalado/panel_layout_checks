@@ -18,6 +18,9 @@ function describeElement(element) {
     if (element.type === 'text') {
         return `text ${inlineCode(element.text)}`;
     }
+    if (element.type === 'line') {
+        return `CSS line ${inlineCode(element.name)}`;
+    }
     if (element.source) {
         return `image ${inlineCode(path.basename(element.source))}`;
     }
@@ -29,7 +32,7 @@ function describeOverflowContacts({ touchedElementIds, hiddenByElementIds = [] }
         return '';
     }
     if (touchedElementIds.length === 0 && hiddenByElementIds.length === 0) {
-        // CSS borders and backgrounds are not inspected, so this does not mean the area is empty.
+        // Overflow contacts skip CSS borders and backgrounds, so this does not mean the area is empty.
         return ' and reaches no other text or image';
     }
     const describe = (ids) => ids.map((id) => describeElement(elementsById.get(id))).join(' and ');
@@ -64,6 +67,11 @@ export function renderLanguageFindings(report) {
                 ? ` (${finding.orderKnown === false ? 'paint order unknown, ' : ''}${finding.contrastingPixelCount} visible of ${finding.pixelCount} overlapping pixels)`
                 : '';
             const inspection = finding.pixelInspection === 'unavailable' ? ' (pixel inspection unavailable)' : '';
+            const line = elementsById.get(finding.elementIds[1]);
+            const lineContact =
+                finding.type === 'text-line-intersection'
+                    ? ` (${finding.glyphPixelCount} visible glyph pixels on the ${line ? `${formatSpan(line.bounds)} ${line.kind} ` : ''}line)`
+                    : '';
             const overflow =
                 finding.type === 'text-overflow'
                     ? ` (text ink ${formatSpan(finding.inkBounds)} extends ${finding.overflowDistance} px beyond its ${formatSpan(finding.boxBounds)} box${describeOverflowContacts(
@@ -79,7 +87,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}${imageOverlap}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}`);
         }
     }
 

@@ -138,15 +138,17 @@ export function measureLayout(options = {}) {
     }
 
     // An opaque image painted above the touched image and below the text, such as a soft button, hides the contact.
-    function isHiddenBetween(image, textElement, x, y) {
+    // For a CSS line, an opaque background between line and text, such as a popup panel, hides it too.
+    function isHiddenBetween(image, textElement, x, y, { opaqueBackgrounds = false } = {}) {
         const stack = document.elementsFromPoint(x, y);
         const covers = stack
             .slice(0, Math.max(stack.indexOf(image), 0))
             .filter(
                 (candidate) =>
-                    candidate instanceof HTMLImageElement &&
-                    isFullyOpaque(candidate) &&
-                    readImageAlpha(candidate, x, y) >= hidingAlphaThreshold
+                    (candidate instanceof HTMLImageElement &&
+                        isFullyOpaque(candidate) &&
+                        readImageAlpha(candidate, x, y) >= hidingAlphaThreshold) ||
+                    (opaqueBackgrounds && paintsOpaqueBackground(candidate))
             );
         if (covers.length === 0) {
             return false;
@@ -384,6 +386,34 @@ export function measureLayout(options = {}) {
             rectangle.left - imageBounds.left,
             inkTop + metrics.actualBoundingBoxAscent - imageBounds.top
         );
+        return context.getImageData(0, 0, width, height).data;
+    }
+
+    // Wrapped text is rasterized line by line, each line at its own line box.
+    function renderTextLinePixels(element, origin, width, height) {
+        if (textRectangles(element).length === 1) {
+            return renderTextPixels(element, origin, width, height);
+        }
+        const style = globalThis.getComputedStyle(element);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        context.letterSpacing = style.letterSpacing;
+        context.wordSpacing = style.wordSpacing;
+        context.fillStyle = '#000';
+        for (const { rect, text } of textLines(element)) {
+            const lineText = transformedText(text.trim(), style);
+            const metrics = context.measureText(lineText);
+            if (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent > 0) {
+                context.fillText(
+                    lineText,
+                    rect.left - origin.left,
+                    inkTopIn(rect, metrics) + metrics.actualBoundingBoxAscent - origin.top
+                );
+            }
+        }
         return context.getImageData(0, 0, width, height).data;
     }
 
@@ -899,15 +929,16 @@ export function measureLayout(options = {}) {
         });
     }
 
-    // Experiment: thin opaque CSS-painted lines (backgrounds and borders) and text glyph ink drawn on them.
-    function surveyCssLines() {
-        const isOpaqueColor = (color) => {
-            const [, , , alpha = 1] = (color.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
-            return alpha >= 1;
-        };
+    function isOpaqueColor(color) {
+        const [, , , alpha = 1] = (color.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+        return alpha >= 1;
+    }
+
+    // Thin opaque CSS-painted lines: a background or border 1 to 12 px thick and at least 30 px long, such as a panel divider.
+    function findCssLines() {
         const lines = [];
         for (const element of document.querySelectorAll('body *')) {
-            if (element instanceof HTMLImageElement || element.closest('svg') || !isVisible(element) || !isFullyOpaque(element)) {
+            if (element instanceof HTMLImageElement || element.closest('svg')) {
                 continue;
             }
             const style = globalThis.getComputedStyle(element);
@@ -930,52 +961,93 @@ export function measureLayout(options = {}) {
                     candidates.push({ kind: `border-${side.toLowerCase()}`, color, rect });
                 }
             }
-            for (const { kind, color, rect } of candidates) {
-                const width = rect.right - rect.left;
-                const height = rect.bottom - rect.top;
-                if (Math.min(width, height) >= 1 && Math.min(width, height) <= 12 && Math.max(width, height) >= 30) {
-                    lines.push({
-                        element,
-                        kind,
-                        color,
-                        locator: createLocator(element),
-                        bounds: boundsOf({ x: rect.left, y: rect.top, width, height, ...rect }),
-                    });
-                }
+            const thinCandidates = candidates.filter(({ rect }) => {
+                const thickness = Math.min(rect.right - rect.left, rect.bottom - rect.top);
+                const length = Math.max(rect.right - rect.left, rect.bottom - rect.top);
+                return thickness >= 1 && thickness <= 12 && length >= 30;
+            });
+            if (thinCandidates.length === 0 || !isVisible(element) || !isFullyOpaque(element)) {
+                continue;
+            }
+            for (const { kind, color, rect } of thinCandidates) {
+                lines.push({
+                    element,
+                    id: `line-${lines.length + 1}`,
+                    type: 'line',
+                    kind,
+                    name: element.localName + [...element.classList].map((name) => `.${name}`).join(''),
+                    color,
+                    locator: createLocator(element),
+                    bounds: boundsOf({ x: rect.left, y: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top, ...rect }),
+                });
             }
         }
-        const contacts = [];
-        for (const text of textElements) {
-            const textElement = document.querySelector(text.locator);
-            for (const line of lines) {
-                if (line.element.contains(textElement) || textElement.contains(line.element)) {
+        return lines;
+    }
+
+    // Counts glyph pixels drawn on the line where neither an opaque cover over the text nor one between line and text hides them.
+    function inspectLineGlyphPixels(line, textElement) {
+        const width = Math.max(1, Math.ceil(line.bounds.width));
+        const height = Math.max(1, Math.ceil(line.bounds.height));
+        const textPixels = renderTextLinePixels(textElement, line.bounds, width, height);
+        if (!textPixels) {
+            return { glyphPixelCount: 0 };
+        }
+        let glyphPixelCount = 0;
+        let left = Infinity;
+        let top = Infinity;
+        let right = -Infinity;
+        let bottom = -Infinity;
+        for (let row = 0; row < height; row += 1) {
+            for (let column = 0; column < width; column += 1) {
+                if (textPixels[(row * width + column) * 4 + 3] === 0) {
                     continue;
                 }
-                const overlap = intersection(text.inkBounds, line.bounds);
-                if (!overlap) {
+                const x = line.bounds.left + column + 0.5;
+                const y = line.bounds.top + row + 0.5;
+                if (
+                    isCoveredAt(textElement, x, y) ||
+                    isHiddenBetween(line.element, textElement, x, y, { opaqueBackgrounds: true })
+                ) {
                     continue;
                 }
-                const width = Math.max(1, Math.ceil(line.bounds.width));
-                const height = Math.max(1, Math.ceil(line.bounds.height));
-                const textPixels = renderTextPixels(textElement, line.bounds, width, height);
-                let glyphPixelCount;
-                if (textPixels) {
-                    glyphPixelCount = 0;
-                    for (let index = 3; index < textPixels.length; index += 4) {
-                        if (textPixels[index] > 0) {
-                            glyphPixelCount += 1;
-                        }
-                    }
-                }
-                contacts.push({ textId: text.id, text: text.text, line: line.locator, kind: line.kind, overlap, glyphPixelCount });
+                glyphPixelCount += 1;
+                left = Math.min(left, x - 0.5);
+                top = Math.min(top, y - 0.5);
+                right = Math.max(right, x + 0.5);
+                bottom = Math.max(bottom, y + 0.5);
             }
         }
-        return { lines: lines.map(({ element, ...line }) => line), contacts };
+        return {
+            glyphPixelCount,
+            ...(glyphPixelCount > 0 && {
+                bounds: boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left }),
+            }),
+        };
+    }
+
+    const lineElements = findCssLines();
+    for (const text of textElements) {
+        const textElement = document.querySelector(text.locator);
+        for (const line of lineElements) {
+            if (line.element.contains(textElement) || textElement.contains(line.element) || !intersection(text.inkBounds, line.bounds)) {
+                continue;
+            }
+            const inspection = inspectLineGlyphPixels(line, textElement);
+            if (inspection.glyphPixelCount > paintedPixelTolerance) {
+                findings.push({
+                    id: `finding-${findings.length + 1}`,
+                    type: 'text-line-intersection',
+                    elementIds: [text.id, line.id],
+                    bounds: inspection.bounds,
+                    glyphPixelCount: inspection.glyphPixelCount,
+                });
+            }
+        }
     }
 
     return {
-        elements: [...textElements, ...iconElements, ...coverElements],
-        ...(options.surveyCssLines && { cssLineSurvey: surveyCssLines() }),
+        elements: [...textElements, ...iconElements, ...coverElements, ...lineElements.map(({ element, ...line }) => line)],
         findings,
         ignoredFindings,
     };

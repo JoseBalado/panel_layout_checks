@@ -157,6 +157,29 @@ test('names the front and back image of an image overlap', () => {
     assert.match(markdown, /Ignored by rule: 1 `allowed-image-pair`\./);
 });
 
+test('names the CSS line that text is drawn on', () => {
+    const report = createReport('bg', [
+        {
+            type: 'text-line-intersection',
+            elementIds: ['text-1', 'line-1'],
+            glyphPixelCount: 166,
+        },
+    ]);
+    report.elements.push({
+        id: 'line-1',
+        type: 'line',
+        kind: 'background',
+        name: 'div.panel-divider',
+        bounds: { left: 508, top: 108, right: 516, bottom: 556 },
+    });
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(
+        markdown,
+        /- `text-line-intersection`: text `Available` and CSS line `div\.panel-divider` \(166 visible glyph pixels on the 8 x 448 px background line\)\n/
+    );
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [

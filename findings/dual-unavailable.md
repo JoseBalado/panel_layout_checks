@@ -105,11 +105,13 @@ Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 <!-- language:bg:start -->
 ## `bg`
 
-No automatic findings.
+**1 automatic finding**
+
+- `text-line-intersection`: text `Сервизно обслужване` and CSS line `div.panel-divider` (166 visible glyph pixels on the 8 x 448 px background line)
 
 Ignored by rule: 1 `minor-overflow`, 3 `allowed-image-pair`.
 
-[JSON report](../output/reports/dual-unavailable-bg.json) | [Screenshot](../output/screenshots/dual-unavailable-bg.png)
+[JSON report](../output/reports/dual-unavailable-bg.json) | [Annotated screenshot](../output/screenshots/dual-unavailable-bg-annotated.png)
 <!-- language:bg:end -->
 
 <!-- language:lt:start -->
