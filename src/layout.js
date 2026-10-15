@@ -347,6 +347,45 @@ export function measureLayout(options = {}) {
         });
     }
 
+    // The box an element's content is painted in: its own padding box and those of ancestors that clip it with `overflow`.
+    // Undefined when no element clips it. Absolutely and fixed positioned elements escape ancestors outside their containing block.
+    function clipRectOf(element) {
+        let { left, top, right, bottom } = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+        let clipped = false;
+        let escaping = 'none';
+        for (let current = element; current && current !== document.body && current !== document.documentElement; current = current.parentElement) {
+            const style = globalThis.getComputedStyle(current);
+            if (current !== element) {
+                const containsFixed = style.transform !== 'none' || style.filter !== 'none' || /paint|layout|strict|content/.test(style.contain);
+                const containsAbsolute = style.position !== 'static' || containsFixed;
+                if ((escaping === 'absolute' && !containsAbsolute) || (escaping === 'fixed' && !containsFixed)) {
+                    continue;
+                }
+                escaping = 'none';
+            }
+            const box = paddingBoxOf(current);
+            if (style.overflowX !== 'visible') {
+                [left, right, clipped] = [Math.max(left, box.left), Math.min(right, box.right), true];
+            }
+            if (style.overflowY !== 'visible') {
+                [top, bottom, clipped] = [Math.max(top, box.top), Math.min(bottom, box.bottom), true];
+            }
+            if (style.position === 'absolute' || style.position === 'fixed') {
+                escaping = style.position;
+            }
+        }
+        if (!clipped) {
+            return undefined;
+        }
+        [left, top] = [Math.max(left, 0), Math.max(top, 0)];
+        [right, bottom] = [Math.min(right, globalThis.innerWidth), Math.min(bottom, globalThis.innerHeight)];
+        return boundsOf({ x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top), top, right, bottom, left });
+    }
+
+    function visibleInkOf(text) {
+        return text.clipBounds ? intersection(text.inkBounds, text.clipBounds) : text.inkBounds;
+    }
+
     function contains(first, second) {
         return (
             first.left <= second.left &&
@@ -535,6 +574,7 @@ export function measureLayout(options = {}) {
         .map((element, index) => {
             const style = globalThis.getComputedStyle(element);
             const bounds = textBounds(element);
+            const clipBounds = clipRectOf(element);
             return {
                 id: `text-${index + 1}`,
                 type: 'text',
@@ -543,6 +583,7 @@ export function measureLayout(options = {}) {
                 bounds,
                 inkBounds: bounds && textInkBounds(element, bounds),
                 boxBounds: paddingBoxOf(element),
+                ...(clipBounds && { clipBounds }),
                 clientSize: { width: element.clientWidth, height: element.clientHeight },
                 scrollSize: { width: element.scrollWidth, height: element.scrollHeight },
                 overflow: { x: style.overflowX, y: style.overflowY },
@@ -622,15 +663,20 @@ export function measureLayout(options = {}) {
         ].filter((region) => region.right > region.left && region.bottom > region.top);
     }
 
-    function overflowContacts(text, regions) {
+    function overflowContacts(text, overflowingRegions) {
         const textElement = document.querySelector(text.locator);
         const related = (other) =>
             other === textElement || other?.contains(textElement) || textElement?.contains(other);
+        const regions = text.clipBounds
+            ? overflowingRegions.map((region) => intersection(region, text.clipBounds)).filter(Boolean)
+            : overflowingRegions;
         const contacts = [];
         for (const other of textElements) {
+            const otherInk = visibleInkOf(other);
             if (
+                otherInk &&
                 !related(document.querySelector(other.locator)) &&
-                regions.some((region) => intersection(region, other.inkBounds))
+                regions.some((region) => intersection(region, otherInk))
             ) {
                 contacts.push(other.id);
             }
@@ -783,9 +829,11 @@ export function measureLayout(options = {}) {
             ) {
                 continue;
             }
-            const insideImageBox = contains(icon.bounds, text.bounds);
+            const visibleBounds = text.clipBounds ? intersection(text.bounds, text.clipBounds) : text.bounds;
+            const insideImageBox = Boolean(visibleBounds) && contains(icon.bounds, visibleBounds);
 
-            const overlap = intersection(text.inkBounds, icon.bounds);
+            const visibleInk = visibleInkOf(text);
+            const overlap = visibleInk && intersection(visibleInk, icon.bounds);
             if (!overlap) {
                 continue;
             }
@@ -986,7 +1034,8 @@ export function measureLayout(options = {}) {
     }
 
     // Counts glyph pixels drawn on the line where neither an opaque cover over the text nor one between line and text hides them.
-    function inspectLineGlyphPixels(line, textElement) {
+    // Glyphs outside the text's clip box are never painted.
+    function inspectLineGlyphPixels(line, textElement, clipBounds) {
         const width = Math.max(1, Math.ceil(line.bounds.width));
         const height = Math.max(1, Math.ceil(line.bounds.height));
         const textPixels = renderTextLinePixels(textElement, line.bounds, width, height);
@@ -1006,6 +1055,7 @@ export function measureLayout(options = {}) {
                 const x = line.bounds.left + column + 0.5;
                 const y = line.bounds.top + row + 0.5;
                 if (
+                    (clipBounds && (x < clipBounds.left || x > clipBounds.right || y < clipBounds.top || y > clipBounds.bottom)) ||
                     isCoveredAt(textElement, x, y) ||
                     isHiddenBetween(line.element, textElement, x, y, { opaqueBackgrounds: true })
                 ) {
@@ -1030,10 +1080,11 @@ export function measureLayout(options = {}) {
     for (const text of textElements) {
         const textElement = document.querySelector(text.locator);
         for (const line of lineElements) {
-            if (line.element.contains(textElement) || textElement.contains(line.element) || !intersection(text.inkBounds, line.bounds)) {
+            const visibleInk = visibleInkOf(text);
+            if (line.element.contains(textElement) || textElement.contains(line.element) || !visibleInk || !intersection(visibleInk, line.bounds)) {
                 continue;
             }
-            const inspection = inspectLineGlyphPixels(line, textElement);
+            const inspection = inspectLineGlyphPixels(line, textElement, text.clipBounds);
             if (inspection.glyphPixelCount > paintedPixelTolerance) {
                 findings.push({
                     id: `finding-${findings.length + 1}`,

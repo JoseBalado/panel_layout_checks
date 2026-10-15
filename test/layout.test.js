@@ -373,6 +373,15 @@ test('reports visible glyph pixels on a thin CSS line', async () => {
                 #bordered { left: 60px; top: 260px; width: 200px; border-bottom: 2px solid #000; }
                 #underline-crossing { left: 60px; top: 330px; width: 200px; height: 2px; background: #000; }
                 #underline-text { left: 80px; top: 310px; }
+                #clipped-line, #escape-line { left: 520px; }
+                #clipped-line { top: 10px; }
+                #clipped { left: 480px; top: 25px; width: 36px; overflow: hidden; }
+                #escape-parent { position: static; width: 36px; height: 60px; overflow: hidden; }
+                #escape-line { top: 90px; }
+                #escaping { left: 480px; top: 105px; }
+                #parent-line { left: 520px; top: 165px; }
+                #clip-parent { left: 480px; top: 170px; width: 36px; height: 40px; overflow: hidden; }
+                #clip-child { position: static; }
             </style>
             <div id="crossing-line" class="divider"></div>
             <div id="crossing">Maintenance</div>
@@ -389,6 +398,12 @@ test('reports visible glyph pixels on a thin CSS line', async () => {
             <div id="bordered">Bordered label</div>
             <div id="underline-crossing"></div>
             <div id="underline-text">Glyph</div>
+            <div id="clipped-line" class="divider"></div>
+            <div id="clipped">Maintenance</div>
+            <div id="escape-line" class="divider"></div>
+            <div id="escape-parent"><div id="escaping">Maintenance</div></div>
+            <div id="parent-line" class="divider"></div>
+            <div id="clip-parent"><div id="clip-child">Maintenance</div></div>
         `);
 
         const report = await page.evaluate(measureLayout);
@@ -400,6 +415,7 @@ test('reports visible glyph pixels on a thin CSS line', async () => {
             ['#crossing', '#crossing-line'],
             ['#wrapped', '#wrapped-line'],
             ['#underline-text', '#underline-crossing'],
+            ['#escaping', '#escape-line'],
         ]);
         assert.deepEqual(
             report.elements.filter(({ type }) => type === 'line').map(({ locator, kind }) => `${locator} ${kind}`),
@@ -410,8 +426,15 @@ test('reports visible glyph pixels on a thin CSS line', async () => {
                 '#popup-line background',
                 '#bordered border-bottom',
                 '#underline-crossing background',
+                '#clipped-line background',
+                '#escape-line background',
+                '#parent-line background',
             ]
         );
+        const clipBoundsOf = (locator) => report.elements.find((element) => element.locator === locator).clipBounds;
+        assert.equal(clipBoundsOf('#clipped').right, 516);
+        assert.equal(clipBoundsOf('#clip-child').right, 516);
+        assert.equal(clipBoundsOf('#escaping'), undefined);
         const [crossing] = lineFindings;
         const crossingLine = elementsById.get(crossing.elementIds[1]);
         assert.equal(crossingLine.name, 'div.divider');
@@ -699,6 +722,62 @@ test('reports text inside an image box only when it lies on image pixels of its 
         assert.deepEqual(intersections[0].elementIds.map(locatorOf), ['#unreadable', '#unreadable-image']);
         assert.equal(intersections[0].unreadableOnImage, true);
         assert.equal(intersections[0].imagePixelEvidence.textColorPixelCount > 8, true);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('ignores image contacts outside the text clip box', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        const [card, black] = await page.evaluate(() =>
+            [
+                [200, 120, (context) => context.fillRect(182, 30, 16, 50)],
+                [2, 2, (context) => context.fillRect(0, 0, 2, 2)],
+            ].map(([width, height, draw]) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext('2d');
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, width, height);
+                context.fillStyle = '#000';
+                draw(context);
+                return canvas.toDataURL();
+            })
+        );
+        await page.setContent(`
+            <style>
+                div { position: absolute; z-index: 5; color: #000; font: 20px/24px monospace; white-space: nowrap; }
+                img { position: absolute; width: 40px; height: 30px; }
+                #clipped { left: 10px; top: 20px; width: 100px; overflow: hidden; text-overflow: ellipsis; }
+                #clipped-image { left: 130px; top: 20px; }
+                #parent { left: 10px; top: 80px; width: 100px; height: 30px; overflow: hidden; }
+                #child { position: static; }
+                #parent-image { left: 130px; top: 80px; }
+                #label-image { left: 300px; top: 20px; width: 200px; height: 120px; }
+                #label { left: 320px; top: 60px; width: 160px; overflow: hidden; text-overflow: ellipsis; }
+                #open { left: 10px; top: 140px; }
+                #open-image { left: 130px; top: 140px; }
+            </style>
+            <img id="clipped-image" src="${black}">
+            <img id="parent-image" src="${black}">
+            <img id="label-image" src="${card}">
+            <img id="open-image" src="${black}">
+            <div id="clipped">Bank card holder</div>
+            <div id="parent"><div id="child">Bank card holder</div></div>
+            <div id="label">Bank card holder name</div>
+            <div id="open">Bank card holder</div>
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const intersections = report.findings.filter(({ type }) => type === 'text-icon-intersection');
+
+        assert.deepEqual(intersections.map(({ elementIds }) => elementIds.map(locatorOf)), [['#open', '#open-image']]);
     } finally {
         await browser.close();
     }

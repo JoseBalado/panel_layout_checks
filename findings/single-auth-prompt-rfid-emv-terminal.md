@@ -101,11 +101,10 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 <!-- language:ru:start -->
 ## `ru`
 
-**3 automatic findings**
+**2 automatic findings**
 
 - `text-clipping`: text `Банковская карта`
 - `text-overflow`: text `Удержание авторизации` (text ink 176 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_rfid_tag_bank_card.png`)
-- `text-icon-intersection`: text `Банковская карта` and image `image_auth_rfid_tag_bank_card.png` (visible image contact: 1001 painted pixels, max alpha 255/255)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
