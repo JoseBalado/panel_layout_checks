@@ -69,7 +69,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Carte bancaire`
+- `text-clipping`: text `Carte bancaire` (truncated with an ellipsis)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
@@ -81,7 +81,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Tarjeta del banco`
+- `text-clipping`: text `Tarjeta del banco` (truncated with an ellipsis)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
@@ -103,7 +103,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **2 automatic findings**
 
-- `text-clipping`: text `Банковская карта`
+- `text-clipping`: text `Банковская карта` (truncated with an ellipsis)
 - `text-overflow`: text `Удержание авторизации` (text ink 176 x 52 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
@@ -138,7 +138,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **2 automatic findings**
 
-- `text-clipping`: text `Karta płatnicza`
+- `text-clipping`: text `Karta płatnicza` (truncated with an ellipsis)
 - `text-overflow`: text `Autoryzacja wstrzymana` (text ink 154 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
@@ -197,7 +197,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Targeta bancària`
+- `text-clipping`: text `Targeta bancària` (truncated with an ellipsis)
 
 Ignored by rule: 2 `allowed-image-pair`.
 
@@ -219,7 +219,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Platobná karta`
+- `text-clipping`: text `Platobná karta` (truncated with an ellipsis)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
@@ -253,7 +253,7 @@ Ignored by rule: 2 `allowed-image-pair`.
 
 **2 automatic findings**
 
-- `text-clipping`: text `Bančna kartica`
+- `text-clipping`: text `Bančna kartica` (truncated with an ellipsis)
 - `text-overflow`: text `Zadržanje avtorizacije` (text ink 145 x 53 px extends 1.5 px beyond its 260 x 55 px box and reaches image `image_auth_bank_card.png`)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
@@ -266,7 +266,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Bankovna kartica`
+- `text-clipping`: text `Bankovna kartica` (truncated with an ellipsis)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
@@ -278,7 +278,7 @@ Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 
 **1 automatic finding**
 
-- `text-clipping`: text `Bankovní karta`
+- `text-clipping`: text `Bankovní karta` (truncated with an ellipsis)
 
 Ignored by rule: 1 `minor-overflow`, 2 `allowed-image-pair`.
 

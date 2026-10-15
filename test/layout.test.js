@@ -488,6 +488,49 @@ test('measures clipping and suspicious text/icon intersections without hidden or
     }
 });
 
+test('marks clipped text truncated with an ellipsis, even by a fraction of a pixel', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                div { position: absolute; left: 10px; font: 20px monospace; white-space: nowrap; overflow: hidden; }
+                .ellipsis { text-overflow: ellipsis; }
+                #truncated { top: 10px; width: 60px; }
+                #clipped { top: 50px; width: 60px; }
+                #fits { top: 90px; width: 200px; }
+                #subpixel { top: 130px; }
+            </style>
+            <div id="truncated" class="ellipsis">Bank card</div>
+            <div id="clipped">Bank card</div>
+            <div id="fits" class="ellipsis">Bank card</div>
+            <div id="subpixel" class="ellipsis">Bank card</div>
+        `);
+        await page.evaluate(() => {
+            const subpixel = document.querySelector('#subpixel');
+            const range = document.createRange();
+            range.selectNodeContents(subpixel);
+            subpixel.style.width = `${range.getBoundingClientRect().width - 0.6}px`;
+        });
+
+        const report = await page.evaluate(measureLayout);
+        const locatorOf = (id) => report.elements.find((element) => element.id === id).locator;
+        const clippings = Object.fromEntries(
+            report.findings
+                .filter(({ type }) => type === 'text-clipping')
+                .map((finding) => [locatorOf(finding.elementIds[0]), finding])
+        );
+
+        assert.deepEqual(Object.keys(clippings).sort(), ['#clipped', '#subpixel', '#truncated']);
+        assert.equal(clippings['#truncated'].ellipsis, true);
+        assert.equal(clippings['#subpixel'].ellipsis, true);
+        assert.equal(clippings['#clipped'].ellipsis, undefined);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('reports wrapped text that visibly overflows a fixed-height box', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

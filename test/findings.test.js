@@ -37,6 +37,17 @@ test('renders factual finding details from referenced report elements', () => {
     assert.match(markdown, /single-ready-hu-annotated\.png/);
 });
 
+test('labels clipping truncated with an ellipsis', () => {
+    const markdown = renderLanguageFindings(
+        createReport('ru', [
+            { type: 'text-clipping', elementIds: ['text-1'], horizontal: true, vertical: false, ellipsis: true },
+            { type: 'text-clipping', elementIds: ['text-1'], horizontal: true, vertical: false },
+        ])
+    );
+
+    assert.match(markdown, /- `text-clipping`: text `Available` \(truncated with an ellipsis\)\n- `text-clipping`: text `Available`\n/);
+});
+
 test('renders overflowing content and box sizes', () => {
     const markdown = renderLanguageFindings(
         createReport('hu', [

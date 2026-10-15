@@ -79,6 +79,7 @@ export function renderLanguageFindings(report) {
                           elementsById
                       )})`
                     : '';
+            const truncation = finding.type === 'text-clipping' && finding.ellipsis ? ' (truncated with an ellipsis)' : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence
                 ? ''
@@ -87,7 +88,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}`);
         }
     }
 

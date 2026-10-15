@@ -575,6 +575,18 @@ export function measureLayout(options = {}) {
             const style = globalThis.getComputedStyle(element);
             const bounds = textBounds(element);
             const clipBounds = clipRectOf(element);
+            // Chrome draws `...` as soon as the text is wider than the content box, even by a fraction of a pixel;
+            // clientWidth is rounded, so the exact width comes from the border box.
+            const contentWidth =
+                element.getBoundingClientRect().width -
+                ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'].reduce(
+                    (sum, property) => sum + parseFloat(style[property]),
+                    0
+                );
+            const ellipsis =
+                style.textOverflow === 'ellipsis' &&
+                style.overflowX !== 'visible' &&
+                bounds?.width > contentWidth + 1 / 32;
             return {
                 id: `text-${index + 1}`,
                 type: 'text',
@@ -587,6 +599,7 @@ export function measureLayout(options = {}) {
                 clientSize: { width: element.clientWidth, height: element.clientHeight },
                 scrollSize: { width: element.scrollWidth, height: element.scrollHeight },
                 overflow: { x: style.overflowX, y: style.overflowY },
+                ...(ellipsis && { ellipsis: true }),
                 typography: {
                     fontFamily: style.fontFamily,
                     fontSize: style.fontSize,
@@ -630,7 +643,9 @@ export function measureLayout(options = {}) {
     }
 
     for (const text of textElements) {
+        const ellipsis = text.ellipsis === true;
         const horizontal =
+            ellipsis ||
             text.bounds.left < 0 ||
             text.bounds.right > globalThis.innerWidth ||
             (text.overflow.x !== 'visible' && text.scrollSize.width > text.clientSize.width + overflowTolerance);
@@ -650,6 +665,7 @@ export function measureLayout(options = {}) {
                 bounds: text.bounds,
                 horizontal,
                 vertical,
+                ...(ellipsis && { ellipsis: true }),
             });
         }
     }
