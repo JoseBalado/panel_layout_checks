@@ -45,6 +45,71 @@ test('publishes the station config without operator playlist content and with ex
     }
 });
 
+test('filters single ready to the recorded connector 2 with explicit station metadata', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-ready');
+    const publications = await createScenarioPublications({ language: 'hu', repositoryRoot, scenario });
+
+    const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+    const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const states = statePublications.map(({ message }) => JSON.parse(message));
+    const [{ session, settings }] = states;
+
+    assert.deepEqual(
+        structure.outputs.map(({ symbol, connectors }) => [
+            symbol,
+            connectors.map(({ satellite, connector, type }) => [satellite, connector, type]),
+        ]),
+        [['output_S1_C2', [[1, 2, 'ccs']]]]
+    );
+    assert.deepEqual(structure.static_routing.data, [{ from: ['pmc_1B'], to: 'output_S1_C2' }]);
+    assert.deepEqual(statePublications.map(({ topic }) => topic), ['kempower/panel/state/1/2']);
+    assert.deepEqual(
+        {
+            connectorId: session.connectorId,
+            satelliteId: session.satelliteId,
+            available: session.available,
+            disabled: session.disabled,
+            hwFailure: session.hwFailure,
+            active: session.session.active,
+            plugType: session.plugType,
+            plugTypeDetail: session.plugTypeDetail,
+            maxPowerkW: session.maxPowerkW,
+            maxPowerkWPresent: session.maxPowerkWPresent,
+        },
+        {
+            connectorId: 2,
+            satelliteId: 1,
+            available: true,
+            disabled: false,
+            hwFailure: false,
+            active: false,
+            plugType: 'CCS',
+            plugTypeDetail: 'CCS2',
+            maxPowerkW: 40,
+            maxPowerkWPresent: 40,
+        }
+    );
+    assert.deepEqual(
+        {
+            Number: settings.DisplayMessageCtrlr.Number,
+            MaxPowerDisplay: settings.DisplayMessageCtrlr.MaxPowerDisplay,
+            SupplementaryNote: settings.DisplayMessageCtrlr.SupplementaryNote,
+        },
+        { Number: '2', MaxPowerDisplay: '40', SupplementaryNote: '40 kW' }
+    );
+    assert.equal(settings.DisplayCtrlr.DefaultUiLanguage, 'hu');
+    assert.equal(settings.DisplayCtrlr.MobileQrCodeEnabled, false);
+    assert.equal(settings.DisplayCtrlr.ShowPlugTypeIcon, true);
+    assert.equal(settings.AuthCtrlr.Enabled, false);
+    assert.equal(settings.AuthCtrlr.AllowedAuthenticationMethods, '');
+    assert.deepEqual(
+        JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/DisplayCtrlr').message),
+        settings.DisplayCtrlr
+    );
+    assert.equal(publications.find(({ topic }) => topic === 'kempower/config/productcode').message, 'T500P40C5CS');
+});
+
 test('normalizes dual ready into two current CCS connector publications', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'dual-ready');

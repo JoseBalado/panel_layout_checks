@@ -87,7 +87,7 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 
 | State or surface | Known control path | Current classification | Next evidence needed |
 | --- | --- | --- | --- |
-| Single ready | One connector in system structure plus a ready connector state | Directly reproducible and reviewed in 25 languages | Add publication tests for structure filtering and explicit metadata |
+| Single ready | One connector in system structure plus a ready connector state | Directly reproducible and reviewed in 25 languages; publication test covers structure filtering, routing, and explicit metadata; matched the local single stack on 2026-10-02 | None |
 | Dual ready | Two connectors in system structure plus two ready states | Directly reproducible from `dual_ready.json`; rendered in 25 languages; matched the local dual stack on 2026-10-05 | None |
 | Triple ready | Three connectors in system structure plus three ready states | Directly reproducible from `triple_ready.json`; rendered in 25 languages | Review current layout candidates and compare with an equivalent triple full-stack configuration when available |
 | Single charging | One connector in system structure plus a charging state | Directly reproducible; current detector rendered all 25 languages | Add publication tests and retain the current findings inventory |
