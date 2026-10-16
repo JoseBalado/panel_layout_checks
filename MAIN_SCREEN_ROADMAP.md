@@ -1245,6 +1245,82 @@ Apply these rules to every scenario:
 
 For `dual-ready`, the implemented normalization follows the current dual-charging baseline: two CCS2 connectors, connector 1 unnamed, connector 2 named `2`, both at `40 kW`, and product code `T500P40CC5CS`. The source states are genuine recorded ready states. The local dual stack (`start_all_apps_dual_2.0.sh`) runs the same two-CCS2 topology; on 2026-10-05 the synthetic and full-stack captures had identical pixels in `en` and `hu`.
 
+## Findings inventory (Q13, 2026-10-16)
+
+Every reported detector finding in `findings/*.md` (635 in 36 scenarios, 876 captures) and every manual finding in this roadmap, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+
+| Verdict | Meaning | Detector findings |
+| --- | --- | --- |
+| Real, text hidden or unreadable | The driver loses information | 283 |
+| Real, truncated or clipped | Text is cut by its box or the screen edge | 68 |
+| Real, visible collision | Text or image runs into another element, still readable | 34 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 185 |
+| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 57 |
+| Stress fixture | `reference-charging` only, outside the 25-language baseline | 8 |
+| Total | | 635 |
+
+### Detector findings
+
+| # | Finding | Scenarios | Languages | Count | Found by | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | All 25 | 250 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
+| D2 | `InvalidAuth` `(detail)` line drawn black on the black square of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `bg` `ca` `es` `hr` `is` `lb` `lt` `pl` `ro` `ru` `sl` | 22 | Detector (rule added in 5c) | Real, text unreadable |
+| D3 | Charging heading wraps below its 59 px slot into the power value and `icon_power.png`, partly hidden behind the icon; `hu` also touches the battery | `triple-charging` | `hu` `lb` `nl` `ru` | 9 | Detector | Real, text hidden |
+| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging` | `lt` | 1 | Detector | Real, text hidden |
+| D5 | Vehicle-limit text `galią` under the mobile QR SVG | `single-charging` | `lt` | 1 | Detector | Real, text hidden |
+| D6 | `Bank card` label truncated with an ellipsis (fixed 200 px) | 5 EMV prompts | `ca` `cs` `es` `fr` `hr` `pl` `ru` `sk` `sl` | 45 | Detector | Real, truncated |
+| D7 | `Bank card` label descenders clipped (fixed 30 px box) | 5 EMV prompts | `hu` `et` | 10 | Manual (Q5b review), detector since Q5c | Real, clipped |
+| D8 | `Maintenance` heading clipped at the middle column edge | `triple-unavailable-ac` | `bg` `ca` `da` `es` `it` `pl` `ru` | 7 | Detector | Real, clipped (`it` loses one letter) |
+| D9 | `Maintenance` heading clipped at the right screen edge | `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `bg` `ca` | 6 | Detector | Real, clipped |
+| D10 | `Maintenance` heading `С` drawn over the CSS divider | `dual-unavailable` | `bg` | 1 | Manual (Q10), detector since Q10b | Real, visible collision |
+| D11 | `ReadingTag` instruction wraps to 4 lines onto `notif_image_rfid.png` | `single-auth-reading-tag` | `es` `ca` | 4 (overflow + contact) | Detector | Real, visible collision |
+| D12 | `Maintenance underway` wraps to 2 lines; the second touches the wrench | `single-maintenance` | `hu` `lt` | 2 | Detector | Real, visible collision |
+| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging` | `hu` | 2 (contact + overflow) | Detector | Real, visible collision |
+| D14 | Animated RFID logo drawn over the card logos of `notif_image_user_bankcard.png` | `single-auth-to-stop-emv` | All 25 | 25 | Manual (2026-10-12), detector since Q5j | Real, panel bug (`.animation` has no `authMethod` condition) |
+| D15 | Hardware-failure reason wraps and overflows its fixed 25 px box into the empty margin | `triple-hw-failure-ccs-medium`, `-long` | All 25 | 50 | Detector | Real, cosmetic; the codes are untranslated (M2) |
+| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging` | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 9 | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
+| D17 | Progress bar's white band cuts off the plug cable end | `single-cable-detected`, `-ev-detected`, `-insulation-test`, `-preparing` | All 25 | 100 | Detector (Q5j) | Real, cosmetic |
+| D18 | `Available` label touches the `400v_side.png` badge, 0 to 2 px; `hr` on both sides where the right connector is ready | `triple-ready`, `triple-charging`, `triple-unavailable-ac`, `-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `no` `nl` `da` `hr` | 26 | Detector | Real, cosmetic; checked visually in Q13: the label fills the column, stays readable, and has no clearance left |
+| D19 | Hold text `Reservering av belopp` and translations: 1.5 px descender on opaque near-white card image | 5 EMV prompts | `se` `ru` `bg` `pl` `ro` `lb` `sl` | 35 | Detector | Not visible (user review 2026-10-12) |
+| D20 | Prompt heading overflow 4 px onto the light terminal image | `single-auth-prompt-rfid-emv`, `-rfid-emv-terminal` | `bg` | 2 | Detector | Not visible |
+| D21 | `InvalidAuth` heading descender on the white rim of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `ru` `lt` `pl` `lb` `sl` `hr` | 12 | Detector | Not visible |
+| D22 | `ReadingTag` descender on the white rim of `notif_image_rfid.png` | `single-auth-reading-tag` | `fr` `lb` `et` | 6 (overflow + contact) | Detector | Not visible (user review 2026-10-12) |
+| D23 | `Beschikbaar` low-opacity-only contact with `plug_transparent_ccs2.png`, alpha 1/255 | `triple-ready`, `triple-unavailable-ac` | `nl` | 2 | Detector | Not visible (checked visually in Q13): raster noise, retained conservatively by the detector |
+| D24 | Long connector name `Connector CCS or something` (clipping, overflow, `icon_limit_001_car.gif`, `icon_language.png`), demo label on `400v_middle.png`, plus D13 and D16 in Hungarian | `reference-charging` | `hu` | 8 | Detector | Stress fixture; the two baseline classes are already counted in D13 and D16 |
+
+Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
+
+### Manual findings
+
+| # | Finding | Where | Languages | Found by | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| M1 | `instructions.invalid_authentication_please_try_again` missing from `de.json` and `it.json`; English is shown | `InvalidAuth` overlay | `de` `it` | Manual (5c review), confirmed in the localization files | Real, translation gap |
+| M2 | Raw internal reason codes (`REMOTE`, `PARTIALLY_OK RUNTIME_PMC_ERROR`, ...) shown to drivers untranslated | Dual and triple unavailable, hardware failure, station maintenance | All | Manual (design review) | Design issue |
+| M3 | `Maintenance` label used for every reason, including `REMOTE` (operator set Inoperative) | Dual and triple unavailable | All | Manual (design review) | Design issue |
+| M4 | Operator customer image spans both sides and invites charging while one side is unavailable; its text is baked into the image | `dual-unavailable` with the operator playlist | All | Manual (design review) | Design issue; not in current captures, which publish no playlist |
+| M5 | Plug-type icon hidden on the unavailable side; only the grey tab identifies the connector | Dual and triple unavailable | All | Manual (design review) | Design issue |
+| M6 | `Maintenance` heading clipped at the screen edge when an operator customer image is shown | `dual-unavailable` with the operator playlist | `bg` `pl` `ca` | Detector before Q10, matched with the dual full stack 2026-10-05 | Real, clipped; same root cause as D10 (heading without width limit); not in current captures |
+| M7 | `showMiddleImage` in `triple-panel.component.ts` is always false, so the triple layout never shows the customer image | Triple layout | All | Manual (code review) | Panel bug, logic |
+| M8 | Authorization simple notifications (`AuthorizationReadingCard`, `AuthorizationNotEnabled`) are never rendered (`switchMap` with an async function) | Main screen | All | Manual (step 3 experiment) | Panel bug; blocks that coverage |
+| M9 | Near misses without a finding: `lt` and `hu` fill the triple middle column, `pl` ends 2 px before the right screen edge, `es` (492 px) and `nl` (482 px) are closest to the 512 px station-maintenance limit | Triple unavailable, `single-maintenance` | `lt` `hu` `pl` `es` `nl` | Manual (measurements) | Risk: a slightly longer translation would clip or wrap |
+
+D7, D10, and D14 were first found manually and are now reported by the detector; they are counted once, as detector findings.
+
+### Root causes
+
+The 18 real detector groups (D1 to D18) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
+
+| Cause | Findings |
+| --- | --- |
+| Fixed-size box with `overflow: visible` | D3, D4, D11, D15, D16 |
+| Fixed-size box with clipping or ellipsis | D6, D7 |
+| Heading without a width limit or shrink rule | D8, D9, D10, D12, M6, M9 |
+| Element placed over or near an image without clearance | D1, D5, D13, D17, D18 |
+| Contrast not checked for text on images | D2 |
+| Panel logic | D14, M7, M8 |
+| Translation and wording | M1, M2, M3 |
+| Product design | M4, M5 |
+
 ## Panel-ui layout patterns
 
 Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 600 screen, built to match design mockups, and it does not allow for translation length. It works for short strings; the longest languages (`lt`, `hu`, `bg`, `ca`, `pl`) reach its limits first.
@@ -1271,7 +1347,7 @@ The main gap is process rather than code:
 
 1. Keep `reference-charging` simulated because its reviewed Hungarian target includes the demo label and its offline QR behavior depends on simulation mode.
 2. Authorization and payment (priority 10) is complete. Station maintenance is done. Add the post-unplug receipt branch separately when representative receipt configuration is available.
-3. Review and classify the complete findings inventory (work queue Q13). The known `triple-ready` AC note/plug overlap stays in the inventory, but it does not take priority over completing coverage.
+3. Review and classify the complete findings inventory (work queue Q13). Done 2026-10-16, see "Findings inventory (Q13, 2026-10-16)".
 4. Compare `triple-ready` with an equivalent full-stack configuration when one is available. `dual-ready` was compared on 2026-10-05; the `single-ready` publication test was added on 2026-10-16 (Q12).
 5. Rerun every scenario in 25 languages without the operator playlist positions and with explicit tariff config (see "Pending: rerun every scenario without the operator playlist"). Done 2026-10-16 in work queue Q9 to Q11.
 
@@ -1279,7 +1355,7 @@ Popup work, including `ChargingDetails`, should wait until these primary screens
 
 ### Next-session starting point
 
-State on 2026-10-16: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). The "CSS line experiment" then showed the divider contact can be detected with no false positives on the 37 surveyed captures, and Q10b (2026-10-15) made it the `text-line-intersection` finding type: on the 37 captures only `dual-unavailable` `bg` changed, gaining the divider finding (see "Q10b results"). Q10c (2026-10-15) reran the dual and triple scenarios in all 25 languages: the 6 new divider findings in `triple-unavailable-ac` were false, because the detector ignored `overflow` clipping, so image, line, and overflow contacts now use the text's clip box (`clipBounds`); rerunning the 205 captures with contacts removed only the false `ru` bank-card contact in the three `rfid` plus `emv` prompts, 635 findings. On review the user pointed out that the contact had flagged a real problem, the ellipsis; `text-clipping` now names it (`truncated with an ellipsis`, 45 `Bank card` labels in the 5 EMV prompts) (see "Q10c results"). Q11 (2026-10-16) reran all 18 authorization scenarios in 25 languages, 450 captures: no findings file changed, so the rerun without the operator playlist is complete (see "Q11 results"). Q12 (2026-10-16) added the `single-ready` publication test for structure filtering, routing, and explicit metadata; 79 tests. Next: Q13, classify the complete findings inventory. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs, and Q5g and Q5h are optional. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. No local stack was running on 2026-10-16; any capture overwrites retained config, so wrap captures with `node src/fullstack.js backup` and `restore` if a stack runs again.
+State on 2026-10-16: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). The "CSS line experiment" then showed the divider contact can be detected with no false positives on the 37 surveyed captures, and Q10b (2026-10-15) made it the `text-line-intersection` finding type: on the 37 captures only `dual-unavailable` `bg` changed, gaining the divider finding (see "Q10b results"). Q10c (2026-10-15) reran the dual and triple scenarios in all 25 languages: the 6 new divider findings in `triple-unavailable-ac` were false, because the detector ignored `overflow` clipping, so image, line, and overflow contacts now use the text's clip box (`clipBounds`); rerunning the 205 captures with contacts removed only the false `ru` bank-card contact in the three `rfid` plus `emv` prompts, 635 findings. On review the user pointed out that the contact had flagged a real problem, the ellipsis; `text-clipping` now names it (`truncated with an ellipsis`, 45 `Bank card` labels in the 5 EMV prompts) (see "Q10c results"). Q11 (2026-10-16) reran all 18 authorization scenarios in 25 languages, 450 captures: no findings file changed, so the rerun without the operator playlist is complete (see "Q11 results"). Q12 (2026-10-16) added the `single-ready` publication test for structure filtering, routing, and explicit metadata; 79 tests. Q13 (2026-10-16) classified the complete inventory in "Findings inventory (Q13, 2026-10-16)": 635 detector findings in 24 groups (283 hidden or unreadable text, 68 truncated or clipped, 34 visible collisions, 185 cosmetic, 57 not visible, 8 stress fixture) and 9 manual findings; the 400 V badge contacts are cosmetic and the Dutch alpha-1 CCS2 contact is not visible. The work queue is complete. No next step is scheduled; candidates are the optional Q5g and Q5h, popup coverage (`ChargingDetails`, now that the primary screens have representative coverage), and handing the real findings to the panel-ui team. Blocked: the `triple-*` full-stack comparisons, the post-unplug receipt, and simple notifications. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. No local stack was running on 2026-10-16; any capture overwrites retained config, so wrap captures with `node src/fullstack.js backup` and `restore` if a stack runs again.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1319,6 +1395,7 @@ State on 2026-10-16: authorization and payment (priority 10) is complete. Steps 
 | 2026-10-15 | Q10c follow-up: ellipsis named | `text-clipping` gets `ellipsis: true` and `(truncated with an ellipsis)` when the browser draws `...`, including sub-pixel cases; 78 tests. 250 prompt captures rerun: the 45 known truncated `Bank card` labels gained the label, nothing else changed (see "Q10c results") | See git log |
 | 2026-10-16 | Work queue Q11: rerun without the operator playlist, authorization scenarios | 450 captures, all exit 0; no findings file changed (161 findings); the rerun without the operator playlist is complete (see "Q11 results") | See git log |
 | 2026-10-16 | Work queue Q12: `single-ready` publication test | Structure filtering, routing, the published connector state, and explicit metadata are tested; 79 tests | See git log |
+| 2026-10-16 | Work queue Q13: findings inventory | 635 detector findings in 24 groups plus 9 manual findings, one verdict each; badge contacts cosmetic, `nl` alpha-1 contact not visible (see "Findings inventory (Q13, 2026-10-16)") | See git log |
 
 Authorization and payment (priority 10), complete; kept for reference:
 
@@ -1378,7 +1455,7 @@ Rules for every step:
 | Q10c | Rerun the 9 dual and triple scenarios in 25 languages (225 captures) for Q10b | `git diff findings/`: only new line findings, each checked visually | Done 2026-10-15: the 6 new findings (`triple-unavailable-ac` heading on the right divider) were false, because clipping was ignored; contacts made clip-aware (user decision), 76 tests; 205 contact captures rerun, only the false `ru` bank-card contact in 3 EMV prompts removed; follow-up: ellipsis truncation is named in `text-clipping` (45 `Bank card` labels) (see "Q10c results") |
 | Q11 | Pending rerun, part 3: all authorization scenarios | Same; expected unchanged because they already drop the playlist | Done 2026-10-16: 18 scenarios x 25 languages = 450 captures, all exit 0; `git diff findings/` empty, 161 findings as committed (see "Q11 results") |
 | Q12 | Add the missing `single-ready` publication test (structure filtering, explicit metadata) | Test passes | Done 2026-10-16: `test/scenario.test.js` checks the single output `output_S1_C2` with one `pmc_1B` route, only `kempower/panel/state/1/2`, the ready CCS2 session at 40 kW, connector name `2`, `40 kW` note, disabled authorization and mobile QR, plug icon, language, and product code `T500P40C5CS`; the fixture's `B`, `20 - 40 kW`, and `T500P40CD5BS` would fail it. 79 tests |
-| Q13 | Classify the complete findings inventory: detector findings from `findings/*.md` plus the manual findings in this roadmap ("Design review (manual)", panel bugs) | One table: finding, languages, found by (detector or manual), verdict | Next |
+| Q13 | Classify the complete findings inventory: detector findings from `findings/*.md` plus the manual findings in this roadmap ("Design review (manual)", panel bugs) | One table: finding, languages, found by (detector or manual), verdict | Done 2026-10-16: "Findings inventory (Q13, 2026-10-16)"; 24 detector groups (635 findings) and 9 manual findings classified; the badge contacts and the `nl` alpha-1 contact checked visually |
 
 Not schedulable now: the `triple-*` full-stack comparisons (no local triple stack), the post-unplug receipt branch (needs representative receipt configuration), mirrored or simultaneous multi-charging (needs tester confirmation), and simple notifications (panel bug).
 
@@ -1426,6 +1503,6 @@ The current `dual-charging` matrix reports zero findings in all 25 languages. Re
 
 The non-simulated, cloud-online `single-charging` matrix shows the mobile QR. Its `Follow the charging on mobile` text overflows the 63 px box by 23 to 56.5 px in `bg`, `ca`, `es`, `hr`, `hu`, `lb`, `lt`, `pl`, `ru`, and `sl`, and the Lithuanian vehicle-limit text touches the QR. The Hungarian charging heading clearly overlaps the details button. The Dutch heading does not touch the button circle; it enters only the faint outer edge of the drop shadow baked into `show_button_more.png`, which is ignored by the shadow-only rule.
 
-The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and the inventory is classified (Q13).
+The existing `triple-ready` findings contain one clear pattern: the AC supplementary note intersects hundreds of opaque Type2 pixels in every language. Dutch, Danish, and Croatian retain voltage-badge candidates for later visual review; Croatian also retains a low-opacity CCS2 contact. Keep these in the findings inventory until coverage is complete and the inventory is classified (Q13). Classified in Q13 (2026-10-16): the AC note is hidden text (D1); the badge contacts, now also `no`, are cosmetic (D18); the low-opacity contact, now in `nl`, is not visible (D23).
 
 The scenario remains fixture-dependent. Its recorded playlist publishes the `kp_drop_in_qr.png` ready image, and its static routing maps the two DC outputs while leaving the AC output unrouted. Compare it with an equivalent triple full-stack state when suitable hardware configuration is available.
