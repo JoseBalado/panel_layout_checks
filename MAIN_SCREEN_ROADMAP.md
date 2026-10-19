@@ -1321,6 +1321,74 @@ The 18 real detector groups (D1 to D18) and the manual findings trace back to a 
 | Translation and wording | M1, M2, M3 |
 | Product design | M4, M5 |
 
+## Popup evidence
+
+### Popup inventory (Q14, 2026-10-19)
+
+Source: `charger-node-mono/projects/services/panel/src/app`, read on 2026-10-19. Paths below are relative to that folder.
+
+| Popup | Component | Rendered in `app.component.html` | Normal opening path | `forcedPage` | Content depends on | Closes after | Sub-pages |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `Info` | `app-info-box` | Always in the DOM, `[opened]="popup === 'Info'"` | Help button in `app-top-buttons`, input action `INFO` | Yes | Firmware version, charger serial (`kempower/config/external_serialnumber`), satellite serial, `AuthCtrlr.AllowedAuthenticationMethods`, `DisplayCtrlr.AppName`, `InfoText`, `InfoQrCodeLink`, cloud flags, `infoScreenImage` playlist position | 25 s | Up to 4 buttons: regulatory, system information, history, settings |
+| `LanguageMenu` | `app-language-menu` | Always in the DOM, `[opened]` | Language button (shown when at least 2 languages), action `LANGUAGE_MENU` | Yes | `DisplayCtrlr.AvailableUiLanguages`; language names are native names, not translated | 25 s | Pages of 8 languages: 25 languages = 4 pages |
+| `PricingMenu` | `app-pricing-menu` | Always in the DOM, `[opened]` | Currency button (shown when a tariff is active with `TariffCostCtrlr.Enabled` and `ShowTariffsInPanel`, or California pricing), action `PRICING_MENU` | Yes | Active tariff and currency, `ShowUnusedPriceComponents`, `DefaultPrice`, `TariffFallbackMessage`, California pricing flag, `pricingImage` playlist position | 25 s | Price components `FLAT`, `ENERGY`, `TIME`, `PARKING_TIME`, optionally per time period |
+| `SysInfoMenu` | `app-system-information` | `*ngIf` | Info box button (shown with `DisplayCtrlr.ShowSystemInformationBtnAlways`, or when logged in to the maintenance tool or a USB stick is plugged in), action `SYS_INFO` | Yes | Inventory, PMC status, system structure | 120 s | 3 tabs: `cabinets` (opened by default), `connectors`, `inventory` |
+| `Regulatory` | `app-regulatory` | `*ngIf` | Info box button, shown only when the product code has the ETL flag; action `REGULATORY` | **No** | Firmware version, serials, calculated energies (`regulatoryDetails$`) | 25 s | None |
+| `Settings` | `app-settings-box` | `*ngIf` | Info box button (shown with `DisplayCtrlr.SettingsEnabled`), action `SETTINGS` | Yes | `PmcCtrlr.MaximumInputCurrent`, `DisplayCtrlr.ScreenBrightness`, system type | 25 s | Input current and screen brightness sliders |
+| `HistoryLog` | `app-log-box` | `*ngIf` | Info box button (shown with `DisplayCtrlr.SettingsEnabled`), action `HISTORY_LOG` | Yes | Session log from `chargerStateService.getLog`, at most 15 entries; empty without sessions | 25 s | None |
+| `ChargingDetails` | `app-charging-details` | Always in the DOM | Touch on the charging battery (`battery.component.html` line 8, `openChargingGraph()`); no input action | Yes | Focused connector session: power, SoC, voltage, current, pin temperatures, forecast, start and end time, phases, reservation, plus `DisplayCtrlr.ShowPinTemperature`, `ShowVehicleCurrentRequest`, `ShowPowerLimitation`, `DefaultVehicleTypeForIcons` | 60 s | None |
+
+Other overlays found in `app.component.html` that are not popups. They belong to the state inventory (Q21) and the maintenance step (Q24):
+
+| Overlay | Shown when |
+| --- | --- |
+| `app-display-message` | Display message modal (source still to trace in Q21) |
+| `app-main-switch-alert` | `equipmentStopPressed` on a `TROLLEY` system |
+| `app-screensaver` | Screensaver playlist image, nothing disabled or unavailable |
+| Factory mode | `satelliteFactoryMode` or `chargerFactoryMode`; the `EXIT FACTORY MODE` label is not translated |
+| Initializing | `showInitializing`, Kempower logo, `POWER_ON_SELF_TEST` progress, and the untranslated `initReason` |
+
+### How a popup is opened and closed
+
+| Mechanism | Source | Notes |
+| --- | --- | --- |
+| `forcedPage=<popup>` URL parameter | `providers/navigation.service.ts` line 105 | Screenshot mode only; opens the popup once, when panel-ui starts. Allow list: `ChargingDetails`, `Info`, `HistoryLog`, `Settings`, `LanguageMenu`, `PricingMenu`, `SysInfoMenu`. `Regulatory` is missing |
+| Input event `{source, action}` on `kempower/<sat>/<connector>/input/event` | `providers/connector-state.ts` line 671 publishes, `app.component.ts` line 851 handles | The panel's own buttons use this path: a touch publishes the action, and panel-ui opens the popup when the event comes back from the broker. Covers every popup except `ChargingDetails`, including `Regulatory` |
+| Touch on the battery | `battery/battery.component.ts` line 145 | The only way to open `ChargingDetails` besides `forcedPage` |
+| Timer | `app.component.ts` lines 82 (`POPUP_TIMEOUT_MS`) and 1220 (`checkPopup()`), `utils/constants.ts` (`DIMMED_TIME_MS = 5 s`) | Runs in screenshot mode too. Checked once per second; the screen dims 5 s before the popup closes |
+
+Worked example of the popup timer for `Info` (the `Default` timeout):
+
+| Question | Work | Result |
+| --- | --- | --- |
+| When does the timer start? | `popupTimestamp` is set when the popup changes | t = 0 s when `Info` opens |
+| When does the screen dim? | Timeout minus `DIMMED_TIME_MS`: 25 s − 5 s | Dimmed from t = 20 s |
+| When does the popup close? | `checkPopup()` closes when the elapsed time is greater than 25 s; it runs every 1 s | Closed at the first check after t = 25 s, at most t = 26 s |
+| Is a capture in time? | A matrix capture takes about 6 s after the state is published; 6 s < 20 s | Yes, if the popup is opened right before the capture |
+
+The same steps for `ChargingDetails`: 60 s − 5 s = dims at 55 s. For `SysInfoMenu`: 120 s − 5 s = dims at 115 s.
+
+### Consequence for the capture mechanism (input to Q15)
+
+Our capture selects the language through the language menu (`selectLanguage()` in `src/screenshot.js`). Read from the code, not yet tested:
+
+| Step | Popup state |
+| --- | --- |
+| 1. panel-ui starts with `forcedPage=Info` | `popup = 'Info'` |
+| 2. `selectLanguage()` taps the language button | `popup = 'LanguageMenu'`; `Info` is replaced |
+| 3. `selectLanguage()` taps the language | The language menu closes; no popup is open |
+
+So `forcedPage` alone cannot show a popup in a selected language. Q15 tests this and the two alternatives: publishing the input action after language selection (every popup except `ChargingDetails`), and tapping the battery after language selection (`ChargingDetails`).
+
+Open questions for Q15:
+
+| Question | Why it matters |
+| --- | --- |
+| Which product code carries the ETL flag (`parseCode(...).etl`)? | Needed to show the regulatory button in `Info`; `Regulatory` itself can be opened by input action regardless |
+| Are the `SysInfoMenu` and `Regulatory` titles translated? | The first reading suggests hard-coded English; if so, only the dynamic content varies by language |
+| What does `HistoryLog` need to show entries (`getLog` source)? | Without entries the popup is an empty list and tests little |
+| Does `app-system-information` need inventory data to render its tabs? | Same; synthetic inventory may be needed |
+
 ## Panel-ui layout patterns
 
 Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 600 screen, built to match design mockups, and it does not allow for translation length. It works for short strings; the longest languages (`lt`, `hu`, `bg`, `ca`, `pl`) reach its limits first.
@@ -1355,7 +1423,7 @@ The primary screens have representative coverage; popup work starts with Q14 (se
 
 ### Next-session starting point
 
-State on 2026-10-16: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). The "CSS line experiment" then showed the divider contact can be detected with no false positives on the 37 surveyed captures, and Q10b (2026-10-15) made it the `text-line-intersection` finding type: on the 37 captures only `dual-unavailable` `bg` changed, gaining the divider finding (see "Q10b results"). Q10c (2026-10-15) reran the dual and triple scenarios in all 25 languages: the 6 new divider findings in `triple-unavailable-ac` were false, because the detector ignored `overflow` clipping, so image, line, and overflow contacts now use the text's clip box (`clipBounds`); rerunning the 205 captures with contacts removed only the false `ru` bank-card contact in the three `rfid` plus `emv` prompts, 635 findings. On review the user pointed out that the contact had flagged a real problem, the ellipsis; `text-clipping` now names it (`truncated with an ellipsis`, 45 `Bank card` labels in the 5 EMV prompts) (see "Q10c results"). Q11 (2026-10-16) reran all 18 authorization scenarios in 25 languages, 450 captures: no findings file changed, so the rerun without the operator playlist is complete (see "Q11 results"). Q12 (2026-10-16) added the `single-ready` publication test for structure filtering, routing, and explicit metadata; 79 tests. Q13 (2026-10-16) classified the complete inventory in "Findings inventory (Q13, 2026-10-16)": 635 detector findings in 24 groups (283 hidden or unreadable text, 68 truncated or clipped, 34 visible collisions, 185 cosmetic, 57 not visible, 8 stress fixture) and 9 manual findings; the 400 V badge contacts are cosmetic and the Dutch alpha-1 CCS2 contact is not visible. Q1 to Q13 are complete. On 2026-10-19 the user decided: findings go to the panel-ui team only after all coverage is finished, and states without a real source are captured with synthetic data instead of waiting (see "Decision: synthetic data for blocked states (2026-10-19)"). The remaining coverage is queued as Q14 to Q34 below, popups first; the next step is Q14. The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. No local stack was running on 2026-10-16; any capture overwrites retained config, so wrap captures with `node src/fullstack.js backup` and `restore` if a stack runs again.
+State on 2026-10-16: authorization and payment (priority 10) is complete. Steps 1 to 5f are done and documented in "Authorization and payment evidence" (5d in "Authorize-to-stop scenarios"); work queue Q1 to Q8 are done, except the optional Q5g and Q5h. `image-overlap` is a finding type with an allow list (see "`image-overlap` finding results"), and all 876 captures were rerun with it (see "Full rerun with `image-overlap`"): 640 findings. Q5, Q6, and Q7 matched the `rfid` prompt, `CheckingTag`, `InvalidAuth`, and the EMV prompt with the single full stack, so the full-stack comparison 5e is complete; Q8 updated COVERAGE.md, the README status line, and the priority table. Q9 (2026-10-14) changed every scenario to publish no operator playlist content and explicit tariff config, and reran the 8 single-connector main screens: only `single-ready` changed (see "Q9 results"). Q10 (2026-10-14) reran the dual and triple scenarios and `reference-charging`: only `dual-unavailable` changed, because the dual connector container moves when no customer image is shown; the `bg` heading now runs over the CSS divider, a manual finding (see "Q10 results"). The "CSS line experiment" then showed the divider contact can be detected with no false positives on the 37 surveyed captures, and Q10b (2026-10-15) made it the `text-line-intersection` finding type: on the 37 captures only `dual-unavailable` `bg` changed, gaining the divider finding (see "Q10b results"). Q10c (2026-10-15) reran the dual and triple scenarios in all 25 languages: the 6 new divider findings in `triple-unavailable-ac` were false, because the detector ignored `overflow` clipping, so image, line, and overflow contacts now use the text's clip box (`clipBounds`); rerunning the 205 captures with contacts removed only the false `ru` bank-card contact in the three `rfid` plus `emv` prompts, 635 findings. On review the user pointed out that the contact had flagged a real problem, the ellipsis; `text-clipping` now names it (`truncated with an ellipsis`, 45 `Bank card` labels in the 5 EMV prompts) (see "Q10c results"). Q11 (2026-10-16) reran all 18 authorization scenarios in 25 languages, 450 captures: no findings file changed, so the rerun without the operator playlist is complete (see "Q11 results"). Q12 (2026-10-16) added the `single-ready` publication test for structure filtering, routing, and explicit metadata; 79 tests. Q13 (2026-10-16) classified the complete inventory in "Findings inventory (Q13, 2026-10-16)": 635 detector findings in 24 groups (283 hidden or unreadable text, 68 truncated or clipped, 34 visible collisions, 185 cosmetic, 57 not visible, 8 stress fixture) and 9 manual findings; the 400 V badge contacts are cosmetic and the Dutch alpha-1 CCS2 contact is not visible. Q1 to Q13 are complete. On 2026-10-19 the user decided: findings go to the panel-ui team only after all coverage is finished, and states without a real source are captured with synthetic data instead of waiting (see "Decision: synthetic data for blocked states (2026-10-19)"). The remaining coverage is queued as Q14 to Q34 below, popups first; the next step is Q15 (Q14, the popup inventory, is in "Popup evidence"). The Q5f review sheets stay available as an option (`npm run review:sheets`); review continues with the individual PNGs. All remaining work is split into the "Work queue" below: one step per session, each ending with a commit, so any session can start from the first step whose status is not `Done`. No local stack was running on 2026-10-16; any capture overwrites retained config, so wrap captures with `node src/fullstack.js backup` and `restore` if a stack runs again.
 
 | Date | Work | Result | Commit |
 | --- | --- | --- | --- |
@@ -1474,7 +1542,7 @@ Same rules as the work queue above: one step per session, then commit; split a s
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q14 | Popup inventory: `ChargingDetails`, info, settings, language, pricing, history, system information, and the regulatory popup; the `forcedPage` allow list and every popup timer | Evidence section with one row per popup | Pending |
+| Q14 | Popup inventory: `ChargingDetails`, info, settings, language, pricing, history, system information, and the regulatory popup; the `forcedPage` allow list and every popup timer | Evidence section with one row per popup | Done 2026-10-19: 8 popups (see "Popup inventory (Q14, 2026-10-19)"); `Regulatory` is opened by input action only; timers run in screenshot mode; `forcedPage` is likely undone by our language selection, to test in Q15 |
 | Q15 | Popup capture mechanism: `forcedPage` or real tap after language selection per popup; how to open the regulatory popup (not in the `forcedPage` allow list); required fixture data | Decision table; one `en` spike capture per mechanism | Pending |
 | Q16 | `ChargingDetails` scenarios in 25 languages (single, dual, triple charging as the inventory requires) | Findings reviewed visually and classified | Pending |
 | Q17 | Info, settings, and language popups in 25 languages | Same | Pending |
