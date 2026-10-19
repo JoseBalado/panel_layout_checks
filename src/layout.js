@@ -1,4 +1,4 @@
-export function measureLayout(options = {}) {
+export async function measureLayout(options = {}) {
     const overflowTolerance = 1;
     const intersectionTolerance = 1;
     const paintedPixelTolerance = 8;
@@ -8,7 +8,32 @@ export function measureLayout(options = {}) {
     const hidingAlphaThreshold = 200;
     const hiddenSampleStep = 4;
     const alphaReaders = new Map();
+    const backgroundReaders = new Map();
     const textColorContrastLimit = 64;
+
+    function backgroundImageUrl(style) {
+        return style.backgroundImage.match(/^url\("([^"]*)"\)$/)?.[1];
+    }
+
+    // CSS background images are read from their own decoded copy; one that fails to decode is never a cover.
+    const backgroundImages = new Map();
+    for (const element of document.querySelectorAll('body *')) {
+        const url = backgroundImageUrl(globalThis.getComputedStyle(element));
+        if (url && !backgroundImages.has(url)) {
+            const image = new Image();
+            image.src = url;
+            backgroundImages.set(url, image);
+        }
+    }
+    await Promise.all(
+        [...backgroundImages].map(async ([url, image]) => {
+            try {
+                await image.decode();
+            } catch {
+                backgroundImages.delete(url);
+            }
+        })
+    );
 
     function boundsOf(rect) {
         return {
@@ -54,6 +79,131 @@ export function measureLayout(options = {}) {
         return element.classList.contains('background') || /_bgr/.test(element.getAttribute('src') || '');
     }
 
+    function boxInset(element, box, kind) {
+        const style = globalThis.getComputedStyle(element);
+        if (kind === 'border-box') {
+            return box;
+        }
+        const inset = (side) =>
+            parseFloat(style[`border${side}Width`]) + (kind === 'content-box' ? parseFloat(style[`padding${side}`]) : 0);
+        return {
+            left: box.left + inset('Left'),
+            top: box.top + inset('Top'),
+            right: box.right - inset('Right'),
+            bottom: box.bottom - inset('Bottom'),
+        };
+    }
+
+    // Offset of the tile in the positioning area for a computed background-position such as `50%`, `10px`, or `calc(100% - 10px)`.
+    function backgroundOffset(value, free) {
+        const match = value.match(/^(?:calc\()?(?:(-?[\d.]+)%)?\s*(?:([+-])?\s*(-?[\d.]+)px)?\)?$/);
+        if (!match || (match[1] === undefined && match[3] === undefined)) {
+            return undefined;
+        }
+        const percent = match[1] === undefined ? 0 : (Number(match[1]) / 100) * free;
+        const pixels = match[3] === undefined ? 0 : Number(match[3]) * (match[2] === '-' ? -1 : 1);
+        return percent + pixels;
+    }
+
+    function backgroundTileSize(value, area, image) {
+        const ratio = image.naturalWidth / image.naturalHeight;
+        if (value === 'cover' || value === 'contain') {
+            const scale = (value === 'cover' ? Math.max : Math.min)(
+                area.width / image.naturalWidth,
+                area.height / image.naturalHeight
+            );
+            return { width: image.naturalWidth * scale, height: image.naturalHeight * scale };
+        }
+        const [widthValue, heightValue = 'auto'] = value.split(/\s+/);
+        const length = (part, size) =>
+            part.endsWith('%') ? (parseFloat(part) / 100) * size : part.endsWith('px') ? parseFloat(part) : undefined;
+        let width = widthValue === 'auto' ? undefined : length(widthValue, area.width);
+        let height = heightValue === 'auto' ? undefined : length(heightValue, area.height);
+        if ((widthValue !== 'auto' && width === undefined) || (heightValue !== 'auto' && height === undefined)) {
+            return undefined;
+        }
+        width ??= height === undefined ? image.naturalWidth : height * ratio;
+        height ??= width / ratio;
+        return { width, height };
+    }
+
+    // Alpha of an element's single-layer `url()` CSS background at a viewport point; undefined where it paints nothing.
+    function readCssBackgroundAlpha(element, x, y) {
+        if (!backgroundReaders.has(element)) {
+            backgroundReaders.set(element, createCssBackgroundReader(element));
+        }
+        return backgroundReaders.get(element)?.(x, y);
+    }
+
+    function createCssBackgroundReader(element) {
+        const style = globalThis.getComputedStyle(element);
+        const image = backgroundImages.get(backgroundImageUrl(style));
+        if (!image || !image.naturalWidth || !image.naturalHeight) {
+            return undefined;
+        }
+        const borderBox = element.getBoundingClientRect();
+        const area = boxInset(element, borderBox, style.backgroundOrigin);
+        area.width = area.right - area.left;
+        area.height = area.bottom - area.top;
+        const paintBox = boxInset(element, borderBox, style.backgroundClip);
+        const tile = backgroundTileSize(style.backgroundSize, area, image);
+        const repeatKeywords = style.backgroundRepeat.split(/\s+/);
+        const [repeatX, repeatY] =
+            repeatKeywords.length === 2
+                ? repeatKeywords
+                : {
+                      'repeat-x': ['repeat', 'no-repeat'],
+                      'repeat-y': ['no-repeat', 'repeat'],
+                  }[repeatKeywords[0]] ?? [repeatKeywords[0], repeatKeywords[0]];
+        if (!tile || tile.width < 1 || tile.height < 1 || ![repeatX, repeatY].every((repeat) => repeat === 'repeat' || repeat === 'no-repeat')) {
+            return undefined;
+        }
+        const offsetX = backgroundOffset(style.backgroundPositionX, area.width - tile.width);
+        const offsetY = backgroundOffset(style.backgroundPositionY, area.height - tile.height);
+        if (offsetX === undefined || offsetY === undefined) {
+            return undefined;
+        }
+        const width = Math.ceil(tile.width);
+        const height = Math.ceil(tile.height);
+        let pixels;
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(image, 0, 0, tile.width, tile.height);
+            pixels = context.getImageData(0, 0, width, height).data;
+        } catch {
+            return undefined;
+        }
+        const tileCoordinate = (point, start, size, repeat) => {
+            const position = point - start;
+            if (repeat === 'repeat') {
+                return ((position % size) + size) % size;
+            }
+            return position >= 0 && position < size ? position : undefined;
+        };
+        return (pointX, pointY) => {
+            if (pointX < paintBox.left || pointX >= paintBox.right || pointY < paintBox.top || pointY >= paintBox.bottom) {
+                return undefined;
+            }
+            const column = tileCoordinate(pointX, area.left + offsetX, tile.width, repeatX);
+            const row = tileCoordinate(pointY, area.top + offsetY, tile.height, repeatY);
+            if (column === undefined || row === undefined) {
+                return undefined;
+            }
+            return pixels[(Math.min(height - 1, Math.floor(row)) * width + Math.min(width - 1, Math.floor(column))) * 4 + 3];
+        };
+    }
+
+    function paintsOpaqueCssBackgroundAt(element, x, y) {
+        return (
+            !(element instanceof HTMLImageElement) &&
+            isFullyOpaque(element) &&
+            readCssBackgroundAlpha(element, x, y) >= hidingAlphaThreshold
+        );
+    }
+
     function isFullyOpaque(element) {
         for (let current = element; current; current = current.parentElement) {
             if (Number(globalThis.getComputedStyle(current).opacity) < 1) {
@@ -84,6 +234,7 @@ export function measureLayout(options = {}) {
         // Popups such as please-auth draw their white panel as a background image; other images stay collisions.
         return (
             paintsOpaqueBackground(candidate) ||
+            paintsOpaqueCssBackgroundAt(candidate, x, y) ||
             (candidate instanceof HTMLImageElement &&
                 isBackgroundImage(candidate) &&
                 isFullyOpaque(candidate) &&
@@ -349,7 +500,7 @@ export function measureLayout(options = {}) {
 
     // The box an element's content is painted in: its own padding box and those of ancestors that clip it with `overflow`.
     // Undefined when no element clips it. Absolutely and fixed positioned elements escape ancestors outside their containing block.
-    function clipRectOf(element) {
+    function clipRectOf(element, { includeSelf = true } = {}) {
         let { left, top, right, bottom } = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
         let clipped = false;
         let escaping = 'none';
@@ -364,10 +515,11 @@ export function measureLayout(options = {}) {
                 escaping = 'none';
             }
             const box = paddingBoxOf(current);
-            if (style.overflowX !== 'visible') {
+            const clips = current !== element || includeSelf;
+            if (clips && style.overflowX !== 'visible') {
                 [left, right, clipped] = [Math.max(left, box.left), Math.min(right, box.right), true];
             }
-            if (style.overflowY !== 'visible') {
+            if (clips && style.overflowY !== 'visible') {
                 [top, bottom, clipped] = [Math.max(top, box.top), Math.min(bottom, box.bottom), true];
             }
             if (style.position === 'absolute' || style.position === 'fixed') {
@@ -1113,8 +1265,133 @@ export function measureLayout(options = {}) {
         }
     }
 
+    // Opaque boxes painted by CSS: a background color or a `url()` background image. Images and SVGs are handled above.
+    function findCssBoxes() {
+        const boxes = [];
+        for (const element of document.querySelectorAll('body *')) {
+            if (element instanceof HTMLImageElement || element.closest('svg')) {
+                continue;
+            }
+            const style = globalThis.getComputedStyle(element);
+            const url = backgroundImageUrl(style);
+            const kind = isOpaqueColor(style.backgroundColor) ? 'background-color' : url ? 'background-image' : undefined;
+            if (!kind || !isFullyOpaque(element) || !isVisible(element)) {
+                continue;
+            }
+            const rect = element.getBoundingClientRect();
+            const clip = clipRectOf(element, { includeSelf: false });
+            const paintedBounds = clip ? intersection(rect, clip) : boundsOf(rect);
+            if (paintedBounds) {
+                boxes.push({ element, kind, url, paintedBounds });
+            }
+        }
+        return boxes;
+    }
+
+    // Paint order of two elements is fixed, so it is read where the text's line boxes overlap the box.
+    function paintsAbove(box, textElement) {
+        for (const rect of textRectangles(textElement)) {
+            const overlap = intersection(rect, box.paintedBounds);
+            if (!overlap) {
+                continue;
+            }
+            const stack = document.elementsFromPoint((overlap.left + overlap.right) / 2, (overlap.top + overlap.bottom) / 2);
+            const boxIndex = stack.indexOf(box.element);
+            const textIndex = stack.findIndex((candidate) => candidate === textElement || textElement.contains(candidate));
+            if (boxIndex >= 0 && textIndex >= 0) {
+                return boxIndex < textIndex;
+            }
+        }
+        // Unknown paint order, for example with pointer-events: none, never reports.
+        return false;
+    }
+
+    function inspectCoveredGlyphPixels(box, textElement, region) {
+        const width = Math.max(1, Math.ceil(region.right - region.left));
+        const height = Math.max(1, Math.ceil(region.bottom - region.top));
+        const textPixels = renderTextLinePixels(textElement, region, width, height);
+        let hiddenGlyphPixelCount = 0;
+        let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+        for (let row = 0; textPixels && row < height; row += 1) {
+            for (let column = 0; column < width; column += 1) {
+                if (textPixels[(row * width + column) * 4 + 3] === 0) {
+                    continue;
+                }
+                const x = region.left + column + 0.5;
+                const y = region.top + row + 0.5;
+                const hidden =
+                    x < region.right &&
+                    y < region.bottom &&
+                    (box.kind === 'background-color' || readCssBackgroundAlpha(box.element, x, y) >= hidingAlphaThreshold);
+                if (hidden) {
+                    hiddenGlyphPixelCount += 1;
+                    [left, top] = [Math.min(left, x - 0.5), Math.min(top, y - 0.5)];
+                    [right, bottom] = [Math.max(right, x + 0.5), Math.max(bottom, y + 0.5)];
+                }
+            }
+        }
+        return {
+            hiddenGlyphPixelCount,
+            ...(hiddenGlyphPixelCount > 0 && {
+                bounds: boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left }),
+            }),
+        };
+    }
+
+    const boxElements = [];
+    const cssBoxes = findCssBoxes();
+    for (const text of textElements) {
+        const textElement = document.querySelector(text.locator);
+        const visibleInk = visibleInkOf(text);
+        if (!visibleInk) {
+            continue;
+        }
+        for (const box of cssBoxes) {
+            const region = intersection(visibleInk, box.paintedBounds);
+            if (
+                !region ||
+                box.element.contains(textElement) ||
+                textElement.contains(box.element) ||
+                !paintsAbove(box, textElement)
+            ) {
+                continue;
+            }
+            const inspection = inspectCoveredGlyphPixels(box, textElement, region);
+            if (inspection.hiddenGlyphPixelCount <= paintedPixelTolerance) {
+                continue;
+            }
+            const locator = createLocator(box.element);
+            let boxElement = boxElements.find((element) => element.locator === locator);
+            if (!boxElement) {
+                boxElement = {
+                    id: `box-${boxElements.length + 1}`,
+                    type: 'box',
+                    kind: box.kind,
+                    name: box.element.localName + [...box.element.classList].map((name) => `.${name}`).join(''),
+                    locator,
+                    ...(box.url && { source: box.url }),
+                    bounds: box.paintedBounds,
+                };
+                boxElements.push(boxElement);
+            }
+            findings.push({
+                id: `finding-${findings.length + 1}`,
+                type: 'text-covered',
+                elementIds: [text.id, boxElement.id],
+                bounds: inspection.bounds,
+                hiddenGlyphPixelCount: inspection.hiddenGlyphPixelCount,
+            });
+        }
+    }
+
     return {
-        elements: [...textElements, ...iconElements, ...coverElements, ...lineElements.map(({ element, ...line }) => line)],
+        elements: [
+            ...textElements,
+            ...iconElements,
+            ...coverElements,
+            ...lineElements.map(({ element, ...line }) => line),
+            ...boxElements,
+        ],
         findings,
         ignoredFindings,
     };

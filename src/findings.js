@@ -21,6 +21,11 @@ function describeElement(element) {
     if (element.type === 'line') {
         return `CSS line ${inlineCode(element.name)}`;
     }
+    if (element.type === 'box') {
+        return element.source
+            ? `CSS box ${inlineCode(element.name)} (background image ${inlineCode(path.basename(element.source))})`
+            : `CSS box ${inlineCode(element.name)} (background color)`;
+    }
     if (element.source) {
         return `image ${inlineCode(path.basename(element.source))}`;
     }
@@ -60,9 +65,10 @@ export function renderLanguageFindings(report) {
         const elementsById = new Map(report.elements.map((element) => [element.id, element]));
         for (const finding of report.findings) {
             const isImageOverlap = finding.type === 'image-overlap';
+            const isCovered = finding.type === 'text-covered';
             const elements = finding.elementIds
                 .map((id) => describeElement(elementsById.get(id)))
-                .join(isImageOverlap && finding.orderKnown !== false ? ' in front of ' : ' and ');
+                .join(isCovered ? ' behind ' : isImageOverlap && finding.orderKnown !== false ? ' in front of ' : ' and ');
             const imageOverlap = isImageOverlap
                 ? ` (${finding.orderKnown === false ? 'paint order unknown, ' : ''}${finding.contrastingPixelCount} visible of ${finding.pixelCount} overlapping pixels)`
                 : '';
@@ -80,6 +86,7 @@ export function renderLanguageFindings(report) {
                       )})`
                     : '';
             const truncation = finding.type === 'text-clipping' && finding.ellipsis ? ' (truncated with an ellipsis)' : '';
+            const covered = isCovered ? ` (${finding.hiddenGlyphPixelCount} glyph pixels hidden)` : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence
                 ? ''
@@ -88,7 +95,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}${covered}`);
         }
     }
 

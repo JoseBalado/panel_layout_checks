@@ -446,6 +446,93 @@ test('reports visible glyph pixels on a thin CSS line', async () => {
     }
 });
 
+test('reports text partly hidden behind an opaque CSS box painted above it', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 400, deviceScaleFactor: 1 });
+        // A button-like background: the left 40 columns are transparent margin, the rest is an opaque white box.
+        const [button, opaque] = await page.evaluate(() =>
+            [40, 0].map((margin) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 80;
+                canvas.height = 40;
+                const context = canvas.getContext('2d');
+                context.fillStyle = '#fff';
+                context.fillRect(margin, 0, 80 - margin, 40);
+                return canvas.toDataURL();
+            })
+        );
+        await page.setContent(`
+            <style>
+                div { position: absolute; font: 24px sans-serif; white-space: nowrap; }
+                .button { width: 80px; height: 40px; background: url('${button}'); }
+                .opaque { background: url('${opaque}') no-repeat; }
+                #image-text { left: 20px; top: 20px; }
+                #image-cover { left: 120px; top: 15px; }
+                #margin-text { left: 20px; top: 80px; }
+                #margin-cover { left: 50px; top: 75px; }
+                #below-cover { left: 60px; top: 135px; }
+                #below-text { left: 20px; top: 140px; }
+                #color-text { left: 20px; top: 200px; }
+                #color-cover { left: 80px; top: 195px; width: 30px; height: 40px; background: #fff; }
+                #line-text { left: 20px; top: 260px; }
+                #line-cover { left: 40px; top: 250px; width: 4px; height: 50px; background: #000; }
+                #under-line { left: 160px; top: 250px; width: 4px; height: 50px; background: #000; }
+                #over-line-text { left: 140px; top: 260px; }
+                #full-text { left: 300px; top: 20px; }
+                #full-cover { left: 260px; top: 10px; width: 200px; height: 50px; background-size: cover; }
+                #left-text { left: 300px; top: 90px; }
+                #right-text { left: 480px; top: 90px; }
+                #positioned { left: 280px; top: 80px; width: 300px; height: 40px; background-size: 60px 40px; background-position: 100% 0; }
+            </style>
+            <div id="image-text">Covered label text</div>
+            <div id="image-cover" class="button"></div>
+            <div id="margin-text">Short</div>
+            <div id="margin-cover" class="button"></div>
+            <div id="below-cover" class="button"></div>
+            <div id="below-text">Painted above</div>
+            <div id="color-text">Color covered</div>
+            <div id="color-cover"></div>
+            <div id="line-text">Divider</div>
+            <div id="line-cover"></div>
+            <div id="under-line"></div>
+            <div id="over-line-text">Divider</div>
+            <div id="full-text">Hidden</div>
+            <div id="full-cover" class="opaque"></div>
+            <div id="left-text">Left</div>
+            <div id="right-text">Right</div>
+            <div id="positioned" class="opaque"></div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const elementsById = new Map(report.elements.map((element) => [element.id, element]));
+        const pairsOf = (type) =>
+            report.findings
+                .filter((finding) => finding.type === type)
+                .map(({ elementIds }) => elementIds.map((id) => elementsById.get(id).locator));
+
+        // A thin line painted below the text is a line contact; one painted above it hides the glyphs.
+        assert.deepEqual(pairsOf('text-covered'), [
+            ['#image-text', '#image-cover'],
+            ['#color-text', '#color-cover'],
+            ['#line-text', '#line-cover'],
+            ['#right-text', '#positioned'],
+        ]);
+        assert.deepEqual(pairsOf('text-line-intersection'), [['#over-line-text', '#under-line']]);
+        assert.ok(!report.elements.some(({ text }) => text === 'Hidden'));
+        const [imageCovered, colorCovered] = report.findings.filter(({ type }) => type === 'text-covered');
+        const imageCover = elementsById.get(imageCovered.elementIds[1]);
+        assert.deepEqual([imageCover.type, imageCover.kind, imageCover.name], ['box', 'background-image', 'div.button']);
+        assert.ok(imageCover.source.startsWith('data:image/png'));
+        assert.ok(imageCovered.hiddenGlyphPixelCount > 8);
+        assert.ok(imageCovered.bounds.left >= 160);
+        assert.equal(elementsById.get(colorCovered.elementIds[1]).kind, 'background-color');
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

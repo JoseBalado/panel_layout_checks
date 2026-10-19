@@ -191,6 +191,33 @@ test('names the CSS line that text is drawn on', () => {
     );
 });
 
+test('names the CSS box that covers text', () => {
+    const report = createReport('en', [
+        { type: 'text-covered', elementIds: ['text-1', 'box-1'], hiddenGlyphPixelCount: 67 },
+        { type: 'text-covered', elementIds: ['text-1', 'box-2'], hiddenGlyphPixelCount: 12 },
+    ]);
+    report.elements.push(
+        {
+            id: 'box-1',
+            type: 'box',
+            kind: 'background-image',
+            name: 'div.background.smaller',
+            source: 'http://localhost:4200/assets/images/common_button_single_thin.png',
+        },
+        { id: 'box-2', type: 'box', kind: 'background-color', name: 'div.panel' }
+    );
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(
+        markdown,
+        /- `text-covered`: text `Available` behind CSS box `div\.background\.smaller` \(background image `common_button_single_thin\.png`\) \(67 glyph pixels hidden\)\n/
+    );
+    assert.match(
+        markdown,
+        /- `text-covered`: text `Available` behind CSS box `div\.panel` \(background color\) \(12 glyph pixels hidden\)\n/
+    );
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [
