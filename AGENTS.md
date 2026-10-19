@@ -45,8 +45,8 @@ The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures
 
 | File | Purpose |
 | --- | --- |
-| `src/scenario.js` | Builds MQTT publications from a fixture and a scenario. New scenario names must be added to `FIXTURE_FILES` |
-| `src/screenshot.js` | One capture: publish, open panel-ui in `screenShotMode=true`, select language, capture, analyze. Two-phase `switchTo` scenarios switch the state after language selection |
+| `src/scenario.js` | Builds MQTT publications from a fixture and a scenario. New scenario names must be added to `FIXTURE_FILES`, except popup scenarios, which reuse the fixture and state of their `baseState` scenario |
+| `src/screenshot.js` | One capture: publish, open panel-ui in `screenShotMode=true`, select language, capture, analyze. Two-phase `switchTo` scenarios switch the state after language selection; `popup` scenarios open their popup after language selection |
 | `src/layout.js` | Detector (`measureLayout`) and annotations; runs inside the browser |
 | `src/findings.js` | Updates one language section of `findings/<scenario>.md` |
 | `src/matrix.js` | Runs scenario x language combinations sequentially |

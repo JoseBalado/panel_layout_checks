@@ -134,7 +134,7 @@ For each synthetic capture, the tool:
 3. Opens panel-ui in its supported `screenShotMode=true` path.
 4. Waits for the expected component and visible state.
 5. Selects the requested language through the real panel controls, retrying up to three times because touches are occasionally ignored.
-6. Waits until HTTP traffic is idle (playlist images are inserted only after their download finishes), waits for images, validates scenario-specific geometry, and saves the clean screenshot.
+6. Waits until HTTP traffic is idle (playlist images are inserted only after their download finishes), waits for images, validates scenario-specific geometry, and saves the clean screenshot. A popup scenario (`popup` field) builds and waits for the screen of its `baseState` scenario, opens the popup after the language selection, by publishing its input action with `source: "PANEL"` or by a touch on the `tap` element, and verifies that the popup's `selector` still matches after the capture.
 7. Measures the rendered DOM, writes the JSON report, and, when there are findings, draws annotations and saves the annotated screenshot.
 8. Updates only that language in the generated scenario findings file.
 

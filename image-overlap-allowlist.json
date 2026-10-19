@@ -2,6 +2,7 @@
     { "front": "icon_help.png", "back": "toolbar_top_*.png", "reason": "Icon on its toolbar button" },
     { "front": "icon_language.png", "back": "toolbar_top_*.png", "reason": "Icon on its toolbar button" },
     { "front": "button_bottom_icon_arrows_*.png", "back": "button_bottom_*.png", "reason": "Arrows on their soft button" },
+    { "front": "button_bottom_icon_back.png", "back": "button_bottom_left.png", "reason": "Back icon on its soft button (popups)" },
     { "front": "button_bottom_right.png", "back": "image_auth_rfid.png", "reason": "User: looks fine" },
     { "front": "direction_anim_0*.png", "back": "image_auth_rfid.png", "reason": "Animation frame on its base image" },
     { "front": "direction_anim_0*.png", "back": "notif_image_rfid.png", "reason": "Animation frame on its base image" },

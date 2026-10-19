@@ -99,6 +99,20 @@ function validateConfiguration(configuration) {
         ) {
             throw new Error(`${scenario.name}: switchTo needs an overlay name and non-empty session fields`);
         }
+        if (
+            scenario.baseState !== undefined &&
+            !configuration.scenarios.some(({ name, baseState }) => name === scenario.baseState && !baseState)
+        ) {
+            throw new Error(`${scenario.name}: baseState must name a scenario without its own baseState`);
+        }
+        if (
+            scenario.popup &&
+            (typeof scenario.popup.selector !== 'string' ||
+                typeof (scenario.popup.action ?? scenario.popup.tap) !== 'string' ||
+                (scenario.popup.action !== undefined && scenario.popup.tap !== undefined))
+        ) {
+            throw new Error(`${scenario.name}: popup needs a selector and either an action or a tap selector`);
+        }
         scenarioNames.add(scenario.name);
     }
 }

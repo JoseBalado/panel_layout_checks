@@ -69,10 +69,10 @@ async function scenarioConfigPublications(scenarioName, language) {
     }
     for (const state of states) {
         const evseId = state.session.satelliteId * 10 + state.session.connectorId;
-        configPublications.push({
-            message: JSON.stringify(state.settings.DisplayMessageCtrlr),
-            topic: `kempower/config/evse/${evseId}/DisplayMessageCtrlr`,
-        });
+        const topic = `kempower/config/evse/${evseId}/DisplayMessageCtrlr`;
+        if (!configPublications.some((publication) => publication.topic === topic)) {
+            configPublications.push({ message: JSON.stringify(state.settings.DisplayMessageCtrlr), topic });
+        }
     }
     return configPublications;
 }

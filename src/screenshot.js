@@ -24,6 +24,7 @@ const analyze = process.argv.includes('--analyze');
 const language = languageIndex === -1 ? 'hu' : process.argv[languageIndex + 1];
 const evsimTrigger = triggerIndex === -1 ? undefined : process.argv[triggerIndex + 1];
 const evsimTopic = 'kempower/1/2/evsim/run';
+const popupInputTopic = 'kempower/1/0/input/event';
 const selectsLanguage = !captureOnly || languageIndex !== -1;
 const panelUrl = new URL(configuration.panelUrl);
 const repositoryRoot = process.env.CHARGER_NODE_MONO_ROOT || defaultRepositoryRoot;
@@ -32,6 +33,9 @@ if (!captureOnly) {
     panelUrl.searchParams.set('screenShotMode', 'true');
     if (scenario?.forcedPage) {
         panelUrl.searchParams.set('forcedPage', scenario.forcedPage);
+    }
+    if (scenario?.satelliteProductCode) {
+        panelUrl.searchParams.set('satProductCode', scenario.satelliteProductCode);
     }
 }
 
@@ -44,6 +48,8 @@ if (!language || !configuration.languages.includes(language)) {
 if (evsimTrigger && (!captureOnly || !scenario.switchTo)) {
     throw new Error('--trigger needs --capture-only and a scenario with switchTo');
 }
+// The screen the scenario starts on: a popup scenario waits for its base scenario first.
+const screenName = scenario.baseState || scenario.name;
 
 const publications = captureOnly
     ? []
@@ -120,7 +126,7 @@ async function waitForScenario(page) {
                 );
                 return isVisible && progressStepIsVisible && expectedVisibleText.every((text) => element.innerText.includes(text));
             });
-        }, captureOnly ? { ...scenario, expectedVisibleText: [] } : scenario);
+        }, captureOnly ? { ...scenario, name: screenName, expectedVisibleText: [] } : { ...scenario, name: screenName });
         if (scenarioIsVisible) {
             return;
         }
@@ -140,7 +146,7 @@ function waitForVisibleHungarian(page) {
             return /Töltés folyamatban|Elérhető/i.test(panel?.innerText || '');
         },
         { timeout: 15_000 },
-        scenario.name
+        screenName
     );
 }
 
@@ -283,6 +289,42 @@ async function captureTriggeredOverlay(page) {
     return result;
 }
 
+async function openPopup(page) {
+    const { action, tap } = scenario.popup;
+    if (action) {
+        // Panel-ui throttles TOUCHPANEL and KEYBOARD input events only, so PANEL opens the popup at once.
+        publishMessage({
+            ...configuration.mqtt,
+            topic: popupInputTopic,
+            message: JSON.stringify({ source: 'PANEL', action }),
+            retain: false,
+        });
+        return;
+    }
+    const target = await page.$(tap);
+    const box = await target?.boundingBox();
+    if (!box || box.width === 0 || box.height === 0) {
+        throw new Error(`${scenario.name}: popup tap target ${tap} is not rendered`);
+    }
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+// A popup is opened after the language selection, which would otherwise replace it with the language menu.
+async function capturePopup(page) {
+    const { selector } = scenario.popup;
+    await openPopup(page);
+    await page.waitForSelector(selector, { timeout: 5_000 });
+    const popupOpenedAt = Date.now();
+    await waitForImagesToSettle(page);
+    const result = await capture(page);
+    const elapsed = Date.now() - popupOpenedAt;
+    if (!(await page.$(selector))) {
+        throw new Error(`${selector} closed during the capture (${elapsed} ms)`);
+    }
+    console.log(`${selector} verified open for the whole capture (${elapsed} ms)`);
+    return result;
+}
+
 await verifyPanelIsAvailable();
 
 if (!captureOnly) {
@@ -324,6 +366,8 @@ try {
         result = await captureSwitchedOverlay(page);
     } else if (evsimTrigger) {
         result = await captureTriggeredOverlay(page);
+    } else if (scenario.popup && !captureOnly) {
+        result = await capturePopup(page);
     } else {
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);

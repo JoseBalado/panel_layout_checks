@@ -857,6 +857,66 @@
             "plugTypeIcon": true,
             "productCode": "T500P40C5CS",
             "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-info",
+            "baseState": "single-ready",
+            "popup": { "action": "INFO", "selector": "app-info-box.open" },
+            "authorizationMethods": ["rfid", "mobile", "evmac", "emv"],
+            "chargerSerialNumber": "ABC123",
+            "connectorName": "2",
+            "displayController": {
+                "AppName": "Kempower Charge",
+                "InfoQrCodeLink": "https://kempower.com",
+                "InfoText": "Welcome to the Kempower charger panel. For more information, visit our website or contact support.",
+                "SettingsEnabled": true,
+                "ShowSystemInformationBtnAlways": true
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "satelliteProductCode": "SC5BSL",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-regulatory",
+            "baseState": "single-ready",
+            "popup": { "action": "REGULATORY", "selector": "app-regulatory.open" },
+            "authorizationMethods": [],
+            "chargerSerialNumber": "ABC123",
+            "connectorName": "2",
+            "energyCounterWh": 99999999999.9,
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-charging-details",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
         }
     ]
 }

@@ -606,3 +606,79 @@ test('rejects a switched session that has already started charging', async () =>
         /must not have chargingStartTime/
     );
 });
+
+test('builds every popup scenario on the unchanged session of its base scenario', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const popupScenarios = configuration.scenarios.filter(({ popup }) => popup);
+    assert.deepEqual(popupScenarios.map(({ name }) => name), ['popup-info', 'popup-regulatory', 'popup-charging-details']);
+
+    for (const scenario of popupScenarios) {
+        const baseScenario = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        const publications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario });
+        const basePublications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario: baseScenario });
+        const states = (items) =>
+            items.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ topic, message }) => ({ topic, ...JSON.parse(message) }));
+        const displayController = (items) => JSON.parse(items.find(({ topic }) => topic === 'kempower/config/DisplayCtrlr').message);
+
+        assert.deepEqual(
+            states(publications).map(({ topic, session }) => ({ topic, session })),
+            states(basePublications).map(({ topic, session }) => ({ topic, session })),
+            scenario.name
+        );
+        assert.deepEqual(
+            displayController(publications),
+            { ...displayController(basePublications), ...scenario.displayController },
+            scenario.name
+        );
+        assert.equal(displayController(publications).DefaultUiLanguage, 'de', scenario.name);
+    }
+});
+
+test('fills the info popup with every authentication method, operator text, and settings buttons', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'popup-info');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const state = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message);
+
+    assert.equal(state.settings.AuthCtrlr.Enabled, true);
+    assert.equal(state.settings.AuthCtrlr.AllowedAuthenticationMethods, 'rfid, mobile, evmac, emv');
+    assert.equal(state.settings.DisplayCtrlr.InfoHideAuthDescription, false);
+    assert.equal(state.settings.DisplayCtrlr.SettingsEnabled, true);
+    assert.equal(state.settings.DisplayCtrlr.ShowSystemInformationBtnAlways, true);
+    assert.ok(state.settings.DisplayCtrlr.InfoText && state.settings.DisplayCtrlr.InfoQrCodeLink && state.settings.DisplayCtrlr.AppName);
+    // The ETL satellite code adds the fourth (regulatory) button; screenshot.js passes it as satProductCode.
+    assert.equal(scenario.satelliteProductCode, 'SC5BSL');
+    assert.deepEqual(publications.find(({ topic }) => topic === 'kempower/config/external_serialnumber'), {
+        topic: 'kempower/config/external_serialnumber',
+        message: 'ABC123',
+        retain: true,
+    });
+});
+
+test('publishes the regulatory energy counter and connector name only for scenarios that configure one', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const regulatoryPublications = publications.filter(
+            ({ topic }) => topic.endsWith('/counters') || topic.startsWith('kempower/config/evse/')
+        );
+        if (scenario.name !== 'popup-regulatory') {
+            assert.deepEqual(regulatoryPublications, [], scenario.name);
+            continue;
+        }
+        const state = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message);
+        assert.deepEqual(regulatoryPublications, [
+            {
+                topic: 'kempower/config/1/2/counters',
+                message: JSON.stringify({ satelliteId: 1, connectorId: 2, energyWh: 99999999999.9, energykWh: 99999999.9999 }),
+                retain: true,
+            },
+            {
+                topic: 'kempower/config/evse/12/DisplayMessageCtrlr',
+                message: JSON.stringify(state.settings.DisplayMessageCtrlr),
+                retain: true,
+            },
+        ]);
+        assert.equal(state.settings.DisplayMessageCtrlr.Number, '2');
+    }
+});

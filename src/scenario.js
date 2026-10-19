@@ -69,6 +69,40 @@ function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
 }
 
+function connectorConfiguration(scenario, connectorId) {
+    return scenario.connectors ? scenario.connectors.find((connector) => connector.connectorId === connectorId) : scenario;
+}
+
+// The regulatory popup reads the energy counter and the connector name from these retained topics (system-information.service.ts).
+function createRegulatoryPublications(states, scenario) {
+    const publications = [];
+    for (const { session, settings } of states) {
+        const connector = connectorConfiguration(scenario, session.connectorId);
+        if (connector?.energyCounterWh === undefined) {
+            continue;
+        }
+        const { satelliteId, connectorId } = session;
+        publications.push(
+            {
+                topic: `kempower/config/${satelliteId}/${connectorId}/counters`,
+                message: JSON.stringify({
+                    satelliteId,
+                    connectorId,
+                    energyWh: connector.energyCounterWh,
+                    energykWh: connector.energyCounterWh / 1000,
+                }),
+                retain: true,
+            },
+            {
+                topic: `kempower/config/evse/${satelliteId}${connectorId}/DisplayMessageCtrlr`,
+                message: JSON.stringify(settings.DisplayMessageCtrlr),
+                retain: true,
+            }
+        );
+    }
+    return publications;
+}
+
 function findSingleCcsState(fixture) {
     return fixture.states.find(
         (state) => state.session?.satelliteId === 1 && state.session?.connectorId === 2
@@ -100,9 +134,7 @@ function configureReadyState(state, scenario, language) {
     const configuredState = structuredClone(state);
     const settings = configuredState.settings;
     const session = configuredState.session;
-    const connector = scenario.connectors
-        ? scenario.connectors.find(({ connectorId }) => connectorId === session.connectorId)
-        : scenario;
+    const connector = connectorConfiguration(scenario, session.connectorId);
 
     if (!connector) {
         throw new Error(`ready connector configuration was not found: ${session.connectorId}`);
@@ -346,9 +378,11 @@ function configureAuthorizeToStopState(state, scenario, language) {
 }
 
 export async function createScenarioPublications({ language, repositoryRoot, scenario }) {
-    const fixtureFile = FIXTURE_FILES[scenario.name];
+    // A popup scenario builds the state of its base scenario and opens the popup over it.
+    const shape = scenario.baseState || scenario.name;
+    const fixtureFile = FIXTURE_FILES[shape];
     if (!fixtureFile) {
-        throw new Error(`scenario payload generation is not implemented yet: ${scenario.name}`);
+        throw new Error(`scenario payload generation is not implemented yet: ${shape}`);
     }
 
     const fixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, fixtureFile);
@@ -356,7 +390,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     let states;
     let systemStructure;
 
-    if (scenario.name === 'triple-charging') {
+    if (shape === 'triple-charging') {
         const chargingFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, 'dual_charging.json');
         const chargingFixture = JSON.parse(await readFile(chargingFixturePath, 'utf8'));
         const chargingState = findSingleCcsState(chargingFixture);
@@ -367,7 +401,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             configureChargingState(state.session.connectorId === 2 ? chargingState : state, scenario, language)
         );
         systemStructure = fixture.systemStructure;
-    } else if (scenario.name === 'single-ready' || scenario.name === 'single-maintenance') {
+    } else if (shape === 'single-ready' || shape === 'single-maintenance') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
@@ -388,23 +422,23 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
         states = [configureAuthorizationPromptState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (scenario.name.startsWith('single-') && scenario.chargingState) {
+    } else if (shape.startsWith('single-') && scenario.chargingState) {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
         states = [configurePreparingState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
-    } else if (READY_SCENARIOS.includes(scenario.name)) {
+    } else if (READY_SCENARIOS.includes(shape)) {
         states = fixture.states.map((state) => configureReadyState(state, scenario, language));
         systemStructure = configureReadySystemStructure(fixture.systemStructure, scenario);
-    } else if (scenario.name === 'single-charging' || scenario.name === 'single-ended' || scenario.name === 'reference-charging') {
+    } else if (shape === 'single-charging' || shape === 'single-ended' || shape === 'reference-charging') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
         states = [
-            scenario.name === 'single-ended'
+            shape === 'single-ended'
                 ? configureEndedState(sourceState, scenario, language)
                 : configureChargingState(sourceState, scenario, language),
         ];
@@ -417,6 +451,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     const displayController = states[0]?.settings?.DisplayCtrlr;
     if (!displayController) {
         throw new Error(`display controller settings were not found in fixture: ${fixturePath}`);
+    }
+    if (scenario.displayController) {
+        for (const state of states) {
+            Object.assign(state.settings.DisplayCtrlr, scenario.displayController);
+        }
     }
 
     // Every fixture playlist position is English-only operator content that replaces the panel's translated content.
@@ -452,6 +491,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     if (scenario.chargerSerialNumber) {
         publications.push({ topic: CHARGER_SERIAL_TOPIC, message: scenario.chargerSerialNumber, retain: true });
     }
+    publications.push(...createRegulatoryPublications(states, scenario));
     if (scenario.switchTo) {
         for (const state of states) {
             publications.push({
