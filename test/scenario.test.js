@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { createScenarioPublications } from '../src/scenario.js';
+import { chargingHistoryStepAges, chargingStateAtAge, createScenarioPublications } from '../src/scenario.js';
 
 const projectDirectory = path.resolve(import.meta.dirname, '..');
 const repositoryRoot = path.resolve(projectDirectory, '../charger-node-mono');
+
+function fixtureAgeSeconds(state) {
+    return (Date.parse(state.session.timestamp) - Date.parse(state.session.session.chargingStartTime)) / 1000;
+}
 
 test('publishes a plug type for every connector of every scenario', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
@@ -610,19 +614,34 @@ test('rejects a switched session that has already started charging', async () =>
 test('builds every popup scenario on the unchanged session of its base scenario', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const popupScenarios = configuration.scenarios.filter(({ popup }) => popup);
-    assert.deepEqual(popupScenarios.map(({ name }) => name), ['popup-info', 'popup-regulatory', 'popup-charging-details']);
+    assert.deepEqual(popupScenarios.map(({ name }) => name), [
+        'popup-info',
+        'popup-regulatory',
+        'popup-charging-details',
+        'popup-charging-details-limit-vehicle',
+        'popup-charging-details-limit-shared',
+        'popup-charging-details-limit-charger',
+        'popup-charging-details-limit-grid',
+        'popup-charging-details-limit-queue',
+    ]);
 
     for (const scenario of popupScenarios) {
         const baseScenario = configuration.scenarios.find(({ name }) => name === scenario.baseState);
         const publications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario });
         const basePublications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario: baseScenario });
         const states = (items) =>
-            items.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ topic, message }) => ({ topic, ...JSON.parse(message) }));
+            items
+                .filter(({ topic, phase }) => topic.startsWith('kempower/panel/state/') && !phase)
+                .map(({ topic, message }) => ({ topic, ...JSON.parse(message) }));
         const displayController = (items) => JSON.parse(items.find(({ topic }) => topic === 'kempower/config/DisplayCtrlr').message);
+        // A history scenario starts from the base session at the fixture's age, under its first segment.
+        const expectedStates = states(basePublications).map((state) =>
+            scenario.chargingHistory ? chargingStateAtAge(state, scenario.chargingHistory, fixtureAgeSeconds(state)) : state
+        );
 
         assert.deepEqual(
             states(publications).map(({ topic, session }) => ({ topic, session })),
-            states(basePublications).map(({ topic, session }) => ({ topic, session })),
+            expectedStates.map(({ topic, session }) => ({ topic, session })),
             scenario.name
         );
         assert.deepEqual(
@@ -681,4 +700,90 @@ test('publishes the regulatory energy counter and connector name only for scenar
         ]);
         assert.equal(state.settings.DisplayMessageCtrlr.Number, '2');
     }
+});
+
+test('builds the charging session at a simulated age from the charging history', () => {
+    const state = {
+        session: {
+            timestamp: '2026-01-01T12:00:17.000Z',
+            session: { chargingStartTime: '2026-01-01T12:00:00.000Z', powerW: 1, powerkW: 1, powerLimitation: 'Vehicle', SoC: 19, startSoC: 19 },
+        },
+    };
+    const original = structuredClone(state);
+    const chargingHistory = {
+        endSoc: 40,
+        segments: [
+            { minutes: 12, powerKw: 40, powerLimitation: 'Charger' },
+            { minutes: 12, powerKw: 0, powerLimitation: 'Queue' },
+        ],
+    };
+    const at = (ageSeconds) => {
+        const { session } = chargingStateAtAge(state, chargingHistory, ageSeconds);
+        const { powerW, powerkW, powerLimitation, SoC } = session.session;
+        return { timestamp: session.timestamp, powerW, powerkW, powerLimitation, SoC };
+    };
+
+    assert.deepEqual(at(17), { timestamp: '2026-01-01T12:00:17.000Z', powerW: 40000, powerkW: 40, powerLimitation: 'Charger', SoC: 19 });
+    assert.deepEqual(at(719), { timestamp: '2026-01-01T12:11:59.000Z', powerW: 40000, powerkW: 40, powerLimitation: 'Charger', SoC: 29 });
+    assert.deepEqual(at(720), { timestamp: '2026-01-01T12:12:00.000Z', powerW: 0, powerkW: 0, powerLimitation: 'Queue', SoC: 30 });
+    assert.deepEqual(at(1440), { timestamp: '2026-01-01T12:24:00.000Z', powerW: 0, powerkW: 0, powerLimitation: 'Queue', SoC: 40 });
+    assert.deepEqual(at(2000), at(1440), 'the age stops at the end of the history');
+    assert.deepEqual(state, original, 'the input state is not changed');
+});
+
+test('steps the charging history every 4 simulated minutes and at every segment start', () => {
+    const history = (...minutes) => ({ endSoc: 40, segments: minutes.map((value) => ({ minutes: value, powerKw: 1, powerLimitation: 'Vehicle' })) });
+
+    assert.deepEqual(chargingHistoryStepAges(history(12, 12)), [240, 480, 720, 960, 1200, 1440]);
+    assert.deepEqual(chargingHistoryStepAges(history(5, 7)), [240, 300, 480, 720]);
+    assert.deepEqual(chargingHistoryStepAges(history(1)), [60]);
+});
+
+test('publishes every charging history step of the limitation scenarios after the initial state', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const historyScenarios = configuration.scenarios.filter(({ chargingHistory }) => chargingHistory);
+    assert.deepEqual(
+        historyScenarios.map(({ name, chargingHistory }) => [name, chargingHistory.segments.map(({ powerLimitation }) => powerLimitation)]),
+        [
+            ['popup-charging-details-limit-vehicle', ['Charger', 'Vehicle']],
+            ['popup-charging-details-limit-shared', ['Charger', 'Shared']],
+            ['popup-charging-details-limit-charger', ['Shared', 'Charger']],
+            ['popup-charging-details-limit-grid', ['Charger', 'Grid']],
+            ['popup-charging-details-limit-queue', ['Charger', 'Queue']],
+        ]
+    );
+
+    for (const scenario of historyScenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const [initialState] = publications.filter(({ topic, phase }) => topic === 'kempower/panel/state/1/2' && !phase);
+        const steps = publications.filter(({ phase }) => phase === 'history');
+        const [first, tested] = scenario.chargingHistory.segments;
+        const initial = JSON.parse(initialState.message);
+
+        assert.equal(initial.session.session.powerLimitation, first.powerLimitation, scenario.name);
+        assert.equal(initial.session.session.powerW, first.powerKw * 1000, scenario.name);
+        assert.equal(Math.round(fixtureAgeSeconds(initial)), 17, scenario.name);
+        assert.deepEqual(steps.map(({ ageSeconds }) => ageSeconds), [240, 480, 720, 960, 1200, 1440], scenario.name);
+        assert.ok(steps.every(({ topic, retain }) => topic === 'kempower/panel/state/1/2' && retain === false), scenario.name);
+        for (const { ageSeconds, message } of steps) {
+            const { session } = JSON.parse(message);
+            assert.equal(fixtureAgeSeconds({ session }), ageSeconds, scenario.name);
+            assert.equal(session.session.powerLimitation, ageSeconds < 720 ? first.powerLimitation : tested.powerLimitation, scenario.name);
+            assert.equal(session.session.id, initial.session.session.id, `${scenario.name}: one charging session`);
+        }
+        assert.equal(JSON.parse(steps.at(-1).message).session.session.SoC, 40, scenario.name);
+    }
+});
+
+test('rejects a charging history on a session that is not charging', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = structuredClone(configuration.scenarios.find(({ name }) => name === 'popup-charging-details-limit-vehicle'));
+    scenario.baseState = 'single-ended';
+    Object.assign(scenario, configuration.scenarios.find(({ name }) => name === 'single-ended'), {
+        baseState: 'single-ended',
+        chargingHistory: scenario.chargingHistory,
+        name: scenario.name,
+    });
+
+    await assert.rejects(createScenarioPublications({ language: 'en', repositoryRoot, scenario }), /needs a charging session that has started and not ended/);
 });

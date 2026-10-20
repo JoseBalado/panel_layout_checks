@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer';
 import { updateScenarioFindings } from './findings.js';
 import { drawLayoutAnnotations, measureLayout } from './layout.js';
 import { publishMessage } from './mqtt.js';
-import { createScenarioPublications } from './scenario.js';
+import { chargingHistoryTimeline, createScenarioPublications } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
@@ -59,10 +59,13 @@ const publications = captureOnly
           scenario,
       });
 const retainedPublications = publications.filter(({ retain }) => retain);
-const initialTransientPublications = publications.filter(({ retain, phase }) => !retain && phase !== 'switched');
+const initialTransientPublications = publications.filter(({ retain, phase }) => !retain && !phase);
 const switchedPublications = publications.filter(({ phase }) => phase === 'switched');
 const switchedTopics = new Set(switchedPublications.map(({ topic }) => topic));
+const historyPublications = publications.filter(({ phase }) => phase === 'history');
 let transientPublications = initialTransientPublications;
+// Panel-ui samples the session every 5 s, so every history step is held long enough for at least one sample.
+const HISTORY_STEP_HOLD_MILLISECONDS = 6_000;
 
 const AUTH_STEPS_OVERLAYS = {
     Authenticated: '.authenticated',
@@ -289,6 +292,56 @@ async function captureTriggeredOverlay(page) {
     return result;
 }
 
+// The synthetic clock: each step replaces the charging session with its state at a later simulated age.
+async function playChargingHistory() {
+    const historyTopics = new Set(historyPublications.map(({ topic }) => topic));
+    const otherPublications = initialTransientPublications.filter(({ topic }) => !historyTopics.has(topic));
+    const ages = [...new Set(historyPublications.map(({ ageSeconds }) => ageSeconds))];
+    for (const ageSeconds of ages) {
+        switchTransientPublications([
+            ...otherPublications,
+            ...historyPublications.filter((publication) => publication.ageSeconds === ageSeconds),
+        ]);
+        await delay(HISTORY_STEP_HOLD_MILLISECONDS);
+    }
+    console.log(`Charging history played: ${ages.length} steps to ${ages.at(-1) / 60} simulated minutes`);
+}
+
+// Reads the samples the popup graph is drawn from; window.ng exists in the development build that npm start serves.
+async function verifyChargingHistory(page) {
+    const { segments, totalSeconds } = chargingHistoryTimeline(scenario.chargingHistory);
+    const details = await page.evaluate(() => {
+        const element = document.querySelector('app-charging-details');
+        const componentDetails = element && window.ng?.getComponent?.(element)?.details;
+        return componentDetails && {
+            currentSeconds: componentDetails.powerSamples.at(-1)?.x,
+            powerLimitationSamples: componentDetails.powerLimitationSamples,
+        };
+    });
+    if (!details) {
+        throw new Error('the popup charging details are not readable; panel-ui must be the development build (window.ng)');
+    }
+    // The first sample is taken at the fixture's session age, not at 0.
+    const actual = {
+        currentSeconds: details.currentSeconds,
+        powerLimitationSamples: details.powerLimitationSamples.map(({ x, powerLimitation }, index) => ({
+            x: index === 0 ? 0 : x,
+            powerLimitation,
+        })),
+    };
+    const expected = {
+        currentSeconds: totalSeconds,
+        powerLimitationSamples: segments
+            .filter((segment, index) => index === 0 || segment.powerLimitation !== segments[index - 1].powerLimitation)
+            .map(({ startSeconds, powerLimitation }) => ({ x: startSeconds, powerLimitation })),
+    };
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        throw new Error(`charging history was not sampled as published: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+    }
+    const limitations = expected.powerLimitationSamples.map(({ x, powerLimitation }) => `${powerLimitation} from ${x / 60} min`);
+    console.log(`Charging history verified: ${limitations.join(', ')}; current position ${totalSeconds / 60} min`);
+}
+
 async function openPopup(page) {
     const { action, tap } = scenario.popup;
     if (action) {
@@ -312,9 +365,15 @@ async function openPopup(page) {
 // A popup is opened after the language selection, which would otherwise replace it with the language menu.
 async function capturePopup(page) {
     const { selector } = scenario.popup;
+    if (scenario.chargingHistory) {
+        await playChargingHistory();
+    }
     await openPopup(page);
     await page.waitForSelector(selector, { timeout: 5_000 });
     const popupOpenedAt = Date.now();
+    if (scenario.chargingHistory) {
+        await verifyChargingHistory(page);
+    }
     await waitForImagesToSettle(page);
     const result = await capture(page);
     const elapsed = Date.now() - popupOpenedAt;

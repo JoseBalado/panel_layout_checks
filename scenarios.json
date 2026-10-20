@@ -917,6 +917,146 @@
             "expectedVisibleText": ["38", "19"],
             "productCode": "T500P40C5CS",
             "simulated": false
+        },
+        {
+            "name": "popup-charging-details-limit-vehicle",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "chargingHistory": {
+                "endSoc": 40,
+                "segments": [
+                    { "minutes": 12, "powerKw": 40, "powerLimitation": "Charger" },
+                    { "minutes": 12, "powerKw": 30, "powerLimitation": "Vehicle" }
+                ]
+            },
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["40", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-limit-shared",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "chargingHistory": {
+                "endSoc": 40,
+                "segments": [
+                    { "minutes": 12, "powerKw": 40, "powerLimitation": "Charger" },
+                    { "minutes": 12, "powerKw": 20, "powerLimitation": "Shared" }
+                ]
+            },
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["40", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-limit-charger",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "chargingHistory": {
+                "endSoc": 40,
+                "segments": [
+                    { "minutes": 12, "powerKw": 20, "powerLimitation": "Shared" },
+                    { "minutes": 12, "powerKw": 40, "powerLimitation": "Charger" }
+                ]
+            },
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["20", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-limit-grid",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "chargingHistory": {
+                "endSoc": 40,
+                "segments": [
+                    { "minutes": 12, "powerKw": 40, "powerLimitation": "Charger" },
+                    { "minutes": 12, "powerKw": 25, "powerLimitation": "Grid" }
+                ]
+            },
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["40", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-limit-queue",
+            "baseState": "single-charging",
+            "popup": { "tap": "app-charging app-battery .battery", "selector": "app-charging-details.open" },
+            "authorizationMethods": [],
+            "chargingHistory": {
+                "endSoc": 40,
+                "segments": [
+                    { "minutes": 12, "powerKw": 40, "powerLimitation": "Charger" },
+                    { "minutes": 12, "powerKw": 0, "powerLimitation": "Queue" }
+                ]
+            },
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["40", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
         }
     ]
 }

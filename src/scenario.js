@@ -64,6 +64,50 @@ const TARIFFS_TOPIC = 'kempower/config/tariffs';
 const TARIFF_COST_CONTROLLER_TOPIC = 'kempower/config/TariffCostCtrlr';
 const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
 const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
+export const POWER_LIMITATIONS = ['Vehicle', 'Shared', 'Charger', 'Grid', 'Queue'];
+// Simulated session ages between history steps; screenshot.js holds each step past one 5 s panel sample.
+const CHARGING_HISTORY_STEP_SECONDS = 240;
+
+export function chargingHistoryTimeline({ segments }) {
+    let startSeconds = 0;
+    const timeline = segments.map((segment) => {
+        const item = { ...segment, startSeconds, endSeconds: startSeconds + segment.minutes * 60 };
+        startSeconds = item.endSeconds;
+        return item;
+    });
+    return { segments: timeline, totalSeconds: startSeconds };
+}
+
+// The session as sessmgr would publish it at the given age; panel-ui places its graph samples at timestamp - chargingStartTime.
+export function chargingStateAtAge(state, chargingHistory, ageSeconds) {
+    const { segments, totalSeconds } = chargingHistoryTimeline(chargingHistory);
+    const age = Math.min(ageSeconds, totalSeconds);
+    const segment = segments.find(({ endSeconds }) => age < endSeconds) ?? segments.at(-1);
+    const historyState = structuredClone(state);
+    const session = historyState.session.session;
+
+    historyState.session.timestamp = new Date(Date.parse(session.chargingStartTime) + Math.round(age * 1000)).toISOString();
+    session.powerW = segment.powerKw * 1000;
+    session.powerkW = segment.powerKw;
+    session.powerLimitation = segment.powerLimitation;
+    session.SoC = Math.round(session.startSoC + ((chargingHistory.endSoc - session.startSoC) * age) / totalSeconds);
+    return historyState;
+}
+
+// Every step age plus every segment start, so each limitation change is sampled at its exact start.
+export function chargingHistoryStepAges(chargingHistory) {
+    const { segments, totalSeconds } = chargingHistoryTimeline(chargingHistory);
+    const ages = new Set(segments.slice(1).map(({ startSeconds }) => startSeconds));
+    for (let age = CHARGING_HISTORY_STEP_SECONDS; age < totalSeconds; age += CHARGING_HISTORY_STEP_SECONDS) {
+        ages.add(age);
+    }
+    ages.add(totalSeconds);
+    return [...ages].sort((a, b) => a - b);
+}
+
+function sessionAgeSeconds(state) {
+    return (Date.parse(state.session.timestamp) - Date.parse(state.session.session.chargingStartTime)) / 1000;
+}
 
 function panelStateTopic(state) {
     return `kempower/panel/state/${state.session.satelliteId}/${state.session.connectorId}`;
@@ -457,6 +501,12 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             Object.assign(state.settings.DisplayCtrlr, scenario.displayController);
         }
     }
+    if (scenario.chargingHistory) {
+        if (states.some(({ session }) => !session.session.chargingStartTime || session.session.chargingEndTime)) {
+            throw new Error(`${scenario.name}: chargingHistory needs a charging session that has started and not ended`);
+        }
+        states = states.map((state) => chargingStateAtAge(state, scenario.chargingHistory, sessionAgeSeconds(state)));
+    }
 
     // Every fixture playlist position is English-only operator content that replaces the panel's translated content.
     const playlist = { lastModified: fixture.playlist?.lastModified };
@@ -500,6 +550,19 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
                 retain: false,
                 phase: 'switched',
             });
+        }
+    }
+    if (scenario.chargingHistory) {
+        for (const ageSeconds of chargingHistoryStepAges(scenario.chargingHistory)) {
+            for (const state of states) {
+                publications.push({
+                    topic: panelStateTopic(state),
+                    message: JSON.stringify(chargingStateAtAge(state, scenario.chargingHistory, ageSeconds)),
+                    retain: false,
+                    phase: 'history',
+                    ageSeconds,
+                });
+            }
         }
     }
 

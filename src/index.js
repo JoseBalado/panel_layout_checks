@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
-import { createScenarioPublications } from './scenario.js';
+import { createScenarioPublications, POWER_LIMITATIONS } from './scenario.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -113,7 +113,37 @@ function validateConfiguration(configuration) {
         ) {
             throw new Error(`${scenario.name}: popup needs a selector and either an action or a tap selector`);
         }
+        if (scenario.chargingHistory !== undefined) {
+            validateChargingHistory(scenario);
+        }
         scenarioNames.add(scenario.name);
+    }
+}
+
+function validateChargingHistory({ chargingHistory, name, popup }) {
+    const { endSoc, segments } = chargingHistory ?? {};
+    if (!popup) {
+        throw new Error(`${name}: chargingHistory is played before a popup opens, so it needs a popup`);
+    }
+    if (!Number.isFinite(endSoc) || endSoc < 0 || endSoc > 100) {
+        throw new Error(`${name}: chargingHistory.endSoc must be a number from 0 to 100`);
+    }
+    if (!Array.isArray(segments) || segments.length === 0) {
+        throw new Error(`${name}: chargingHistory.segments must contain at least one segment`);
+    }
+    for (const [index, { minutes, powerKw, powerLimitation }] of segments.entries()) {
+        if (!Number.isInteger(minutes) || minutes <= 0) {
+            throw new Error(`${name}: chargingHistory segment ${index} minutes must be a positive integer`);
+        }
+        if (!Number.isFinite(powerKw) || powerKw < 0) {
+            throw new Error(`${name}: chargingHistory segment ${index} powerKw must be a non-negative number`);
+        }
+        if (!POWER_LIMITATIONS.includes(powerLimitation)) {
+            throw new Error(`${name}: chargingHistory segment ${index} powerLimitation must be one of ${POWER_LIMITATIONS.join(', ')}`);
+        }
+        if (index > 0 && powerLimitation === segments[index - 1].powerLimitation) {
+            throw new Error(`${name}: chargingHistory segment ${index} must change the powerLimitation of the segment before it`);
+        }
     }
 }
 
@@ -180,10 +210,14 @@ async function main() {
             if (options.publish) {
                 publishMessage(mqttPublication);
             }
+            const phases = {
+                history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
+                switched: ', switched to after language selection',
+            };
             console.log(
                 `- ${publication.topic} (${Buffer.byteLength(publication.message)} bytes, ${
                     publication.retain ? 'retained' : 'not retained'
-                }${publication.phase === 'switched' ? ', switched to after language selection' : ''})`
+                }${phases[publication.phase] ?? ''})`
             );
         }
         if (!options.publish) {
