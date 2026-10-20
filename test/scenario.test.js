@@ -422,6 +422,40 @@ test('removes fixture simulation mode from the production single-charging baseli
     assert.equal(state.session.session.simulated, false);
 });
 
+test('changes only the power limitation, and the power of the queued session, in the single-charging limitation scenarios', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const baseScenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
+    const limitScenarios = configuration.scenarios.filter(({ name }) => name.startsWith('single-charging-limit-'));
+    const statePublication = (publications) => publications.find(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const basePublications = await createScenarioPublications({ language: 'fr', repositoryRoot, scenario: baseScenario });
+    const baseState = JSON.parse(statePublication(basePublications).message);
+    assert.equal(baseState.session.session.powerLimitation, 'Vehicle');
+
+    assert.deepEqual(
+        limitScenarios.map(({ name, baseState: base, connectors }) => [name, base, connectors[0].powerLimitation, connectors[0].chargingPowerKw]),
+        [
+            ['single-charging-limit-shared', 'single-charging', 'Shared', 38],
+            ['single-charging-limit-charger', 'single-charging', 'Charger', 38],
+            ['single-charging-limit-grid', 'single-charging', 'Grid', 38],
+            ['single-charging-limit-queue', 'single-charging', 'Queue', 0],
+        ]
+    );
+    for (const scenario of limitScenarios) {
+        const publications = await createScenarioPublications({ language: 'fr', repositoryRoot, scenario });
+        const expectedState = structuredClone(baseState);
+        const { chargingPowerKw, powerLimitation } = scenario.connectors[0];
+        Object.assign(expectedState.session.session, {
+            powerLimitation,
+            powerkW: chargingPowerKw,
+            powerW: chargingPowerKw * 1000,
+            maxPowerkW: chargingPowerKw,
+        });
+
+        assert.deepEqual(publications.map(({ topic }) => topic), basePublications.map(({ topic }) => topic), scenario.name);
+        assert.deepEqual(JSON.parse(statePublication(publications).message), expectedState, scenario.name);
+    }
+});
+
 test('creates a stopped single session for the connected-cable ended screen', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'single-ended');

@@ -151,6 +151,90 @@
             "simulated": false
         },
         {
+            "name": "single-charging-limit-shared",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "powerLimitation": "Shared",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-charging-limit-charger",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "powerLimitation": "Charger",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-charging-limit-grid",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "powerLimitation": "Grid",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-charging-limit-queue",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 0,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "powerLimitation": "Queue",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["0", "19"],
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
             "name": "dual-charging",
             "authorizationMethods": [],
             "connectors": [

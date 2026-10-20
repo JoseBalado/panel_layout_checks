@@ -386,6 +386,9 @@ function configureChargingState(state, scenario, language) {
     if (connector.energyWh !== undefined) {
         configuredState.session.session.energyWh = connector.energyWh;
     }
+    if (connector.powerLimitation !== undefined) {
+        configuredState.session.session.powerLimitation = connector.powerLimitation;
+    }
     if (scenario.simulated !== undefined) {
         configuredState.session.session.simulated = scenario.simulated;
     }

@@ -126,6 +126,19 @@ function validateConfiguration(configuration) {
         if (scenario.chargingHistory !== undefined) {
             validateChargingHistory(scenario);
         }
+        for (const connector of scenario.connectors ?? []) {
+            if (
+                connector.powerLimitation !== undefined &&
+                (!POWER_LIMITATIONS.includes(connector.powerLimitation) ||
+                    connector.chargingPowerKw === undefined ||
+                    connector.plugType === 'AC')
+            ) {
+                // sessmgr sets powerLimitation only on CCS and CHAdeMO sessions.
+                throw new Error(
+                    `${scenario.name}: connector ${connector.connectorId} powerLimitation must be one of ${POWER_LIMITATIONS.join(', ')}, on a charging DC connector`
+                );
+            }
+        }
         scenarioNames.add(scenario.name);
     }
 }
