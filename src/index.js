@@ -113,6 +113,16 @@ function validateConfiguration(configuration) {
         ) {
             throw new Error(`${scenario.name}: popup needs a selector and either an action or a tap selector`);
         }
+        if (
+            scenario.popup?.switchConnector !== undefined &&
+            (!Number.isInteger(scenario.popup.switchConnector) ||
+                typeof scenario.popup.tap !== 'string' ||
+                !configuration.scenarios
+                    .find(({ name }) => name === scenario.baseState)
+                    ?.connectors?.some(({ connectorId }) => connectorId === scenario.popup.switchConnector))
+        ) {
+            throw new Error(`${scenario.name}: popup.switchConnector must be a connector id of a multi-connector baseState, used with a tap`);
+        }
         if (scenario.chargingHistory !== undefined) {
             validateChargingHistory(scenario);
         }

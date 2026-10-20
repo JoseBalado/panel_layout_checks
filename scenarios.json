@@ -1057,6 +1057,117 @@
             "expectedVisibleText": ["40", "19"],
             "productCode": "T500P40C5CS",
             "simulated": false
+        },
+        {
+            "name": "popup-charging-details-dual",
+            "baseState": "dual-charging",
+            "matrixLanguages": ["en"],
+            "popup": {
+                "switchConnector": 2,
+                "tap": "app-panel:not(.hidden) app-charging app-battery .battery",
+                "selector": "app-charging-details.open"
+            },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "T500P40CC5CS",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-triple",
+            "baseState": "triple-charging",
+            "matrixLanguages": ["en"],
+            "popup": {
+                "switchConnector": 2,
+                "tap": "app-panel:not(.hidden) app-charging app-battery .battery",
+                "selector": "app-charging-details.open"
+            },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "C501P80DC5BSD4",
+            "simulated": false
+        },
+        {
+            "name": "popup-charging-details-triple-ac",
+            "baseState": "triple-charging",
+            "matrixLanguages": ["en"],
+            "popup": {
+                "switchConnector": 3,
+                "tap": "app-panel:not(.hidden) app-charging app-battery .battery",
+                "selector": "app-charging-details.open"
+            },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 11,
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["11"],
+            "productCode": "C501P80DC5BSD4",
+            "simulated": false
         }
     ]
 }

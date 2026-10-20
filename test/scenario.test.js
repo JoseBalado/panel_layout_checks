@@ -371,6 +371,47 @@ test('composes triple charging from the triple structure and charging connector 
     assert.equal(chargingState.session.session.SoC, 19);
 });
 
+test('charges the triple AC connector with a sessmgr-like AC session when it has a charging power', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'popup-charging-details-triple-ac');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const states = publications
+        .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+        .map(({ message }) => JSON.parse(message));
+    const byConnector = Object.fromEntries(states.map((state) => [state.session.connectorId, state.session]));
+    const acSession = byConnector[3].session;
+
+    assert.deepEqual(Object.keys(byConnector), ['1', '2', '3']);
+    assert.equal(byConnector[2].session.isCharging, false);
+    assert.equal(byConnector[3].plugType, 'AC');
+    assert.equal(byConnector[3].maxPowerkW, 22);
+    assert.equal(acSession.isCharging, true);
+    assert.equal(acSession.active, true);
+    assert.equal(acSession.powerkW, 11);
+    assert.equal(acSession.powerW, 11000);
+    assert.deepEqual(acSession.phases, [
+        { number: 1, current: 16, voltage: 230, powerW: 3667 },
+        { number: 2, current: 16, voltage: 230, powerW: 3667 },
+        { number: 3, current: 16, voltage: 230, powerW: 3667 },
+    ]);
+    assert.equal(acSession.currentReservation, 16);
+    for (const field of ['SoC', 'startSoC', 'voltage', 'current', 'pin1temp', 'pin2temp', 'powerLimitation']) {
+        assert.equal(field in acSession, false, field);
+    }
+    assert.ok(acSession.chargingStartTime);
+    assert.ok(Date.parse(byConnector[3].timestamp) > Date.parse(acSession.chargingStartTime));
+});
+
+test('rejects a CCS charging power on a triple connector without the recorded CCS session', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = structuredClone(configuration.scenarios.find(({ name }) => name === 'triple-charging'));
+    scenario.connectors[0].chargingPowerKw = 30;
+    await assert.rejects(
+        createScenarioPublications({ language: 'en', repositoryRoot, scenario }),
+        /recorded CCS charging session belongs to connector 2, not 1/
+    );
+});
+
 test('removes fixture simulation mode from the production single-charging baseline', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
@@ -623,10 +664,18 @@ test('builds every popup scenario on the unchanged session of its base scenario'
         'popup-charging-details-limit-charger',
         'popup-charging-details-limit-grid',
         'popup-charging-details-limit-queue',
+        'popup-charging-details-dual',
+        'popup-charging-details-triple',
+        'popup-charging-details-triple-ac',
     ]);
 
     for (const scenario of popupScenarios) {
-        const baseScenario = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        // A popup scenario may choose which connector charges and drop the fixture's simulation mode; the base is built with both.
+        const baseScenario = {
+            ...configuration.scenarios.find(({ name }) => name === scenario.baseState),
+            ...(scenario.connectors && { connectors: scenario.connectors }),
+            ...(scenario.simulated !== undefined && { simulated: scenario.simulated }),
+        };
         const publications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario });
         const basePublications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario: baseScenario });
         const states = (items) =>

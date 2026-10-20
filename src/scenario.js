@@ -67,6 +67,26 @@ const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
 export const POWER_LIMITATIONS = ['Vehicle', 'Shared', 'Charger', 'Grid', 'Queue'];
 // Simulated session ages between history steps; screenshot.js holds each step past one 5 s panel sample.
 const CHARGING_HISTORY_STEP_SECONDS = 240;
+// CCS fixture session fields that sessmgr acSession.ts never publishes: SoC, DC measurements, pin temperatures, limitation.
+const DC_ONLY_SESSION_FIELDS = [
+    'SoC',
+    'startSoC',
+    'voltage',
+    'current',
+    'pin1temp',
+    'pin2temp',
+    'powerLimitation',
+    'voltageCategory',
+    'targetVoltage',
+    'targetCurrent',
+    'evMaximumVoltage',
+    'evMaximumCurrent',
+    'evMaximumPower',
+    'timeToFull',
+    'timeToBulk',
+    'pmc',
+];
+const AC_PHASE_VOLTAGE = 230;
 
 export function chargingHistoryTimeline({ segments }) {
     let startSeconds = 0;
@@ -151,6 +171,25 @@ function findSingleCcsState(fixture) {
     return fixture.states.find(
         (state) => state.session?.satelliteId === 1 && state.session?.connectorId === 2
     );
+}
+
+// An AC charging session on a recorded AC connector, built from the recorded CCS charging session.
+function createAcChargingState(acState, ccsChargingState) {
+    const chargingState = structuredClone(acState);
+    chargingState.session.timestamp = ccsChargingState.session.timestamp;
+    chargingState.session.session = structuredClone(ccsChargingState.session.session);
+    for (const field of DC_ONLY_SESSION_FIELDS) {
+        delete chargingState.session.session[field];
+    }
+    return chargingState;
+}
+
+// Balanced three-phase meter values as sessmgr emeterAC.ts publishes them; currentReservation is the offered current.
+function configureAcPhases(session, powerKw) {
+    const phasePowerW = Math.round((powerKw * 1000) / 3);
+    const current = Math.round(phasePowerW / AC_PHASE_VOLTAGE);
+    session.phases = [1, 2, 3].map((number) => ({ number, current, voltage: AC_PHASE_VOLTAGE, powerW: phasePowerW }));
+    session.currentReservation = current;
 }
 
 function createSingleSystemStructure(systemStructure) {
@@ -336,6 +375,9 @@ function configureChargingState(state, scenario, language) {
         configuredState.session.session.powerkW = connector.chargingPowerKw;
         configuredState.session.session.powerW = connector.chargingPowerKw * 1000;
         configuredState.session.session.maxPowerkW = connector.chargingPowerKw;
+        if (connector.plugType === 'AC') {
+            configureAcPhases(configuredState.session.session, connector.chargingPowerKw);
+        }
     }
     if (connector.soc !== undefined) {
         configuredState.session.session.SoC = connector.soc;
@@ -441,9 +483,20 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         if (!chargingState) {
             throw new Error(`single CCS state was not found in fixture: ${chargingFixturePath}`);
         }
-        states = fixture.states.map((state) =>
-            configureChargingState(state.session.connectorId === 2 ? chargingState : state, scenario, language)
-        );
+        // Every connector configured with a charging power charges; the others keep their recorded ready state.
+        states = fixture.states.map((state) => {
+            const connectorId = state.session.connectorId;
+            if (connectorConfiguration(scenario, connectorId)?.chargingPowerKw === undefined) {
+                return configureChargingState(state, scenario, language);
+            }
+            if (state.session.plugType === 'AC') {
+                return configureChargingState(createAcChargingState(state, chargingState), scenario, language);
+            }
+            if (connectorId !== chargingState.session.connectorId) {
+                throw new Error(`${scenario.name}: the recorded CCS charging session belongs to connector ${chargingState.session.connectorId}, not ${connectorId}`);
+            }
+            return configureChargingState(chargingState, scenario, language);
+        });
         systemStructure = fixture.systemStructure;
     } else if (shape === 'single-ready' || shape === 'single-maintenance') {
         const sourceState = findSingleCcsState(fixture);

@@ -342,16 +342,26 @@ async function verifyChargingHistory(page) {
     console.log(`Charging history verified: ${limitations.join(', ')}; current position ${totalSeconds / 60} min`);
 }
 
+function publishPanelInput(action) {
+    // Panel-ui throttles TOUCHPANEL and KEYBOARD input events only, so a PANEL input is handled at once.
+    publishMessage({
+        ...configuration.mqtt,
+        topic: popupInputTopic,
+        message: JSON.stringify({ source: 'PANEL', action }),
+        retain: false,
+    });
+}
+
 async function openPopup(page) {
-    const { action, tap } = scenario.popup;
+    const { action, switchConnector, tap } = scenario.popup;
+    if (switchConnector !== undefined) {
+        // A tap on a dual or triple side sends this input; panel-ui itself then shows that connector's single view.
+        publishPanelInput(`SWITCH_CONNECTOR:${switchConnector}`);
+        await page.waitForSelector(tap, { visible: true, timeout: 5_000 });
+        console.log(`Switched to connector ${switchConnector}`);
+    }
     if (action) {
-        // Panel-ui throttles TOUCHPANEL and KEYBOARD input events only, so PANEL opens the popup at once.
-        publishMessage({
-            ...configuration.mqtt,
-            topic: popupInputTopic,
-            message: JSON.stringify({ source: 'PANEL', action }),
-            retain: false,
-        });
+        publishPanelInput(action);
         return;
     }
     const target = await page.$(tap);
@@ -359,7 +369,17 @@ async function openPopup(page) {
     if (!box || box.width === 0 || box.height === 0) {
         throw new Error(`${scenario.name}: popup tap target ${tap} is not rendered`);
     }
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    // Panel-ui blocks touch for 1 s after every input event with a full-screen overlay (screen-disabler.service.ts).
+    await page.waitForFunction(
+        (element, pointX, pointY) => element.contains(document.elementFromPoint(pointX, pointY)),
+        { timeout: 5_000 },
+        target,
+        x,
+        y
+    );
+    await page.touchscreen.tap(x, y);
 }
 
 // A popup is opened after the language selection, which would otherwise replace it with the language menu.
