@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import puppeteer from 'puppeteer';
-import { drawLayoutAnnotations, measureLayout } from '../src/layout.js';
+import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from '../src/layout.js';
 
 test('draws a visible rectangle for a narrow finding', async () => {
     const browser = await puppeteer.launch({ headless: true });
@@ -613,6 +613,69 @@ test('marks clipped text truncated with an ellipsis, even by a fraction of a pix
         assert.equal(clippings['#truncated'].ellipsis, true);
         assert.equal(clippings['#subpixel'].ellipsis, true);
         assert.equal(clippings['#clipped'].ellipsis, undefined);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('reports canvas text cut by its canvas, also after an offscreen copy', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>canvas { position: absolute; top: 0; }</style>
+            <canvas id="graph" width="400" height="200" style="left: 0"></canvas>
+            <canvas id="side" width="100" height="50" style="left: 250px; top: 220px"></canvas>
+        `);
+        await page.evaluate(installCanvasTextRecorder);
+        const widths = await page.evaluate(() => {
+            const offscreen = document.createElement('canvas');
+            [offscreen.width, offscreen.height] = [400, 200];
+            const offscreenContext = offscreen.getContext('2d');
+            const graph = document.querySelector('#graph').getContext('2d');
+            // Two redraws, as the graph redraws on every update: only the latest drawing counts.
+            for (let draw = 0; draw < 2; draw += 1) {
+                offscreenContext.clearRect(0, 0, 400, 200);
+                offscreenContext.save();
+                offscreenContext.translate(0, 50);
+                offscreenContext.font = 'bold 20px sans-serif';
+                offscreenContext.textAlign = 'center';
+                offscreenContext.fillText('Wide limitation label', 30, 40);
+                offscreenContext.fillText('12', 200, 20);
+                offscreenContext.restore();
+                graph.globalCompositeOperation = 'copy';
+                graph.drawImage(offscreen, 0, 0, 400, 200, 0, 0, 400, 200);
+                graph.globalCompositeOperation = 'source-over';
+            }
+            const side = document.querySelector('#side').getContext('2d');
+            side.font = '20px sans-serif';
+            side.fillText('Beyond', 60, 30);
+            offscreenContext.font = 'bold 20px sans-serif';
+            offscreenContext.textAlign = 'center';
+            const wide = offscreenContext.measureText('Wide limitation label');
+            const beyond = side.measureText('Beyond');
+            return {
+                wide: { actualBoundingBoxLeft: wide.actualBoundingBoxLeft, actualBoundingBoxDescent: wide.actualBoundingBoxDescent },
+                beyond: { actualBoundingBoxRight: beyond.actualBoundingBoxRight },
+            };
+        });
+
+        const report = await page.evaluate(measureLayout);
+        const canvasTexts = report.elements.filter(({ type }) => type === 'canvas-text');
+        const clippings = report.findings.filter(({ type }) => type === 'canvas-text-clipping');
+        const textOf = (finding) => canvasTexts.find(({ id }) => id === finding.elementIds[0]).text;
+
+        assert.deepEqual(canvasTexts.map(({ text, locator }) => [text, locator]), [
+            ['Wide limitation label', '#graph'],
+            ['12', '#graph'],
+            ['Beyond', '#side'],
+        ]);
+        assert.deepEqual(clippings.map(textOf), ['Wide limitation label', 'Beyond']);
+        assert.deepEqual(clippings[0].cut, { left: Math.round(widths.wide.actualBoundingBoxLeft - 30) });
+        assert.deepEqual(clippings[1].cut, { right: Math.round(60 + widths.beyond.actualBoundingBoxRight - 100) });
+        assert.equal(clippings[0].bounds.left, 0);
+        assert.equal(Math.round(canvasTexts[0].bounds.bottom), Math.round(90 + widths.wide.actualBoundingBoxDescent));
     } finally {
         await browser.close();
     }

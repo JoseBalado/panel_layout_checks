@@ -126,6 +126,15 @@ function validateConfiguration(configuration) {
         if (scenario.chargingHistory !== undefined) {
             validateChargingHistory(scenario);
         }
+        if (
+            scenario.popup?.touchSegment !== undefined &&
+            (!Number.isInteger(scenario.popup.touchSegment) ||
+                scenario.popup.touchSegment < 0 ||
+                scenario.popup.touchSegment >= (scenario.chargingHistory?.segments.length ?? 0))
+        ) {
+            // Segments differ in limitation, so each history segment is one graph segment.
+            throw new Error(`${scenario.name}: popup.touchSegment must be the index of a chargingHistory segment`);
+        }
         for (const connector of scenario.connectors ?? []) {
             if (
                 connector.powerLimitation !== undefined &&

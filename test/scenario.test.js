@@ -698,6 +698,12 @@ test('builds every popup scenario on the unchanged session of its base scenario'
         'popup-charging-details-limit-charger',
         'popup-charging-details-limit-grid',
         'popup-charging-details-limit-queue',
+        'popup-charging-details-edge-first-vehicle',
+        'popup-charging-details-edge-first-charger',
+        'popup-charging-details-edge-first-grid',
+        'popup-charging-details-edge-latest-vehicle',
+        'popup-charging-details-edge-latest-charger',
+        'popup-charging-details-edge-latest-grid',
         'popup-charging-details-dual',
         'popup-charging-details-triple',
         'popup-charging-details-triple-ac',
@@ -825,15 +831,25 @@ test('steps the charging history every 4 simulated minutes and at every segment 
 test('publishes every charging history step of the limitation scenarios after the initial state', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const historyScenarios = configuration.scenarios.filter(({ chargingHistory }) => chargingHistory);
+    const twoEqualSegments = [240, 480, 720, 960, 1200, 1440];
+    const shortFirstSegment = [60, ...twoEqualSegments];
+    const shortLatestSegment = [240, 480, 720, 960, 1200, 1440, 1680, 1740, 1800];
+    const expectedSteps = new Map([
+        ['popup-charging-details-limit-vehicle', [['Charger', 'Vehicle'], twoEqualSegments]],
+        ['popup-charging-details-limit-shared', [['Charger', 'Shared'], twoEqualSegments]],
+        ['popup-charging-details-limit-charger', [['Shared', 'Charger'], twoEqualSegments]],
+        ['popup-charging-details-limit-grid', [['Charger', 'Grid'], twoEqualSegments]],
+        ['popup-charging-details-limit-queue', [['Charger', 'Queue'], twoEqualSegments]],
+        ['popup-charging-details-edge-first-vehicle', [['Vehicle', 'Charger'], shortFirstSegment]],
+        ['popup-charging-details-edge-first-charger', [['Charger', 'Shared'], shortFirstSegment]],
+        ['popup-charging-details-edge-first-grid', [['Grid', 'Charger'], shortFirstSegment]],
+        ['popup-charging-details-edge-latest-vehicle', [['Charger', 'Vehicle'], shortLatestSegment]],
+        ['popup-charging-details-edge-latest-charger', [['Shared', 'Charger'], shortLatestSegment]],
+        ['popup-charging-details-edge-latest-grid', [['Charger', 'Grid'], shortLatestSegment]],
+    ]);
     assert.deepEqual(
         historyScenarios.map(({ name, chargingHistory }) => [name, chargingHistory.segments.map(({ powerLimitation }) => powerLimitation)]),
-        [
-            ['popup-charging-details-limit-vehicle', ['Charger', 'Vehicle']],
-            ['popup-charging-details-limit-shared', ['Charger', 'Shared']],
-            ['popup-charging-details-limit-charger', ['Shared', 'Charger']],
-            ['popup-charging-details-limit-grid', ['Charger', 'Grid']],
-            ['popup-charging-details-limit-queue', ['Charger', 'Queue']],
-        ]
+        [...expectedSteps].map(([name, [limitations]]) => [name, limitations])
     );
 
     for (const scenario of historyScenarios) {
@@ -846,12 +862,12 @@ test('publishes every charging history step of the limitation scenarios after th
         assert.equal(initial.session.session.powerLimitation, first.powerLimitation, scenario.name);
         assert.equal(initial.session.session.powerW, first.powerKw * 1000, scenario.name);
         assert.equal(Math.round(fixtureAgeSeconds(initial)), 17, scenario.name);
-        assert.deepEqual(steps.map(({ ageSeconds }) => ageSeconds), [240, 480, 720, 960, 1200, 1440], scenario.name);
+        assert.deepEqual(steps.map(({ ageSeconds }) => ageSeconds), expectedSteps.get(scenario.name)[1], scenario.name);
         assert.ok(steps.every(({ topic, retain }) => topic === 'kempower/panel/state/1/2' && retain === false), scenario.name);
         for (const { ageSeconds, message } of steps) {
             const { session } = JSON.parse(message);
             assert.equal(fixtureAgeSeconds({ session }), ageSeconds, scenario.name);
-            assert.equal(session.session.powerLimitation, ageSeconds < 720 ? first.powerLimitation : tested.powerLimitation, scenario.name);
+            assert.equal(session.session.powerLimitation, ageSeconds < first.minutes * 60 ? first.powerLimitation : tested.powerLimitation, scenario.name);
             assert.equal(session.session.id, initial.session.session.id, `${scenario.name}: one charging session`);
         }
         assert.equal(JSON.parse(steps.at(-1).message).session.session.SoC, 40, scenario.name);

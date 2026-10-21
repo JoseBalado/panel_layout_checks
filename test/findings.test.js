@@ -218,6 +218,16 @@ test('names the CSS box that covers text', () => {
     );
 });
 
+test('names cut canvas text and the edges it is cut at', () => {
+    const report = createReport('lt', [
+        { type: 'canvas-text-clipping', elementIds: ['canvas-text-1'], cut: { left: 18, top: 3 } },
+    ]);
+    report.elements.push({ id: 'canvas-text-1', type: 'canvas-text', text: 'Automobilis riboja krovimo galią' });
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(markdown, /- `canvas-text-clipping`: canvas text `Automobilis riboja krovimo galią` \(18 px cut at the left, 3 px cut at the top\)\n/);
+});
+
 test('summarizes ignored candidates by rule', () => {
     const report = createReport('cs');
     report.ignoredFindings = [

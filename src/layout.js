@@ -1,3 +1,105 @@
+// Runs in the page before the app: canvas text is not in the DOM, so this keeps, per canvas, the text of its latest drawing
+// with its ink box and the area it can show in, both in canvas pixels. Copies between canvases with drawImage carry it along.
+export function installCanvasTextRecorder() {
+    const records = new WeakMap();
+    globalThis.__panelLayoutCanvasText = records;
+    const prototype = CanvasRenderingContext2D.prototype;
+    const { clearRect, drawImage, fillText } = prototype;
+
+    function transformed(transform, { left, top, right, bottom }) {
+        const points = [
+            [left, top],
+            [right, top],
+            [left, bottom],
+            [right, bottom],
+        ].map(([x, y]) => transform.transformPoint(new DOMPoint(x, y)));
+        return {
+            left: Math.min(...points.map(({ x }) => x)),
+            top: Math.min(...points.map(({ y }) => y)),
+            right: Math.max(...points.map(({ x }) => x)),
+            bottom: Math.max(...points.map(({ y }) => y)),
+        };
+    }
+
+    function intersect(first, second) {
+        return {
+            left: Math.max(first.left, second.left),
+            top: Math.max(first.top, second.top),
+            right: Math.min(first.right, second.right),
+            bottom: Math.min(first.bottom, second.bottom),
+        };
+    }
+
+    function recordsOf(canvas) {
+        if (!records.has(canvas)) {
+            records.set(canvas, []);
+        }
+        return records.get(canvas);
+    }
+
+    prototype.fillText = function (text, x, y, maxWidth) {
+        Reflect.apply(fillText, this, arguments);
+        const value = String(text);
+        if (!value.trim()) {
+            return;
+        }
+        const metrics = this.measureText(value);
+        const squeeze = maxWidth !== undefined && metrics.width > maxWidth ? maxWidth / metrics.width : 1;
+        const ink = {
+            left: x - metrics.actualBoundingBoxLeft * squeeze,
+            top: y - metrics.actualBoundingBoxAscent,
+            right: x + metrics.actualBoundingBoxRight * squeeze,
+            bottom: y + metrics.actualBoundingBoxDescent,
+        };
+        recordsOf(this.canvas).push({
+            text: value,
+            bounds: transformed(this.getTransform(), ink),
+            clip: { left: 0, top: 0, right: this.canvas.width, bottom: this.canvas.height },
+        });
+    };
+
+    // A redraw starts by clearing the whole canvas.
+    prototype.clearRect = function (x, y, width, height) {
+        Reflect.apply(clearRect, this, arguments);
+        const cleared = transformed(this.getTransform(), { left: x, top: y, right: x + width, bottom: y + height });
+        if (cleared.left <= 0 && cleared.top <= 0 && cleared.right >= this.canvas.width && cleared.bottom >= this.canvas.height) {
+            records.set(this.canvas, []);
+        }
+    };
+
+    prototype.drawImage = function (image, ...rest) {
+        Reflect.apply(drawImage, this, arguments);
+        if (this.globalCompositeOperation === 'copy') {
+            records.set(this.canvas, []);
+        }
+        const sourceRecords = records.get(image);
+        if (!sourceRecords?.length) {
+            return;
+        }
+        const full = [0, 0, image.width, image.height];
+        const [sx, sy, sw, sh, dx, dy, dw, dh] =
+            rest.length === 8 ? rest : rest.length === 4 ? [...full, ...rest] : [...full, rest[0], rest[1], image.width, image.height];
+        const transform = this.getTransform();
+        const map = ({ left, top, right, bottom }) =>
+            transformed(transform, {
+                left: dx + ((left - sx) * dw) / sw,
+                top: dy + ((top - sy) * dh) / sh,
+                right: dx + ((right - sx) * dw) / sw,
+                bottom: dy + ((bottom - sy) * dh) / sh,
+            });
+        const destination = transformed(transform, { left: dx, top: dy, right: dx + dw, bottom: dy + dh });
+        const canvasArea = { left: 0, top: 0, right: this.canvas.width, bottom: this.canvas.height };
+        const target = recordsOf(this.canvas);
+        for (const record of sourceRecords) {
+            target.push({
+                text: record.text,
+                bounds: map(record.bounds),
+                clip: intersect(intersect(map(record.clip), destination), canvasArea),
+            });
+        }
+    };
+}
+
 export async function measureLayout(options = {}) {
     const overflowTolerance = 1;
     const intersectionTolerance = 1;
@@ -822,6 +924,64 @@ export async function measureLayout(options = {}) {
         }
     }
 
+    // Canvas text recorded by installCanvasTextRecorder; text past the canvas or a clipping ancestor is cut off.
+    const canvasTextElements = [];
+    for (const canvas of document.querySelectorAll('canvas')) {
+        const records = globalThis.__panelLayoutCanvasText?.get(canvas);
+        if (!records?.length || canvas.width === 0 || canvas.height === 0 || !isVisible(canvas)) {
+            continue;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const toClient = ({ left, top, right, bottom }) => ({
+            left: rect.left + (left * rect.width) / canvas.width,
+            top: rect.top + (top * rect.height) / canvas.height,
+            right: rect.left + (right * rect.width) / canvas.width,
+            bottom: rect.top + (bottom * rect.height) / canvas.height,
+        });
+        const ancestorClip = clipRectOf(canvas) ?? { left: 0, top: 0, right: globalThis.innerWidth, bottom: globalThis.innerHeight };
+        const visibleArea = {
+            left: Math.max(rect.left, ancestorClip.left, 0),
+            top: Math.max(rect.top, ancestorClip.top, 0),
+            right: Math.min(rect.right, ancestorClip.right, globalThis.innerWidth),
+            bottom: Math.min(rect.bottom, ancestorClip.bottom, globalThis.innerHeight),
+        };
+        const locator = createLocator(canvas);
+        for (const record of records) {
+            const bounds = toClient(record.bounds);
+            const clip = toClient(record.clip);
+            const left = Math.max(clip.left, visibleArea.left);
+            const top = Math.max(clip.top, visibleArea.top);
+            const right = Math.min(clip.right, visibleArea.right);
+            const bottom = Math.min(clip.bottom, visibleArea.bottom);
+            canvasTextElements.push({
+                id: `canvas-text-${canvasTextElements.length + 1}`,
+                type: 'canvas-text',
+                locator,
+                text: record.text,
+                bounds: boundsOf({ x: bounds.left, y: bounds.top, width: bounds.right - bounds.left, height: bounds.bottom - bounds.top, ...bounds }),
+                clipBounds: boundsOf({ x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top), top, right, bottom, left }),
+            });
+        }
+    }
+    for (const text of canvasTextElements) {
+        const { bounds, clipBounds } = text;
+        const cut = {
+            left: Math.round(Math.max(0, clipBounds.left - bounds.left)),
+            right: Math.round(Math.max(0, bounds.right - clipBounds.right)),
+            top: Math.round(Math.max(0, clipBounds.top - bounds.top)),
+            bottom: Math.round(Math.max(0, bounds.bottom - clipBounds.bottom)),
+        };
+        if (Object.values(cut).some((distance) => distance > overflowTolerance)) {
+            findings.push({
+                id: `finding-${findings.length + 1}`,
+                type: 'canvas-text-clipping',
+                elementIds: [text.id],
+                bounds: intersection(bounds, clipBounds) ?? bounds,
+                cut: Object.fromEntries(Object.entries(cut).filter(([, distance]) => distance > overflowTolerance)),
+            });
+        }
+    }
+
     function overflowRegions(ink, box) {
         return [
             { left: ink.left, top: ink.top, right: ink.right, bottom: Math.min(ink.bottom, box.top) },
@@ -1391,6 +1551,7 @@ export async function measureLayout(options = {}) {
             ...coverElements,
             ...lineElements.map(({ element, ...line }) => line),
             ...boxElements,
+            ...canvasTextElements,
         ],
         findings,
         ignoredFindings,

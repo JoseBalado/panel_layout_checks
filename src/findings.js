@@ -18,6 +18,9 @@ function describeElement(element) {
     if (element.type === 'text') {
         return `text ${inlineCode(element.text)}`;
     }
+    if (element.type === 'canvas-text') {
+        return `canvas text ${inlineCode(element.text)}`;
+    }
     if (element.type === 'line') {
         return `CSS line ${inlineCode(element.name)}`;
     }
@@ -87,6 +90,12 @@ export function renderLanguageFindings(report) {
                     : '';
             const truncation = finding.type === 'text-clipping' && finding.ellipsis ? ' (truncated with an ellipsis)' : '';
             const covered = isCovered ? ` (${finding.hiddenGlyphPixelCount} glyph pixels hidden)` : '';
+            const canvasCut =
+                finding.type === 'canvas-text-clipping'
+                    ? ` (${Object.entries(finding.cut)
+                          .map(([edge, distance]) => `${distance} px cut at the ${edge}`)
+                          .join(', ')})`
+                    : '';
             const pixelEvidence = finding.imagePixelEvidence;
             const evidence = !pixelEvidence
                 ? ''
@@ -95,7 +104,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}${covered}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}${covered}${canvasCut}`);
         }
     }
 

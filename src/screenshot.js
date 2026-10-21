@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { updateScenarioFindings } from './findings.js';
-import { drawLayoutAnnotations, measureLayout } from './layout.js';
+import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from './layout.js';
 import { publishMessage } from './mqtt.js';
 import { chargingHistoryTimeline, createScenarioPublications } from './scenario.js';
 
@@ -83,6 +83,21 @@ if (scenario.switchTo && !AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]) {
 }
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const TOUCH_HOLD_MILLISECONDS = 100;
+
+// Chrome sends compatibility mouse events at the release. A touch that opens a popup is released only once panel-ui's touch
+// block (.screen-overlay, raised when its own input event comes back over MQTT) is up; otherwise the mousedown reaches the
+// popup, and on the ChargingDetails graph it focuses the segment under the finger.
+async function touch(page, x, y, { untilTouchBlock = false } = {}) {
+    await page.touchscreen.touchStart(x, y);
+    await delay(TOUCH_HOLD_MILLISECONDS);
+    if (untilTouchBlock) {
+        await page.waitForSelector('.screen-overlay', { timeout: 1_000 }).catch(() => {
+            console.warn('No touch block within 1 s of the popup touch');
+        });
+    }
+    await page.touchscreen.touchEnd();
+}
 
 async function verifyPanelIsAvailable() {
     try {
@@ -316,6 +331,7 @@ async function verifyChargingHistory(page) {
         return componentDetails && {
             currentSeconds: componentDetails.powerSamples.at(-1)?.x,
             powerLimitationSamples: componentDetails.powerLimitationSamples,
+            focusedIndex: window.ng.getComponent(element).graph?.focusedPowerLimitationIndex,
         };
     });
     if (!details) {
@@ -335,11 +351,88 @@ async function verifyChargingHistory(page) {
             .filter((segment, index) => index === 0 || segment.powerLimitation !== segments[index - 1].powerLimitation)
             .map(({ startSeconds, powerLimitation }) => ({ x: startSeconds, powerLimitation })),
     };
+    // -1 focuses the latest segment; any other index means a touch reached the graph while the popup opened.
+    if (details.focusedIndex !== -1) {
+        throw new Error(`graph segment ${details.focusedIndex} was focused when the popup opened, not the latest segment`);
+    }
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
         throw new Error(`charging history was not sampled as published: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
     }
     const limitations = expected.powerLimitationSamples.map(({ x, powerLimitation }) => `${powerLimitation} from ${x / 60} min`);
     console.log(`Charging history verified: ${limitations.join(', ')}; current position ${totalSeconds / 60} min`);
+}
+
+// The graph requests its labels in every update but draws with the result of the previous one (update in
+// charging-details-graph.ts), and it is not updated while the popup is closed, so the first drawing after the popup opens
+// can show the labels of an earlier language. Waits until the focused label is drawn in the current translation.
+async function waitForTranslatedGraphLabel(page) {
+    const startedAt = Date.now();
+    // Returns the expected label once it is drawn, otherwise false.
+    const translatedLabel = () => {
+        const keys = { Vehicle: 'vehicle_limit', Shared: 'shared_power', Charger: 'charger_max', Grid: 'grid_limit', Queue: 'queued' };
+        const graph = window.ng.getComponent(document.querySelector('app-charging-details')).graph;
+        const segments = graph.powerLimitationsForClickCheck;
+        const focused = segments[graph.focusedPowerLimitationIndex] ?? segments.at(-1);
+        const expected = graph.translations?.[keys[focused?.limitation]];
+        const drawn = (globalThis.__panelLayoutCanvasText.get(graph.canvasElem) ?? []).map(({ text }) => text);
+        return Boolean(expected) && drawn.includes(expected) && expected;
+    };
+    let label;
+    try {
+        label = await (await page.waitForFunction(translatedLabel, { timeout: 10_000 })).jsonValue();
+    } catch {
+        throw new Error('the graph label was not drawn in the current translation within 10 s');
+    }
+    console.log(`Graph label ${JSON.stringify(label)} drawn in the current translation after ${Date.now() - startedAt} ms`);
+}
+
+// A touch on the popup graph focuses the limitation segment under it (getCursorPosition in charging-details-graph.ts).
+async function touchGraphSegment(page, segmentIndex) {
+    const readGraph = (index) => {
+        const graph = window.ng?.getComponent?.(document.querySelector('app-charging-details'))?.graph;
+        const segment = graph?.powerLimitationsForClickCheck?.[index];
+        if (!segment) {
+            return { segmentCount: graph?.powerLimitationsForClickCheck?.length };
+        }
+        const rect = graph.canvasElem.getBoundingClientRect();
+        const scale = rect.width / graph.canvasElem.width;
+        return {
+            focusedIndex: graph.focusedPowerLimitationIndex,
+            // Inside the limitation bars, which the graph draws 13 px above offsetY and 90 px high.
+            x: rect.left + ((segment.startX + segment.endX) / 2) * scale,
+            y: rect.top + (graph.offsetY + 30) * scale,
+        };
+    };
+    for (let attempt = 1; ; attempt += 1) {
+        const point = await page.evaluate(readGraph, segmentIndex);
+        if (point.x === undefined) {
+            throw new Error(`graph segment ${segmentIndex} does not exist; the graph has ${point.segmentCount ?? 'no'} segments`);
+        }
+        const position = `${Math.round(point.x)}, ${Math.round(point.y)}`;
+        await page.waitForFunction(
+            (pointX, pointY) => document.elementFromPoint(pointX, pointY)?.localName === 'canvas',
+            { timeout: 5_000 },
+            point.x,
+            point.y
+        );
+        await touch(page, point.x, point.y);
+        try {
+            await page.waitForFunction(
+                (index) => window.ng.getComponent(document.querySelector('app-charging-details')).graph.focusedPowerLimitationIndex === index,
+                { timeout: 2_000 },
+                segmentIndex
+            );
+            console.log(`Graph segment ${segmentIndex} focused by a touch at ${position}`);
+            return;
+        } catch {
+            const { focusedIndex } = await page.evaluate(readGraph, segmentIndex);
+            const message = `a touch at ${position} focused graph segment ${focusedIndex}, not ${segmentIndex}`;
+            if (attempt === 3) {
+                throw new Error(`${message} in 3 attempts`);
+            }
+            console.warn(`${message} (attempt ${attempt}); retrying`);
+        }
+    }
 }
 
 function publishPanelInput(action) {
@@ -379,7 +472,7 @@ async function openPopup(page) {
         x,
         y
     );
-    await page.touchscreen.tap(x, y);
+    await touch(page, x, y, { untilTouchBlock: true });
 }
 
 // A popup is opened after the language selection, which would otherwise replace it with the language menu.
@@ -394,11 +487,25 @@ async function capturePopup(page) {
     if (scenario.chargingHistory) {
         await verifyChargingHistory(page);
     }
+    if (scenario.popup.touchSegment !== undefined) {
+        await touchGraphSegment(page, scenario.popup.touchSegment);
+    }
+    if (scenario.chargingHistory) {
+        await waitForTranslatedGraphLabel(page);
+    }
     await waitForImagesToSettle(page);
     const result = await capture(page);
     const elapsed = Date.now() - popupOpenedAt;
     if (!(await page.$(selector))) {
         throw new Error(`${selector} closed during the capture (${elapsed} ms)`);
+    }
+    if (scenario.popup.touchSegment !== undefined) {
+        const focusedIndex = await page.evaluate(
+            () => window.ng.getComponent(document.querySelector('app-charging-details')).graph.focusedPowerLimitationIndex
+        );
+        if (focusedIndex !== scenario.popup.touchSegment) {
+            throw new Error(`graph segment ${scenario.popup.touchSegment} lost its focus during the capture (now ${focusedIndex})`);
+        }
     }
     console.log(`${selector} verified open for the whole capture (${elapsed} ms)`);
     return result;
@@ -428,6 +535,7 @@ try {
         page.on('console', (message) => console.log(`panel: ${message.text()}`));
     }
     await page.setViewport({ ...configuration.viewport, deviceScaleFactor: 1 });
+    await page.evaluateOnNewDocument(installCanvasTextRecorder);
     await page.goto(panelUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.waitForFunction(() => document.body?.innerText.trim().length > 0, { timeout: 15_000 });
 
