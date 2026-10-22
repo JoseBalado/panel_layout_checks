@@ -135,6 +135,16 @@ function validateConfiguration(configuration) {
             // Segments differ in limitation, so each history segment is one graph segment.
             throw new Error(`${scenario.name}: popup.touchSegment must be the index of a chargingHistory segment`);
         }
+        if (
+            scenario.popup?.page !== undefined &&
+            (!Number.isInteger(scenario.popup.page) ||
+                scenario.popup.page < 2 ||
+                scenario.popup.action !== 'LANGUAGE_MENU' ||
+                !scenario.matrixLanguages)
+        ) {
+            // Later pages add only native language names, which are not translated, so they need no language matrix.
+            throw new Error(`${scenario.name}: popup.page must be a language menu page from 2, with matrixLanguages`);
+        }
         for (const connector of scenario.connectors ?? []) {
             if (
                 connector.powerLimitation !== undefined &&

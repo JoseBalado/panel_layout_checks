@@ -691,6 +691,11 @@ test('builds every popup scenario on the unchanged session of its base scenario'
     const popupScenarios = configuration.scenarios.filter(({ popup }) => popup);
     assert.deepEqual(popupScenarios.map(({ name }) => name), [
         'popup-info',
+        'popup-settings',
+        'popup-language-menu',
+        'popup-language-menu-page-2',
+        'popup-language-menu-page-3',
+        'popup-language-menu-page-4',
         'popup-regulatory',
         'popup-charging-details',
         'popup-charging-details-limit-vehicle',
@@ -761,6 +766,30 @@ test('fills the info popup with every authentication method, operator text, and 
         message: 'ABC123',
         retain: true,
     });
+});
+
+test('offers every configured language in the language menu, with the capture language as the default listed first', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenarios = configuration.scenarios.filter(({ name }) => name.startsWith('popup-language-menu'));
+    assert.deepEqual(scenarios.map(({ popup }) => popup.page), [undefined, 2, 3, 4]);
+    for (const scenario of scenarios) {
+        const publications = await createScenarioPublications({ language: 'lt', repositoryRoot, scenario });
+        const displayController = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/DisplayCtrlr').message);
+        assert.deepEqual(displayController.AvailableUiLanguages.split(','), configuration.languages, scenario.name);
+        // language-menu.component.ts puts DefaultUiLanguage first on page 1, so selectLanguage() never has to turn a page.
+        assert.equal(displayController.DefaultUiLanguage, 'lt', scenario.name);
+    }
+});
+
+test('opens the settings popup over the recorded input current without operator fuse choices', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'popup-settings');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+    const state = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message);
+
+    assert.equal(state.settings.DisplayCtrlr.SettingsEnabled, true);
+    assert.equal(state.settings.DisplayCtrlr.ScreenBrightness, 7);
+    assert.deepEqual(state.settings.PmcCtrlr, { MaximumInputCurrent: 63, MaximumInputVoltage: 230, MaximumInputPowerChoices: [] });
 });
 
 test('publishes the regulatory energy counter and connector name only for scenarios that configure one', async () => {

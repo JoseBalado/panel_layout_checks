@@ -457,10 +457,14 @@ async function openPopup(page) {
         publishPanelInput(action);
         return;
     }
-    const target = await page.$(tap);
+    await touchElement(page, tap, { untilTouchBlock: true });
+}
+
+async function touchElement(page, selector, options) {
+    const target = await page.$(selector);
     const box = await target?.boundingBox();
     if (!box || box.width === 0 || box.height === 0) {
-        throw new Error(`${scenario.name}: popup tap target ${tap} is not rendered`);
+        throw new Error(`${scenario.name}: touch target ${selector} is not rendered`);
     }
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
@@ -472,7 +476,31 @@ async function openPopup(page) {
         x,
         y
     );
-    await touch(page, x, y, { untilTouchBlock: true });
+    await touch(page, x, y, options);
+}
+
+const LANGUAGE_PAGE_SELECTOR = 'app-language-menu .current-page-number';
+
+function languageMenuPage(page) {
+    return page.$eval(LANGUAGE_PAGE_SELECTOR, (element) => Number.parseInt(element.textContent, 10)).catch(() => undefined);
+}
+
+// The language menu opens on its first page of 8 languages; the next-page button shows the following 8.
+async function showLanguageMenuPage(page, pageNumber) {
+    for (let current = await languageMenuPage(page); current < pageNumber; current += 1) {
+        await touchElement(page, 'app-language-menu .next-page');
+        await page.waitForFunction(
+            (selector, expected) => Number.parseInt(document.querySelector(selector)?.textContent, 10) === expected,
+            { timeout: 2_000 },
+            LANGUAGE_PAGE_SELECTOR,
+            current + 1
+        );
+    }
+    const shown = await languageMenuPage(page);
+    if (shown !== pageNumber) {
+        throw new Error(`the language menu shows page ${shown ?? '(none)'}, not page ${pageNumber}`);
+    }
+    console.log(`Language menu page ${pageNumber} shown`);
 }
 
 // A popup is opened after the language selection, which would otherwise replace it with the language menu.
@@ -490,6 +518,9 @@ async function capturePopup(page) {
     if (scenario.popup.touchSegment !== undefined) {
         await touchGraphSegment(page, scenario.popup.touchSegment);
     }
+    if (scenario.popup.page !== undefined) {
+        await showLanguageMenuPage(page, scenario.popup.page);
+    }
     if (scenario.chargingHistory) {
         await waitForTranslatedGraphLabel(page);
     }
@@ -506,6 +537,9 @@ async function capturePopup(page) {
         if (focusedIndex !== scenario.popup.touchSegment) {
             throw new Error(`graph segment ${scenario.popup.touchSegment} lost its focus during the capture (now ${focusedIndex})`);
         }
+    }
+    if (scenario.popup.page !== undefined && (await languageMenuPage(page)) !== scenario.popup.page) {
+        throw new Error(`language menu page ${scenario.popup.page} changed during the capture`);
     }
     console.log(`${selector} verified open for the whole capture (${elapsed} ms)`);
     return result;

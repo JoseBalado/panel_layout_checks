@@ -966,6 +966,92 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "popup-settings",
+            "baseState": "single-ready",
+            "popup": { "action": "SETTINGS", "selector": "app-settings-box .settings-box" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": { "SettingsEnabled": true },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-language-menu",
+            "baseState": "single-ready",
+            "popup": { "action": "LANGUAGE_MENU", "selector": "app-language-menu.open" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": {
+                "AvailableUiLanguages": "en,fi,no,se,de,it,fr,es,nl,ru,bg,lt,pl,ro,hu,lb,da,ca,is,sk,et,lv,sl,hr,cs"
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-language-menu-page-2",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "LANGUAGE_MENU", "selector": "app-language-menu.open", "page": 2 },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": {
+                "AvailableUiLanguages": "en,fi,no,se,de,it,fr,es,nl,ru,bg,lt,pl,ro,hu,lb,da,ca,is,sk,et,lv,sl,hr,cs"
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-language-menu-page-3",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "LANGUAGE_MENU", "selector": "app-language-menu.open", "page": 3 },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": {
+                "AvailableUiLanguages": "en,fi,no,se,de,it,fr,es,nl,ru,bg,lt,pl,ro,hu,lb,da,ca,is,sk,et,lv,sl,hr,cs"
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-language-menu-page-4",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "LANGUAGE_MENU", "selector": "app-language-menu.open", "page": 4 },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": {
+                "AvailableUiLanguages": "en,fi,no,se,de,it,fr,es,nl,ru,bg,lt,pl,ro,hu,lb,da,ca,is,sk,et,lv,sl,hr,cs"
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
             "name": "popup-regulatory",
             "baseState": "single-ready",
             "popup": { "action": "REGULATORY", "selector": "app-regulatory.open" },
