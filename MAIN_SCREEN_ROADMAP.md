@@ -1247,17 +1247,19 @@ For `dual-ready`, the implemented normalization follows the current dual-chargin
 
 ## Findings inventory (Q13, 2026-10-16)
 
-Every reported detector finding in `findings/*.md` (635 in 36 scenarios, 876 captures) and every manual finding in this roadmap, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+Every reported detector finding in `findings/*.md` (723 in 62 scenarios, 1230 captures, on 2026-10-22) and every manual finding in this roadmap, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
 
-| Verdict | Meaning | Detector findings |
-| --- | --- | --- |
-| Real, text hidden or unreadable | The driver loses information | 283 |
-| Real, truncated or clipped | Text is cut by its box or the screen edge | 68 |
-| Real, visible collision | Text or image runs into another element, still readable | 34 |
-| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 185 |
-| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 57 |
-| Stress fixture | `reference-charging` only, outside the 25-language baseline | 8 |
-| Total | | 635 |
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28.
+
+| Verdict | Meaning | Detector findings | At Q13 |
+| --- | --- | --- | --- |
+| Real, text hidden or unreadable | The driver loses information | 291 | 283 |
+| Real, truncated or clipped | Text is cut by its box, a box in front of it, or the screen edge | 101 | 68 |
+| Real, visible collision | Text or image runs into another element, still readable | 42 | 34 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 222 | 185 |
+| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 59 | 57 |
+| Stress fixture | `reference-charging` only, outside the 25-language baseline | 8 | 8 |
+| Total | | 723 | 635 |
 
 ### Detector findings
 
@@ -1266,8 +1268,8 @@ Every reported detector finding in `findings/*.md` (635 in 36 scenarios, 876 cap
 | D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | All 25 | 250 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
 | D2 | `InvalidAuth` `(detail)` line drawn black on the black square of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `bg` `ca` `es` `hr` `is` `lb` `lt` `pl` `ro` `ru` `sl` | 22 | Detector (rule added in 5c) | Real, text unreadable |
 | D3 | Charging heading wraps below its 59 px slot into the power value and `icon_power.png`, partly hidden behind the icon; `hu` also touches the battery | `triple-charging` | `hu` `lb` `nl` `ru` | 9 | Detector | Real, text hidden |
-| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging` | `lt` | 1 | Detector | Real, text hidden |
-| D5 | Vehicle-limit text `galią` under the mobile QR SVG | `single-charging` | `lt` | 1 | Detector | Real, text hidden |
+| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging`, `single-charging-limit-shared`, `-charger`, `-grid`, `-queue` | `lt` | 5 (1 per scenario) | Detector | Real, text hidden |
+| D5 | Limitation reason's third line under the mobile QR SVG, hidden except the letters left of the QR: `Vehicle` `lt` (`galią`), `Charger` `pl` `is` `sk`, `Grid` `lt` | `single-charging`, `single-charging-limit-charger`, `-grid` | `lt` `pl` `is` `sk` | 5 | Detector (4 since Q16e) | Real, text hidden. The label has no height limit and `.mobile-link` is absolutely placed |
 | D6 | `Bank card` label truncated with an ellipsis (fixed 200 px) | 5 EMV prompts | `ca` `cs` `es` `fr` `hr` `pl` `ru` `sk` `sl` | 45 | Detector | Real, truncated |
 | D7 | `Bank card` label descenders clipped (fixed 30 px box) | 5 EMV prompts | `hu` `et` | 10 | Manual (Q5b review), detector since Q5c | Real, clipped |
 | D8 | `Maintenance` heading clipped at the middle column edge | `triple-unavailable-ac` | `bg` `ca` `da` `es` `it` `pl` `ru` | 7 | Detector | Real, clipped (`it` loses one letter) |
@@ -1275,10 +1277,10 @@ Every reported detector finding in `findings/*.md` (635 in 36 scenarios, 876 cap
 | D10 | `Maintenance` heading `С` drawn over the CSS divider | `dual-unavailable` | `bg` | 1 | Manual (Q10), detector since Q10b | Real, visible collision |
 | D11 | `ReadingTag` instruction wraps to 4 lines onto `notif_image_rfid.png` | `single-auth-reading-tag` | `es` `ca` | 4 (overflow + contact) | Detector | Real, visible collision |
 | D12 | `Maintenance underway` wraps to 2 lines; the second touches the wrench | `single-maintenance` | `hu` `lt` | 2 | Detector | Real, visible collision |
-| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging` | `hu` | 2 (contact + overflow) | Detector | Real, visible collision |
+| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging`, `single-charging-limit-*` (4) | `hu` | 10 (contact + overflow per scenario) | Detector | Real, visible collision |
 | D14 | Animated RFID logo drawn over the card logos of `notif_image_user_bankcard.png` | `single-auth-to-stop-emv` | All 25 | 25 | Manual (2026-10-12), detector since Q5j | Real, panel bug (`.animation` has no `authMethod` condition) |
 | D15 | Hardware-failure reason wraps and overflows its fixed 25 px box into the empty margin | `triple-hw-failure-ccs-medium`, `-long` | All 25 | 50 | Detector | Real, cosmetic; the codes are untranslated (M2) |
-| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging` | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 9 | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
+| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging`, `single-charging-limit-*` (4) | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 45 (9 per scenario) | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
 | D17 | Progress bar's white band cuts off the plug cable end | `single-cable-detected`, `-ev-detected`, `-insulation-test`, `-preparing` | All 25 | 100 | Detector (Q5j) | Real, cosmetic |
 | D18 | `Available` label touches the `400v_side.png` badge, 0 to 2 px; `hr` on both sides where the right connector is ready | `triple-ready`, `triple-charging`, `triple-unavailable-ac`, `-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `no` `nl` `da` `hr` | 26 | Detector | Real, cosmetic; checked visually in Q13: the label fills the column, stays readable, and has no clearance left |
 | D19 | Hold text `Reservering av belopp` and translations: 1.5 px descender on opaque near-white card image | 5 EMV prompts | `se` `ru` `bg` `pl` `ro` `lb` `sl` | 35 | Detector | Not visible (user review 2026-10-12) |
@@ -1287,6 +1289,12 @@ Every reported detector finding in `findings/*.md` (635 in 36 scenarios, 876 cap
 | D22 | `ReadingTag` descender on the white rim of `notif_image_rfid.png` | `single-auth-reading-tag` | `fr` `lb` `et` | 6 (overflow + contact) | Detector | Not visible (user review 2026-10-12) |
 | D23 | `Beschikbaar` low-opacity-only contact with `plug_transparent_ccs2.png`, alpha 1/255 | `triple-ready`, `triple-unavailable-ac` | `nl` | 2 | Detector | Not visible (checked visually in Q13): raster noise, retained conservatively by the detector |
 | D24 | Long connector name `Connector CCS or something` (clipping, overflow, `icon_limit_001_car.gif`, `icon_language.png`), demo label on `400v_middle.png`, plus D13 and D16 in Hungarian | `reference-charging` | `hu` | 8 | Detector | Stress fixture; the two baseline classes are already counted in D13 and D16 |
+| D25 | Info popup footer serial line `CHARGERSERIAL / SAT_SERIAL`: with 4 buttons, the first button's white box `div.background.smaller` (`common_button_single_thin.png`) hides its end, 67 glyph pixels (`SAT_SERIA` stays visible) | `popup-info` | All 25 | 25 | Manual (Q15b), detector since Q15c (`text-covered`) | Real, truncated or clipped. Language independent |
+| D26 | `ChargingDetails` limitation label cut at the left screen edge after a touch on a short first graph segment, 6 to 14 px; each label loses its first letter or part of it (`lt` `utomobilis`) | `popup-charging-details-edge-first-vehicle`, `-charger`, `-grid` | `lt` `lv` `pl` `ca` `is` | 8 | Detector (`canvas-text-clipping`, Q16f) | Real, truncated or clipped. `drawPowerLineHeader` centres the label with no `maxWidth` and no clamp to the canvas |
+| D27 | Info popup bold heading wraps to 2 lines; its descenders end 2 px into the authentication line's box | `popup-info` | `lv` | 1 | Detector (Q17) | Real, cosmetic: tight but readable |
+| D28 | Language menu page number `2/` or `3/` touches the soft shadow of the page-up button `common_paging_buttons_up.png`, alpha 1/255 | `popup-language-menu-page-2`, `-3` | `en` | 2 | Detector (Q17) | Not visible |
+
+D25 to D28 were added on 2026-10-22. Row numbers are kept stable because the rest of this roadmap refers to them, so the new rows are not in verdict order.
 
 Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
 
@@ -1311,9 +1319,9 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M15 | The charging graph's first drawing after the popup opens can use an earlier language's labels: `ChargingDetailsGraph.update` requests `components.charging_limits` asynchronously and draws at once with the previous result, and the closed popup does not update the graph | `ChargingDetails` graph (`charging-details-graph.ts` line 476, `ngOnChanges` line 137) | All | Manual (Q16f, seen in 3 of 10 captures before the capture waited for it) | Panel bug, logic: after a language change the label can be in the previous language until the next state update redraws the graph |
 | M16 | A battery touch released before the `SHOW_CHARGING_GRAPH` input returns focuses the graph segment under the finger: the battery opens the popup on `touchstart` without `preventDefault`, so Chrome's compatibility `mousedown` reaches the open popup's canvas | `ChargingDetails` (`battery.component.html` line 8) | All | Manual (Q16f) | Panel bug, logic: the popup can open with a past segment focused instead of the current one (from the source; not seen on hardware) |
 
-D7, D10, and D14 were first found manually and are now reported by the detector; they are counted once, as detector findings.
+D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
 
-M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews. The detector findings added since Q13 (Q16e, Q16f, Q17) are not yet grouped into D rows; Q34 does that.
+M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
 
 ### Translation gaps (M12, 2026-10-22)
 
@@ -1362,14 +1370,15 @@ Later steps (Q18 to Q26) will show some of the second table in English; record t
 
 ### Root causes
 
-The 18 real detector groups (D1 to D18) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
+The 21 real detector groups (D1 to D18, D25 to D27) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
 
 | Cause | Findings |
 | --- | --- |
-| Fixed-size box with `overflow: visible` | D3, D4, D11, D15, D16 |
+| Fixed-size box with `overflow: visible` | D3, D4, D11, D15, D16, D27 |
 | Fixed-size box with clipping or ellipsis | D6, D7 |
 | Heading without a width limit or shrink rule | D8, D9, D10, D12, M6, M9 |
-| Element placed over or near an image without clearance | D1, D5, D13, D17, D18 |
+| Element placed over or near an image or button without clearance | D1, D5, D13, D17, D18, D25 |
+| Canvas text centred without `maxWidth` or a clamp | D26 |
 | Contrast not checked for text on images | D2 |
 | Panel logic | D14, M7, M8, M15, M16 |
 | Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14 |
@@ -2076,7 +2085,7 @@ Same rules as the work queue above: one step per session, then commit; split a s
 | Q31 | Triple payload check without a stack: compare every field of the `triple-*` publications with the sessmgr publishers and the `single`/`dual` stack results | Table of fields, source location, and match; mismatches fixed and rerun | Pending |
 | Q32 | Simple notifications: experiment with setting `authSimpleNotice` through `ng.getComponent` in dev mode; if it renders, capture `AuthorizationReadingCard` and `AuthorizationNotEnabled` in 25 languages | Experiment result recorded; captures reviewed if it works | Pending |
 | Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, the priority table, README, and the findings inventory (Q13 table) with every new finding | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, the priority table, README, and the findings inventory (Q13 table; grouped through Q17 on 2026-10-22) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
 
