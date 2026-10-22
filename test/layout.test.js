@@ -575,6 +575,36 @@ test('measures clipping and suspicious text/icon intersections without hidden or
     }
 });
 
+test('ignores clipping of text that a scroll container hides completely', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 400, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                body { margin: 0; font: 20px sans-serif; }
+                #list { position: absolute; top: 150px; left: 0; width: 200px; height: 100px; overflow-y: scroll; }
+                #list div { height: 46px; }
+                #free { position: absolute; left: 220px; top: 285px; }
+            </style>
+            <div id="list">
+                <div>Row 1</div><div>Row 2</div><div>Row 3</div><div>Row 4</div>
+            </div>
+            <div id="free">Cut by the screen</div>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const clippedTexts = report.findings
+            .filter(({ type }) => type === 'text-clipping')
+            .map(({ elementIds }) => report.elements.find(({ id }) => id === elementIds[0]).text);
+
+        // Row 4 (from y 288) crosses the screen edge but lies below the list's clip box (y 150 to 250); row 3 is cut by the list only.
+        assert.deepEqual(clippedTexts, ['Cut by the screen']);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('marks clipped text truncated with an ellipsis, even by a fraction of a pixel', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

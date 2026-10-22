@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
-import { createScenarioPublications, POWER_LIMITATIONS } from './scenario.js';
+import { createScenarioPublications, POWER_LIMITATIONS, SESSION_HISTORY_SLOTS } from './scenario.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -126,6 +126,21 @@ function validateConfiguration(configuration) {
         if (scenario.chargingHistory !== undefined) {
             validateChargingHistory(scenario);
         }
+        if (scenario.sessionHistory !== undefined) {
+            validateSessionHistory(scenario);
+        }
+        if (scenario.tariff !== undefined) {
+            validateTariff(scenario);
+        }
+        if (
+            scenario.tariffCostController !== undefined &&
+            (typeof scenario.tariffCostController !== 'object' || Array.isArray(scenario.tariffCostController))
+        ) {
+            throw new Error(`${scenario.name}: tariffCostController must be an object of TariffCostCtrlr fields`);
+        }
+        if (scenario.timezone !== undefined && !isTimeZone(scenario.timezone)) {
+            throw new Error(`${scenario.name}: timezone must be an IANA time zone name`);
+        }
         if (
             scenario.popup?.touchSegment !== undefined &&
             (!Number.isInteger(scenario.popup.touchSegment) ||
@@ -145,6 +160,19 @@ function validateConfiguration(configuration) {
             // Later pages add only native language names, which are not translated, so they need no language matrix.
             throw new Error(`${scenario.name}: popup.page must be a language menu page from 2, with matrixLanguages`);
         }
+        if ((scenario.popup?.action === 'SYS_INFO') !== (typeof scenario.systemInformation === 'string')) {
+            // Panel-ui combines inventory, runtime status, and metrics before it renders any tab.
+            throw new Error(`${scenario.name}: systemInformation names the data file of a popup with action SYS_INFO, and only of one`);
+        }
+        if (
+            scenario.popup?.tab !== undefined &&
+            (scenario.popup.action !== 'SYS_INFO' || !['Cabinets', 'Connectors', 'Inventory'].includes(scenario.popup.tab))
+        ) {
+            throw new Error(`${scenario.name}: popup.tab must be Cabinets, Connectors, or Inventory of the SYS_INFO popup`);
+        }
+        if (scenario.popup?.action === 'SYS_INFO' && !scenario.matrixLanguages) {
+            throw new Error(`${scenario.name}: the system information popup is not translated, so it needs matrixLanguages`);
+        }
         for (const connector of scenario.connectors ?? []) {
             if (
                 connector.powerLimitation !== undefined &&
@@ -159,6 +187,51 @@ function validateConfiguration(configuration) {
             }
         }
         scenarioNames.add(scenario.name);
+    }
+}
+
+function isTimeZone(value) {
+    try {
+        return typeof value === 'string' && Boolean(new Intl.DateTimeFormat('en', { timeZone: value }));
+    } catch {
+        return false;
+    }
+}
+
+function validateSessionHistory({ name, popup, sessionHistory }) {
+    if (popup?.action !== 'HISTORY_LOG') {
+        throw new Error(`${name}: sessionHistory is published while the history popup is open, so it needs popup.action HISTORY_LOG`);
+    }
+    if (!Array.isArray(sessionHistory) || sessionHistory.length === 0 || sessionHistory.length > SESSION_HISTORY_SLOTS) {
+        throw new Error(`${name}: sessionHistory must contain 1 to ${SESSION_HISTORY_SLOTS} entries, one per ncm history slot`);
+    }
+    const sessionIds = new Set();
+    for (const [index, entry] of sessionHistory.entries()) {
+        const { chargingStartTime, energykWh, maxPowerkW, sessionId, timeSpentChargingMs } = entry ?? {};
+        if (typeof sessionId !== 'string' || sessionIds.has(sessionId)) {
+            throw new Error(`${name}: sessionHistory entry ${index} needs a unique sessionId`);
+        }
+        if (typeof chargingStartTime !== 'string' || Number.isNaN(Date.parse(chargingStartTime))) {
+            throw new Error(`${name}: sessionHistory entry ${index} chargingStartTime must be an ISO date`);
+        }
+        if (![energykWh, maxPowerkW, timeSpentChargingMs].every((value) => Number.isFinite(value) && value >= 0)) {
+            throw new Error(`${name}: sessionHistory entry ${index} energykWh, maxPowerkW, and timeSpentChargingMs must be non-negative numbers`);
+        }
+        sessionIds.add(sessionId);
+    }
+}
+
+function validateTariff({ name, tariff, tariffCurrency }) {
+    if (tariffCurrency !== undefined) {
+        throw new Error(`${name}: tariff already contains its currency, so it cannot be combined with tariffCurrency`);
+    }
+    if (
+        typeof tariff?.currency !== 'string' ||
+        !Array.isArray(tariff.elements) ||
+        tariff.elements.length === 0 ||
+        tariff.elements.some(({ price_components: components }) => !Array.isArray(components) || components.length === 0)
+    ) {
+        throw new Error(`${name}: tariff needs a currency and elements with price_components`);
     }
 }
 
@@ -254,12 +327,13 @@ async function main() {
             }
             const phases = {
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
+                sessionHistory: ', published after the popup opens',
                 switched: ', switched to after language selection',
             };
             console.log(
                 `- ${publication.topic} (${Buffer.byteLength(publication.message)} bytes, ${
                     publication.retain ? 'retained' : 'not retained'
-                }${phases[publication.phase] ?? ''})`
+                }${publication.clearAfterCapture ? ', cleared after the capture' : ''}${phases[publication.phase] ?? ''})`
             );
         }
         if (!options.publish) {

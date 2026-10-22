@@ -1052,6 +1052,169 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "popup-pricing",
+            "baseState": "single-ready",
+            "popup": { "action": "PRICING_MENU", "selector": "app-pricing-menu.open" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "tariff": {
+                "country_code": "FI",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000201",
+                "currency": "EUR",
+                "end_date_time": "2026-12-31T21:59:00Z",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 2, "vat": 25.5, "step_size": 1 },
+                            { "type": "ENERGY", "price": 0.55, "vat": 25.5, "step_size": 1000 },
+                            { "type": "TIME", "price": 0.1, "vat": 25.5, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0.5, "vat": 25.5, "step_size": 60 }
+                        ]
+                    }
+                ]
+            },
+            "tariffCostController": { "ShowTariffsInPanel": true },
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-pricing-parking-periods",
+            "baseState": "single-ready",
+            "popup": { "action": "PRICING_MENU", "selector": "app-pricing-menu.open" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "tariff": {
+                "country_code": "FI",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000202",
+                "currency": "EUR",
+                "end_date_time": "2026-12-31T21:59:00Z",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 2, "vat": 25.5, "step_size": 1 },
+                            { "type": "ENERGY", "price": 0.55, "vat": 25.5, "step_size": 1000 },
+                            { "type": "TIME", "price": 0.1, "vat": 25.5, "step_size": 60 }
+                        ]
+                    },
+                    {
+                        "price_components": [{ "type": "PARKING_TIME", "price": 0.1, "vat": 25.5, "step_size": 60 }],
+                        "restrictions": { "min_duration": 0, "max_duration": 3600 }
+                    },
+                    {
+                        "price_components": [{ "type": "PARKING_TIME", "price": 0.5, "vat": 25.5, "step_size": 60 }],
+                        "restrictions": { "min_duration": 3600 }
+                    }
+                ]
+            },
+            "tariffCostController": { "ShowTariffsInPanel": true },
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-history",
+            "baseState": "single-ready",
+            "popup": { "action": "HISTORY_LOG", "selector": "app-log-box .log-box" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "displayController": { "SettingsEnabled": true },
+            "sessionHistory": [
+                { "sessionId": "00000000-0000-4000-8000-000000000101", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-21T15:42:00.000Z", "energykWh": 41.6, "maxPowerkW": 152, "startSoC": 23, "endSoC": 80, "timeSpentChargingMs": 1680000, "chargingEndTime": "2026-10-21T16:10:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000101" },
+                { "sessionId": "00000000-0000-4000-8000-000000000102", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-21T13:05:00.000Z", "energykWh": 68.2, "maxPowerkW": 205, "startSoC": 12, "endSoC": 100, "timeSpentChargingMs": 3300000, "chargingEndTime": "2026-10-21T14:00:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000102" },
+                { "sessionId": "00000000-0000-4000-8000-000000000103", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-21T08:30:00.000Z", "energykWh": 1234.5, "maxPowerkW": 1200, "startSoC": 10, "endSoC": 100, "timeSpentChargingMs": 5700000, "chargingEndTime": "2026-10-21T10:05:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000103" },
+                { "sessionId": "00000000-0000-4000-8000-000000000104", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-20T19:15:00.000Z", "energykWh": 12.8, "maxPowerkW": 48, "startSoC": 64, "endSoC": 85, "timeSpentChargingMs": 840000, "chargingEndTime": "2026-10-20T19:29:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000105" },
+                { "sessionId": "00000000-0000-4000-8000-000000000105", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-20T18:40:00.000Z", "energykWh": 29.9, "maxPowerkW": 95, "startSoC": 18, "endSoC": 64, "timeSpentChargingMs": 1860000, "chargingEndTime": "2026-10-20T19:11:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000105" },
+                { "sessionId": "00000000-0000-4000-8000-000000000106", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-20T06:02:00.000Z", "energykWh": 11, "maxPowerkW": 11, "timeSpentChargingMs": 11160000, "chargingEndTime": "2026-10-20T09:08:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000106" },
+                { "sessionId": "00000000-0000-4000-8000-000000000107", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-19T17:11:00.000Z", "energykWh": 0, "maxPowerkW": 0, "startSoC": 47, "endSoC": 47, "timeSpentChargingMs": 24000, "chargingEndTime": "2026-10-19T17:11:24.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000107" },
+                { "sessionId": "00000000-0000-4000-8000-000000000108", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-18T20:10:00.000Z", "energykWh": 312.4, "maxPowerkW": 38, "startSoC": 5, "endSoC": 100, "timeSpentChargingMs": 62700000, "chargingEndTime": "2026-10-19T13:35:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000108" },
+                { "sessionId": "00000000-0000-4000-8000-000000000109", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-18T14:26:00.000Z", "energykWh": 35.7, "maxPowerkW": 178, "startSoC": 31, "endSoC": 78, "timeSpentChargingMs": 1320000, "chargingEndTime": "2026-10-18T14:48:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000109" },
+                { "sessionId": "00000000-0000-4000-8000-000000000110", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-18T05:54:00.000Z", "energykWh": 27.3, "maxPowerkW": 121, "startSoC": 44, "endSoC": 90, "timeSpentChargingMs": 1140000, "chargingEndTime": "2026-10-18T06:13:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000110" },
+                { "sessionId": "00000000-0000-4000-8000-000000000111", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-17T16:37:00.000Z", "energykWh": 40.1, "maxPowerkW": 163, "startSoC": 8, "endSoC": 62, "timeSpentChargingMs": 1560000, "chargingEndTime": "2026-10-17T17:03:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000111" },
+                { "sessionId": "00000000-0000-4000-8000-000000000112", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-17T10:03:00.000Z", "energykWh": 22.6, "maxPowerkW": 87, "startSoC": 55, "endSoC": 95, "timeSpentChargingMs": 1440000, "chargingEndTime": "2026-10-17T10:27:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000112" },
+                { "sessionId": "00000000-0000-4000-8000-000000000113", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-16T18:48:00.000Z", "energykWh": 38.9, "maxPowerkW": 140, "startSoC": 27, "endSoC": 81, "timeSpentChargingMs": 1980000, "chargingEndTime": "2026-10-16T19:21:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000113" },
+                { "sessionId": "00000000-0000-4000-8000-000000000114", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-16T04:15:00.000Z", "energykWh": 44.5, "maxPowerkW": 112, "startSoC": 15, "endSoC": 73, "timeSpentChargingMs": 2160000, "chargingEndTime": "2026-10-16T04:51:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000114" },
+                { "sessionId": "00000000-0000-4000-8000-000000000115", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-15T15:20:00.000Z", "energykWh": 31.2, "maxPowerkW": 196, "startSoC": 36, "endSoC": 88, "timeSpentChargingMs": 1260000, "chargingEndTime": "2026-10-15T15:41:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000115" },
+                { "sessionId": "00000000-0000-4000-8000-000000000116", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-15T07:41:00.000Z", "energykWh": 30.4, "maxPowerkW": 99, "startSoC": 21, "endSoC": 66, "timeSpentChargingMs": 1620000, "chargingEndTime": "2026-10-15T08:08:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000116" },
+                { "sessionId": "00000000-0000-4000-8000-000000000117", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-14T13:59:00.000Z", "energykWh": 19.8, "maxPowerkW": 134, "startSoC": 49, "endSoC": 80, "timeSpentChargingMs": 900000, "chargingEndTime": "2026-10-14T14:14:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000117" },
+                { "sessionId": "00000000-0000-4000-8000-000000000118", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-14T05:07:00.000Z", "energykWh": 46, "maxPowerkW": 157, "startSoC": 13, "endSoC": 79, "timeSpentChargingMs": 1860000, "chargingEndTime": "2026-10-14T05:38:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000118" },
+                { "sessionId": "00000000-0000-4000-8000-000000000119", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-13T17:33:00.000Z", "energykWh": 34.8, "maxPowerkW": 171, "startSoC": 38, "endSoC": 92, "timeSpentChargingMs": 1500000, "chargingEndTime": "2026-10-13T17:58:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000119" },
+                { "sessionId": "00000000-0000-4000-8000-000000000120", "evseId": 12, "satelliteId": 1, "chargingStartTime": "2026-10-13T09:12:00.000Z", "energykWh": 29.1, "maxPowerkW": 76, "startSoC": 26, "endSoC": 70, "timeSpentChargingMs": 1800000, "chargingEndTime": "2026-10-13T09:42:00.000Z", "parentSessionId": "00000000-0000-4000-8000-000000000120" }
+
+            ],
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-system-information",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "SYS_INFO", "selector": "app-system-information" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "systemInformation": "system-information.json",
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-system-information-connectors",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "SYS_INFO", "selector": "app-system-information", "tab": "Connectors" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "systemInformation": "system-information.json",
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-system-information-inventory",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "popup": { "action": "SYS_INFO", "selector": "app-system-information", "tab": "Inventory" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "systemInformation": "system-information.json",
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
             "name": "popup-regulatory",
             "baseState": "single-ready",
             "popup": { "action": "REGULATORY", "selector": "app-regulatory.open" },

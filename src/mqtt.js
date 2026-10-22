@@ -31,3 +31,20 @@ export function publishMessage(publication) {
         throw new Error(result.stderr.trim() || `mosquitto_pub exited with status ${result.status}`);
     }
 }
+// Every retained message under the topic filters, once per topic; overlapping filters deliver a topic only once.
+export function readRetainedMessages({ host, port }, topicFilters) {
+    const result = spawnSync(
+        'mosquitto_sub',
+        ['-h', host, '-p', String(port), ...topicFilters.flatMap((filter) => ['-t', filter]), '--retained-only', '-F', '%j', '-W', '3'],
+        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+    );
+    if (result.error?.code === 'ENOENT') {
+        throw new Error('mosquitto_sub was not found in PATH');
+    }
+    const messages = new Map();
+    for (const line of result.stdout.split('\n').filter((value) => value.startsWith('{'))) {
+        const { payload, topic } = JSON.parse(line);
+        messages.set(topic, typeof payload === 'string' ? payload : JSON.stringify(payload));
+    }
+    return [...messages].map(([topic, message]) => ({ message, topic }));
+}

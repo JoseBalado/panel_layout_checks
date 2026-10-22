@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { updateScenarioFindings } from './findings.js';
 import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from './layout.js';
-import { publishMessage } from './mqtt.js';
-import { chargingHistoryTimeline, createScenarioPublications } from './scenario.js';
+import { publishMessage, readRetainedMessages } from './mqtt.js';
+import { chargingHistoryTimeline, createScenarioPublications, SYSTEM_INFORMATION_TOPIC_FILTERS } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
@@ -59,10 +59,18 @@ const publications = captureOnly
           scenario,
       });
 const retainedPublications = publications.filter(({ retain }) => retain);
+const clearedAfterCapture = retainedPublications.filter(({ clearAfterCapture }) => clearAfterCapture);
 const initialTransientPublications = publications.filter(({ retain, phase }) => !retain && !phase);
 const switchedPublications = publications.filter(({ phase }) => phase === 'switched');
 const switchedTopics = new Set(switchedPublications.map(({ topic }) => topic));
 const historyPublications = publications.filter(({ phase }) => phase === 'history');
+const sessionHistoryPublications = publications.filter(({ phase }) => phase === 'sessionHistory');
+// log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
+const HISTORY_LOG_ROWS = 15;
+const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
+    .toSorted((a, b) => -a.chargingStartTime.localeCompare(b.chargingStartTime))
+    .slice(0, HISTORY_LOG_ROWS)
+    .map(({ sessionId }) => sessionId);
 let transientPublications = initialTransientPublications;
 // Panel-ui samples the session every 5 s, so every history step is held long enough for at least one sample.
 const HISTORY_STEP_HOLD_MILLISECONDS = 6_000;
@@ -503,6 +511,69 @@ async function showLanguageMenuPage(page, pageNumber) {
     console.log(`Language menu page ${pageNumber} shown`);
 }
 
+function shownHistorySessionIds(page) {
+    return page.evaluate(() => {
+        const logBox = document.querySelector('app-log-box');
+        const rows = document.querySelectorAll('app-log-box tr.entry, app-log-box tr.entry-even').length;
+        const history = logBox && window.ng.getComponent(logBox).history;
+        return history?.length === rows ? history.map(({ sessionId }) => sessionId) : undefined;
+    });
+}
+
+// The history popup subscribes to the history topics only while it is open. Retained entries left on the broker by a real
+// stack arrive first and are replaced by the synthetic ones on the same slots, so publish until the table shows exactly those.
+async function publishSessionHistory(page) {
+    const expected = JSON.stringify(expectedHistorySessionIds);
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+        for (const publication of sessionHistoryPublications) {
+            publishMessage({ ...configuration.mqtt, ...publication });
+        }
+        await delay(500);
+        if (JSON.stringify(await shownHistorySessionIds(page)) === expected) {
+            console.log(`History shows the ${expectedHistorySessionIds.length} newest synthetic entries (attempt ${attempt})`);
+            return;
+        }
+    }
+    throw new Error(`the history popup does not show the synthetic entries: ${JSON.stringify(await shownHistorySessionIds(page))}`);
+}
+
+// The system information tabs and the element that shows each tab's content once panel-ui has combined its data.
+const SYSTEM_INFORMATION_TABS = {
+    Cabinets: 'app-system-information app-cabinet .channel',
+    Connectors: 'app-system-information .connectors tr:not(.header-row)',
+    Inventory: 'app-system-information .inventory tr:not(.header-row)',
+};
+const SYSTEM_INFORMATION_TAB_SELECTOR = 'app-system-information .navigation .btn';
+
+function focusedSystemInformationTab(page) {
+    return page.$eval(`${SYSTEM_INFORMATION_TAB_SELECTOR}.focused-tab`, (element) => element.textContent.trim()).catch(() => undefined);
+}
+
+async function showSystemInformationTab(page, tab) {
+    if ((await focusedSystemInformationTab(page)) !== tab) {
+        const index = await page.$$eval(SYSTEM_INFORMATION_TAB_SELECTOR, (elements, label) =>
+            elements.findIndex((element) => element.textContent.trim() === label), tab);
+        await touchElement(page, `${SYSTEM_INFORMATION_TAB_SELECTOR}:nth-child(${index + 1})`);
+    }
+    await page.waitForSelector(SYSTEM_INFORMATION_TABS[tab], { visible: true, timeout: 5_000 });
+    if ((await focusedSystemInformationTab(page)) !== tab) {
+        throw new Error(`the system information popup shows ${await focusedSystemInformationTab(page)}, not ${tab}`);
+    }
+    console.log(`System information tab ${tab} shown`);
+}
+
+// Retained data of another station would add rows to the system information popup; the scenario's own data replaces it.
+function clearForeignSystemInformation() {
+    const own = new Set(clearedAfterCapture.map(({ topic }) => topic));
+    const foreign = readRetainedMessages(configuration.mqtt, SYSTEM_INFORMATION_TOPIC_FILTERS).filter(({ topic }) => !own.has(topic));
+    for (const { topic } of foreign) {
+        publishMessage({ ...configuration.mqtt, topic, message: '', retain: true });
+    }
+    if (foreign.length > 0) {
+        console.log(`Cleared ${foreign.length} retained system information topics of other stations`);
+    }
+}
+
 // A popup is opened after the language selection, which would otherwise replace it with the language menu.
 async function capturePopup(page) {
     const { selector } = scenario.popup;
@@ -515,11 +586,17 @@ async function capturePopup(page) {
     if (scenario.chargingHistory) {
         await verifyChargingHistory(page);
     }
+    if (sessionHistoryPublications.length > 0) {
+        await publishSessionHistory(page);
+    }
     if (scenario.popup.touchSegment !== undefined) {
         await touchGraphSegment(page, scenario.popup.touchSegment);
     }
     if (scenario.popup.page !== undefined) {
         await showLanguageMenuPage(page, scenario.popup.page);
+    }
+    if (scenario.popup.action === 'SYS_INFO') {
+        await showSystemInformationTab(page, scenario.popup.tab ?? 'Cabinets');
     }
     if (scenario.chargingHistory) {
         await waitForTranslatedGraphLabel(page);
@@ -541,34 +618,52 @@ async function capturePopup(page) {
     if (scenario.popup.page !== undefined && (await languageMenuPage(page)) !== scenario.popup.page) {
         throw new Error(`language menu page ${scenario.popup.page} changed during the capture`);
     }
+    if (
+        sessionHistoryPublications.length > 0 &&
+        JSON.stringify(await shownHistorySessionIds(page)) !== JSON.stringify(expectedHistorySessionIds)
+    ) {
+        throw new Error('the history entries changed during the capture');
+    }
+    if (scenario.popup.action === 'SYS_INFO' && (await focusedSystemInformationTab(page)) !== (scenario.popup.tab ?? 'Cabinets')) {
+        throw new Error('the system information tab changed during the capture');
+    }
     console.log(`${selector} verified open for the whole capture (${elapsed} ms)`);
     return result;
 }
 
 await verifyPanelIsAvailable();
 
-if (!captureOnly) {
-    for (const publication of retainedPublications) {
-        publishMessage({ ...configuration.mqtt, ...publication });
-    }
-}
-
-const transientPublicationInterval = captureOnly ? undefined : setInterval(publishTransientMessages, 500);
-
-const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--disable-web-security'],
-});
 const screenshotName = captureOnly ? `full-${scenario.name}-${language}.png` : `${scenario.name}-${language}.png`;
 const outputPath = path.join(screenshotDirectory, screenshotName);
+let transientPublicationInterval;
+let browser;
 
+// Everything after the first retained publication runs inside try, so the finally block clears the scenario's own data.
 try {
+    if (!captureOnly) {
+        if (clearedAfterCapture.length > 0) {
+            clearForeignSystemInformation();
+        }
+        for (const publication of retainedPublications) {
+            publishMessage({ ...configuration.mqtt, ...publication });
+        }
+        transientPublicationInterval = setInterval(publishTransientMessages, 500);
+    }
+
+    browser = await puppeteer.launch({
+        headless: true,
+        args: ['--disable-web-security'],
+    });
     await mkdir(screenshotDirectory, { recursive: true });
     const page = await browser.newPage();
     if (process.env.DEBUG_PANEL) {
         page.on('console', (message) => console.log(`panel: ${message.text()}`));
     }
     await page.setViewport({ ...configuration.viewport, deviceScaleFactor: 1 });
+    if (scenario.timezone) {
+        // Panel-ui formats dates in the browser's time zone; a fixed zone keeps the dates the same on every host.
+        await page.emulateTimezone(scenario.timezone);
+    }
     await page.evaluateOnNewDocument(installCanvasTextRecorder);
     await page.goto(panelUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.waitForFunction(() => document.body?.innerText.trim().length > 0, { timeout: 15_000 });
@@ -624,5 +719,10 @@ try {
     }
 } finally {
     clearInterval(transientPublicationInterval);
-    await browser.close();
+    await browser?.close();
+    if (!captureOnly) {
+        for (const { topic } of clearedAfterCapture) {
+            publishMessage({ ...configuration.mqtt, topic, message: '', retain: true });
+        }
+    }
 }

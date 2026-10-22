@@ -64,6 +64,18 @@ const TARIFFS_TOPIC = 'kempower/config/tariffs';
 const TARIFF_COST_CONTROLLER_TOPIC = 'kempower/config/TariffCostCtrlr';
 const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
 const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
+// ncm sessionHistory.ts publishes up to 20 entries per satellite on connector 0, slot n = 0 to 19.
+export const SESSION_HISTORY_SLOTS = 20;
+// Retained topics system-information.service.ts reads with wildcards: rows from any other station on the broker would show.
+export const SYSTEM_INFORMATION_TOPIC_FILTERS = [
+    'kempower/inventory',
+    'kempower/inventory/lastModified',
+    'kempower/pmc/runtime_status',
+    'kempower/+/0/sysmetrics',
+    'kempower/+/+/session',
+    'kempower/config/+/+/counters',
+];
+const projectDirectory = path.resolve(import.meta.dirname, '..');
 export const POWER_LIMITATIONS = ['Vehicle', 'Shared', 'Charger', 'Grid', 'Queue'];
 // Simulated session ages between history steps; screenshot.js holds each step past one 5 s panel sample.
 const CHARGING_HISTORY_STEP_SECONDS = 240;
@@ -165,6 +177,24 @@ function createRegulatoryPublications(states, scenario) {
         );
     }
     return publications;
+}
+
+// The retained station data the system information popup reads, as sessmgr, the PMC service, and the inventory scan publish it.
+// Each publication is cleared after the capture, because the popup would show it on every later station on the broker.
+async function createSystemInformationPublications(fileName, states) {
+    const data = JSON.parse(await readFile(path.join(projectDirectory, fileName), 'utf8'));
+    const lastScanned = new Date(Date.now() - data.inventoryLastScannedSecondsAgo * 1000).toISOString();
+    const retained = (topic, message) => ({ topic, message, retain: true, clearAfterCapture: true });
+    return [
+        retained('kempower/inventory', JSON.stringify(data.inventory)),
+        retained('kempower/inventory/lastModified', lastScanned),
+        retained('kempower/pmc/runtime_status', JSON.stringify(data.runtimeStatus)),
+        ...data.sysmetrics.map((metrics) => retained(`kempower/${metrics.satId}/0/sysmetrics`, JSON.stringify(metrics))),
+        ...data.counters.map((counters) =>
+            retained(`kempower/config/${counters.satelliteId}/${counters.connectorId}/counters`, JSON.stringify(counters))
+        ),
+        ...states.map(({ session }) => retained(`kempower/${session.satelliteId}/${session.connectorId}/session`, JSON.stringify(session))),
+    ];
 }
 
 function findSingleCcsState(fixture) {
@@ -557,6 +587,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             Object.assign(state.settings.DisplayCtrlr, scenario.displayController);
         }
     }
+    if (scenario.tariffCostController) {
+        for (const state of states) {
+            Object.assign(state.settings.TariffCostCtrlr, scenario.tariffCostController);
+        }
+    }
     if (scenario.chargingHistory) {
         if (states.some(({ session }) => !session.session.chargingStartTime || session.session.chargingEndTime)) {
             throw new Error(`${scenario.name}: chargingHistory needs a charging session that has started and not ended`);
@@ -622,7 +657,29 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         }
     }
 
-    if (scenario.tariffCurrency) {
+    if (scenario.systemInformation) {
+        publications.push(...(await createSystemInformationPublications(scenario.systemInformation, states)));
+    }
+
+    if (scenario.sessionHistory) {
+        // Not retained, so the entries never outlive the capture; screenshot.js publishes them once the popup subscribes.
+        for (const [slot, entry] of scenario.sessionHistory.entries()) {
+            publications.push({
+                topic: `kempower/1/0/session/history/${slot}`,
+                message: JSON.stringify(entry),
+                retain: false,
+                phase: 'sessionHistory',
+            });
+        }
+    }
+
+    if (scenario.tariff) {
+        publications.splice(4, 0, {
+            topic: TARIFFS_TOPIC,
+            message: JSON.stringify({ tariffs: [{ tariff: scenario.tariff }] }),
+            retain: true,
+        });
+    } else if (scenario.tariffCurrency) {
         const tariffFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, TARIFF_FIXTURE_FILE);
         const tariffFixture = JSON.parse(await readFile(tariffFixturePath, 'utf8'));
         const tariff = structuredClone(findSingleCcsState(tariffFixture)?.session?.session?.paymentDetails?.readyTariff);

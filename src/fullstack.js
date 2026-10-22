@@ -1,11 +1,10 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer';
-import { publishMessage } from './mqtt.js';
+import { publishMessage, readRetainedMessages } from './mqtt.js';
 import { createScenarioPublications } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +22,9 @@ const STATION_CONTROLLERS = [
     'TariffCostCtrlr',
 ];
 const SKIPPED_TOPICS = new Set(['kempower/config/system_structure']);
+// The system information captures also replace and clear station data outside kempower/config. Sessions and sysmetrics are
+// left out: sessmgr republishes them on a running stack, and restoring an old copy would replace its live state.
+const BACKUP_TOPIC_FILTERS = ['kempower/config/#', 'kempower/inventory', 'kempower/inventory/lastModified', 'kempower/pmc/runtime_status'];
 
 const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -35,16 +37,7 @@ const { positionals, values } = parseArgs({
 const [command] = positionals;
 
 function readRetainedConfig() {
-    const result = spawnSync(
-        'mosquitto_sub',
-        ['-h', configuration.mqtt.host, '-p', String(configuration.mqtt.port), '-t', 'kempower/config/#', '--retained-only', '-F', '%j', '-W', '3'],
-        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-    );
-    return result.stdout
-        .split('\n')
-        .filter((line) => line.startsWith('{'))
-        .map((line) => JSON.parse(line))
-        .map(({ payload, topic }) => ({ message: typeof payload === 'string' ? payload : JSON.stringify(payload), topic }));
+    return readRetainedMessages(configuration.mqtt, BACKUP_TOPIC_FILTERS);
 }
 
 function publishRetained(topic, message) {
@@ -84,7 +77,7 @@ async function backup() {
     const retained = readRetainedConfig();
     await mkdir(path.dirname(backupPath), { recursive: true });
     await writeFile(backupPath, `${JSON.stringify(retained, null, 2)}\n`);
-    console.log(`Backed up ${retained.length} retained config topics to ${backupPath}`);
+    console.log(`Backed up ${retained.length} retained topics to ${backupPath}`);
 }
 
 async function apply() {
@@ -114,7 +107,7 @@ async function restore() {
         throw new Error(`restore mismatch: ${mismatches.map(({ topic }) => topic).join(', ')}`);
     }
     await rm(backupPath);
-    console.log(`Restored ${saved.length} retained config topics and removed the backup`);
+    console.log(`Restored ${saved.length} retained topics and removed the backup`);
 }
 
 async function compare() {

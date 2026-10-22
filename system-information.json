@@ -1,0 +1,96 @@
+{
+    "inventory": [
+        {
+            "id": "1",
+            "type": "TROLLEY",
+            "productcode": "T500P40C5CS",
+            "external_serialnumber": "ABC123",
+            "version": "0.17.96",
+            "omegahwrev": 4,
+            "can_devices": [
+                { "address": 2, "device": "PMC", "boot": "1.4.0", "app": "3.12.2", "pmc_board_version": 5, "pmc_voltage": 1000, "sn": "PMC00000002" },
+                { "address": 3, "device": "PMC", "boot": "1.4.0", "app": "3.12.2", "pmc_board_version": 5, "pmc_voltage": 1000, "sn": "PMC00000003" }
+            ]
+        }
+    ],
+    "inventoryLastScannedSecondsAgo": 172800,
+    "runtimeStatus": {
+        "ts": "2026-10-22T07:00:00.000Z",
+        "pmc": [
+            {
+                "Address": 2,
+                "Present": true,
+                "BoardRevision": 5,
+                "FeatureFlags": [
+                    "PHASE_MISSING_DIODE_REMOVED",
+                    "FAN_CURRENT_MEAS_POSSIBLE",
+                    "TRANSFORMER_TEMPERATURE_MEAS_POSSIBLE",
+                    "GROUNDFAULT_CIRCUIT_CAN_BE_DISABLED",
+                    "80A_CIRCUIT_BREAKER_INSTALLED"
+                ],
+                "State": "STOPPED",
+                "Alarms": [],
+                "DCVoltage": 572,
+                "TrTemp": 22,
+                "BoardTemp": 19,
+                "CANBUS": { "TXFail": 0, "RXOverruns": 0 },
+                "UsageCounters": [{ "started": 1614236282, "name": "Active_s", "value": 1 }],
+                "GridFrequency": 50,
+                "InputVoltages": { "UL12Rms": 400, "UL23Rms": 400, "UL31Rms": 400 }
+            },
+            {
+                "Address": 3,
+                "Present": true,
+                "BoardRevision": 5,
+                "FeatureFlags": [
+                    "PHASE_MISSING_DIODE_REMOVED",
+                    "FAN_CURRENT_MEAS_POSSIBLE",
+                    "TRANSFORMER_TEMPERATURE_MEAS_POSSIBLE",
+                    "GROUNDFAULT_CIRCUIT_CAN_BE_DISABLED",
+                    "80A_CIRCUIT_BREAKER_INSTALLED"
+                ],
+                "State": "STOPPED",
+                "Alarms": [],
+                "DCVoltage": 573,
+                "TrTemp": 23,
+                "BoardTemp": 20,
+                "CANBUS": { "TXFail": 0, "RXOverruns": 0 },
+                "UsageCounters": [{ "started": 1614236282, "name": "Active_s", "value": 1 }],
+                "GridFrequency": 50,
+                "InputVoltages": { "UL12Rms": 400, "UL23Rms": 400, "UL31Rms": 400 }
+            }
+        ]
+    },
+    "sysmetrics": [
+        {
+            "ts": "2026-10-22T07:00:00",
+            "satId": 1,
+            "type": "TROLLEY",
+            "productCode": "T500P40C5CS",
+            "serialNumber": "ABC123",
+            "swVersion": "0.17.96",
+            "hwRevision": "D",
+            "temp": 34,
+            "tempCore": 58,
+            "uptime": 3456789.12,
+            "loadavg": { "_1min": 1.84, "_5min": 1.44, "_15min": 1.16 },
+            "mem": { "MemTotal": 1015484, "MemFree": 271108, "MemAvailable": 787768 },
+            "disk": {
+                "root": { "total": 4062912, "used": 3355916, "available": 480900 },
+                "mntData": { "total": 4062912, "used": 3355916, "available": 480900 }
+            }
+        }
+    ],
+    "counters": [
+        {
+            "satelliteId": 1,
+            "connectorId": 2,
+            "occupiedSeconds": 3456789,
+            "chargingSeconds": 2345678,
+            "energykWh": 123456.7,
+            "sessions": 4321,
+            "timestamp": "2026-10-22T07:00:00.000Z",
+            "counterStarted": "2024-03-15T09:30:00.000Z"
+        }
+    ]
+}

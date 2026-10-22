@@ -45,7 +45,7 @@ test('publishes the station config without operator playlist content and with ex
         assert.equal(config('kempower/config/TariffCostCtrlr').retain, true, scenario.name);
         assert.deepEqual(JSON.parse(config('kempower/config/TariffCostCtrlr').message), state.settings.TariffCostCtrlr, scenario.name);
         assert.equal(config('kempower/config/tariffs').retain, true, scenario.name);
-        assert.equal(config('kempower/config/tariffs').message === '', !scenario.tariffCurrency, scenario.name);
+        assert.equal(config('kempower/config/tariffs').message === '', !scenario.tariffCurrency && !scenario.tariff, scenario.name);
     }
 });
 
@@ -696,6 +696,12 @@ test('builds every popup scenario on the unchanged session of its base scenario'
         'popup-language-menu-page-2',
         'popup-language-menu-page-3',
         'popup-language-menu-page-4',
+        'popup-pricing',
+        'popup-pricing-parking-periods',
+        'popup-history',
+        'popup-system-information',
+        'popup-system-information-connectors',
+        'popup-system-information-inventory',
         'popup-regulatory',
         'popup-charging-details',
         'popup-charging-details-limit-vehicle',
@@ -792,12 +798,99 @@ test('opens the settings popup over the recorded input current without operator 
     assert.deepEqual(state.settings.PmcCtrlr, { MaximumInputCurrent: 63, MaximumInputVoltage: 230, MaximumInputPowerChoices: [] });
 });
 
+test('publishes a pricing tariff with all four price components, and two parking periods in its variant', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenarios = configuration.scenarios.filter(({ name }) => name.startsWith('popup-pricing'));
+    assert.deepEqual(scenarios.map(({ name }) => name), ['popup-pricing', 'popup-pricing-parking-periods']);
+    for (const scenario of scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const config = (topic) => JSON.parse(publications.find((publication) => publication.topic === topic).message);
+        const { tariff } = config('kempower/config/tariffs').tariffs[0];
+        const components = tariff.elements.flatMap(({ price_components: priceComponents }) => priceComponents);
+
+        assert.deepEqual(tariff, scenario.tariff, scenario.name);
+        assert.deepEqual([...new Set(components.map(({ type }) => type))], ['FLAT', 'ENERGY', 'TIME', 'PARKING_TIME'], scenario.name);
+        assert.ok(components.every(({ price }) => price > 0), scenario.name);
+        assert.equal(config('kempower/config/TariffCostCtrlr').ShowTariffsInPanel, true, scenario.name);
+        assert.equal(config('kempower/config/TariffCostCtrlr').Enabled, true, scenario.name);
+    }
+    // pricing-menu.component.ts formats a double-slot parking price only if the second period starts where the first, from 0, ends.
+    const periods = scenarios[1].tariff.elements
+        .filter(({ price_components: priceComponents }) => priceComponents.some(({ type }) => type === 'PARKING_TIME'))
+        .map(({ restrictions }) => restrictions);
+    assert.deepEqual(periods, [{ min_duration: 0, max_duration: 3600 }, { min_duration: 3600 }]);
+});
+
+test('publishes the session history on every ncm slot, not retained, only for the history popup', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const historyPublications = publications.filter(({ topic }) => topic.includes('/session/history/'));
+        if (scenario.name !== 'popup-history') {
+            assert.deepEqual(historyPublications, [], scenario.name);
+            continue;
+        }
+        assert.deepEqual(
+            historyPublications,
+            scenario.sessionHistory.map((entry, slot) => ({
+                topic: `kempower/1/0/session/history/${slot}`,
+                message: JSON.stringify(entry),
+                retain: false,
+                phase: 'sessionHistory',
+            }))
+        );
+        // All 20 slots replace any entries a real stack left on the broker; the popup shows the newest 15.
+        assert.equal(historyPublications.length, 20);
+        const entries = scenario.sessionHistory;
+        assert.ok(entries.some(({ sessionId, parentSessionId }) => sessionId !== parentSessionId), 'a split session');
+        assert.ok(entries.some((entry) => !('startSoC' in entry) && !('endSoC' in entry)), 'an AC session without SoC');
+    }
+});
+
+test('publishes the station data of the system information popup retained, to be cleared after the capture', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const data = JSON.parse(await readFile(path.join(projectDirectory, 'system-information.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const cleared = publications.filter(({ clearAfterCapture }) => clearAfterCapture);
+        if (scenario.popup?.action !== 'SYS_INFO') {
+            assert.deepEqual(cleared, [], scenario.name);
+            continue;
+        }
+        const state = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message);
+        const message = (topic) => cleared.find((publication) => publication.topic === topic)?.message;
+
+        assert.deepEqual(cleared.map(({ topic }) => topic), [
+            'kempower/inventory',
+            'kempower/inventory/lastModified',
+            'kempower/pmc/runtime_status',
+            'kempower/1/0/sysmetrics',
+            'kempower/config/1/2/counters',
+            'kempower/1/2/session',
+        ], scenario.name);
+        assert.ok(cleared.every(({ retain }) => retain), scenario.name);
+        assert.deepEqual(JSON.parse(message('kempower/1/2/session')), state.session, scenario.name);
+        assert.deepEqual(JSON.parse(message('kempower/inventory')), data.inventory, scenario.name);
+        // Panel-ui shows the scan age relative to now, so the timestamp is made at publication time.
+        const ageSeconds = (Date.now() - Date.parse(message('kempower/inventory/lastModified'))) / 1000;
+        assert.ok(Math.abs(ageSeconds - data.inventoryLastScannedSecondsAgo) < 60, scenario.name);
+        // The trolley structure's power modules are the runtime status channels.
+        const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+        assert.deepEqual(
+            JSON.parse(message('kempower/pmc/runtime_status')).pmc.map(({ Address }) => Address),
+            structure.powermodules.map(({ address }) => address),
+            scenario.name
+        );
+        assert.equal(structure.type, data.inventory[0].type, scenario.name);
+    }
+});
+
 test('publishes the regulatory energy counter and connector name only for scenarios that configure one', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     for (const scenario of configuration.scenarios) {
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
         const regulatoryPublications = publications.filter(
-            ({ topic }) => topic.endsWith('/counters') || topic.startsWith('kempower/config/evse/')
+            ({ topic, clearAfterCapture }) => !clearAfterCapture && (topic.endsWith('/counters') || topic.startsWith('kempower/config/evse/'))
         );
         if (scenario.name !== 'popup-regulatory') {
             assert.deepEqual(regulatoryPublications, [], scenario.name);

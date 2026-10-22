@@ -897,6 +897,10 @@ export async function measureLayout(options = {}) {
     }
 
     for (const text of textElements) {
+        // Text that an ancestor's clip box hides completely, such as a row scrolled out of a list, cannot look cut.
+        if (text.clipBounds && !intersection(text.bounds, text.clipBounds)) {
+            continue;
+        }
         const ellipsis = text.ellipsis === true;
         const horizontal =
             ellipsis ||
