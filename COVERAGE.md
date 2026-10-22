@@ -55,6 +55,8 @@ The original matrix completed 100 combinations using an earlier detector: 25 lan
 | `popup-charging-details-edge-first-vehicle`, `-charger`, `-grid` | `en` with 0; the 8 languages with a label wider than 280 px (`lt`, `lv`, `pl`; `ca`, `pl`, `is`; `pl`, `lt`) with 1 each | `canvas-text-clipping`: after a touch on the 1-minute first segment, the label centred at x 148 starts left of the screen and loses 6 to 14 px (`lt` `Automobilis` shows as `utomobilis`) (Q16f, 2026-10-21) |
 | `popup-charging-details-edge-latest-vehicle`, `-charger`, `-grid` | `en` and the same 8 language captures with 0 | None. On the 1-minute latest segment the widest label ends at x 916, under the `%` header without contact (Q16f) |
 
+**Missing translations are not detector findings. 51 of the 134 keys in panel-ui's `en.json` are missing from at least one language, and panel-ui shows English instead. 20 of them appear in English in our captures, in 26 `de` scenarios, and also in `it`, `nl`, `bg`, `lt`, and `hu`. The full list is in "Translation gaps (M12)" in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).**
+
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during the findings classification. Minor diacritic overflow that reaches no other element and shadow-only image contacts were visually confirmed invisible and are ignored by rule; they are counted in the findings Markdown and listed in the JSON reports.
 
 The latest detector output for each analyzed language is generated under `findings/<scenario>.md`. It is not a human-reviewed issue list.
