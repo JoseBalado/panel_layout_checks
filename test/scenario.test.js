@@ -531,8 +531,8 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenarios = configuration.scenarios.filter(
-        ({ authorizationRequired, authorizationTimeOut, chargingState, forcedPage, switchTo }) =>
-            authorizationRequired && !switchTo && !forcedPage && !authorizationTimeOut && chargingState === 'CableDetected'
+        ({ authorizationRequired, authorizationTimeOut, chargingState, forcedPage, reservations, switchTo }) =>
+            authorizationRequired && !switchTo && !forcedPage && !authorizationTimeOut && !reservations && chargingState === 'CableDetected'
     );
     assert.equal(scenarios.length, 9);
 
@@ -1022,7 +1022,9 @@ test('publishes the station data of the system information popup retained, to be
     const data = JSON.parse(await readFile(path.join(projectDirectory, 'system-information.json'), 'utf8'));
     for (const scenario of configuration.scenarios) {
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
-        const cleared = publications.filter(({ clearAfterCapture }) => clearAfterCapture);
+        const cleared = publications.filter(
+            ({ clearAfterCapture, topic }) => clearAfterCapture && !topic.startsWith('kempower/config/reservations/')
+        );
         if (scenario.popup?.action !== 'SYS_INFO') {
             assert.deepEqual(cleared, [], scenario.name);
             continue;
@@ -1080,6 +1082,55 @@ test('publishes the regulatory energy counter and connector name only for scenar
             },
         ]);
         assert.equal(state.settings.DisplayMessageCtrlr.Number, '2');
+    }
+});
+
+test('publishes each reservation retained as ncm does, cleared after the capture as ncm cancels it, on its unchanged base state', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const reservedScenarios = configuration.scenarios.filter(({ reservations }) => reservations);
+    assert.deepEqual(reservedScenarios.map(({ name }) => name), [
+        'single-ready-reserved',
+        'dual-ready-reserved',
+        'triple-ready-reserved',
+        'single-auth-prompt-rfid-emv-reserved',
+        'single-auth-prompt-emv-reserved',
+    ]);
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const reservationPublications = publications.filter(({ topic }) => topic.startsWith('kempower/config/reservations/'));
+        if (!scenario.reservations) {
+            assert.deepEqual(reservationPublications, [], scenario.name);
+            continue;
+        }
+        assert.deepEqual(
+            reservationPublications,
+            scenario.reservations.map(({ connectorId, expiryDateTime, id }) => ({
+                topic: `kempower/config/reservations/1/${connectorId}/reservation`,
+                message: JSON.stringify({
+                    id,
+                    evseId: connectorId,
+                    expiryDateTime,
+                    idToken: { idToken: 'RESERVED-TAG' },
+                    satelliteId: 1,
+                    connectorId,
+                }),
+                retain: true,
+                clearAfterCapture: true,
+                clearMessage: '{}',
+            })),
+            scenario.name
+        );
+        // Sessmgr keeps a reserved connector available, so the connector states are those of the base scenario.
+        const base = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        const basePublications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario: base });
+        const states = (list) => list.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ message }) => JSON.parse(message));
+        const expectedStates = states(basePublications);
+        if (scenario.displayController) {
+            for (const state of expectedStates) {
+                Object.assign(state.settings.DisplayCtrlr, scenario.displayController);
+            }
+        }
+        assert.deepEqual(states(publications), expectedStates, scenario.name);
     }
 });
 

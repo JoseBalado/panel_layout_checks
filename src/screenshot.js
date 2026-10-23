@@ -258,6 +258,83 @@ async function validateScenarioLayout(page) {
     console.log(`QR geometry verified: ${qrBounds.width}x${qrBounds.height}`);
 }
 
+const localizationDirectory = path.join(repositoryRoot, 'projects/services/panel/src/assets/localizations');
+
+// Panel-ui falls back to English for a key missing in the capture language (language.service.ts setDefaultLang).
+async function translate(key, parameters = {}) {
+    const lookup = async (code) => {
+        const translations = JSON.parse(await readFile(path.join(localizationDirectory, `${code}.json`), 'utf8'));
+        return key.split('.').reduce((value, part) => value?.[part], translations)?.text;
+    };
+    const text = (await lookup(language)) ?? (await lookup('en'));
+    return Object.entries(parameters).reduce((result, [name, value]) => result.replaceAll(`{{${name}}}`, value), text);
+}
+
+// The status and note panel-ui shows for each reservation (updateReservation in app.component.ts): the expiry as en-GB hh:mm
+// in ClockCtrlr.TimeZone, which no fixture sets, so UTC. Panel-ui translates the note asynchronously after a language change.
+async function verifyReservations(page) {
+    const status = await translate('states.reserved');
+    const expected = await Promise.all(
+        scenario.reservations.map(async ({ connectorId, expiryDateTime, id }) => {
+            const until = new Date(expiryDateTime).toLocaleTimeString(['en-GB'], { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+            return { connectorId, id, note: await translate('instructions.reservation_text', { reservationId: `${id}`, until }) };
+        })
+    );
+    // A prompt shows no reservation text; the reservation only removes the EMV method (updateInstructions in active.component.ts).
+    const onReadyScreen = !scenario.authorizationRequired;
+    try {
+        await page.waitForFunction(
+            (reservations, statusText, checkScreen) => {
+                const app = window.ng?.getComponent?.(document.querySelector('app-root'));
+                if (!reservations.every(({ connectorId, note }) => app?.reservations?.[connectorId]?.reservationText === note)) {
+                    return false;
+                }
+                if (!checkScreen) {
+                    return window.ng.getComponent(document.querySelector('app-active'))?.reservation?.id === reservations[0].id;
+                }
+                const visible = (selector) =>
+                    [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility({ visibilityProperty: true }));
+                const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+                const statuses = visible('.status.reserved').map(({ textContent }) => normalize(textContent));
+                const notes = visible('.reservationNote app-supplementary-note').map(({ innerText }) => normalize(innerText));
+                // The triple middle hides its status, reserved or not, unless ShowConnectorNameAsBig (triple-ready-middle.component.html).
+                return (
+                    statuses.length > 0 &&
+                    statuses.every((text) => text === normalize(statusText)) &&
+                    notes.length === reservations.length &&
+                    reservations.every(({ note }) => notes.includes(normalize(note)))
+                );
+            },
+            { timeout: 5_000 },
+            expected,
+            status,
+            onReadyScreen
+        );
+    } catch {
+        const actual = await page.evaluate(() => {
+            const app = window.ng?.getComponent?.(document.querySelector('app-root'));
+            const shown = (selector) =>
+                [...document.querySelectorAll(selector)]
+                    .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+                    .map(({ innerText }) => innerText);
+            return {
+                reservations: app && Object.fromEntries(Object.entries(app.reservations ?? {}).map(([id, { reservationText }]) => [id, reservationText])),
+                statuses: shown('.status'),
+                notes: shown('.supplementary-note'),
+            };
+        });
+        throw new Error(
+            `the reservations were not rendered as expected: ${JSON.stringify(expected)}, panel-ui shows ${JSON.stringify(actual)}; ` +
+                'panel-ui must be the development build (window.ng)'
+        );
+    }
+    console.log(
+        onReadyScreen
+            ? `Reservations verified: ${expected.length} ${expected.length === 1 ? 'note' : 'notes'}, status ${JSON.stringify(status)}, ${expected.map(({ note }) => JSON.stringify(note)).join(', ')}`
+            : `Reservation ${expected[0].id} verified on the prompt`
+    );
+}
+
 async function waitForImagesToSettle(page) {
     try {
         await page.waitForFunction(() => [...document.images].every((image) => image.complete), { timeout: 5_000 });
@@ -701,7 +778,7 @@ let browser;
 // Everything after the first retained publication runs inside try, so the finally block clears the scenario's own data.
 try {
     if (!captureOnly) {
-        if (clearedAfterCapture.length > 0) {
+        if (scenario.systemInformation) {
             clearForeignSystemInformation();
         }
         for (const publication of retainedPublications) {
@@ -749,6 +826,9 @@ try {
     } else {
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);
+        if (scenario.reservations && !captureOnly) {
+            await verifyReservations(page);
+        }
         result = await capture(page);
     }
     await writeFile(outputPath, result.screenshot);
@@ -783,8 +863,8 @@ try {
     clearInterval(transientPublicationInterval);
     await browser?.close();
     if (!captureOnly) {
-        for (const { topic } of clearedAfterCapture) {
-            publishMessage({ ...configuration.mqtt, topic, message: '', retain: true });
+        for (const { topic, clearMessage = '' } of clearedAfterCapture) {
+            publishMessage({ ...configuration.mqtt, topic, message: clearMessage, retain: true });
         }
     }
 }

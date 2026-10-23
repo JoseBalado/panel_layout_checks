@@ -222,6 +222,25 @@ async function createSystemInformationPublications(fileName, states) {
     ];
 }
 
+// The retained reservation NCM ocpp16j/reservation.ts publishes on ReserveNow; panel-ui shows it on the ready screen. Cleared
+// after the capture with '{}', as NCM cancels a reservation, because panel-ui would show it in every later scenario.
+function createReservationPublications(scenario) {
+    return (scenario.reservations ?? []).map(({ connectorId, expiryDateTime, id }) => ({
+        topic: `kempower/config/reservations/1/${connectorId}/reservation`,
+        message: JSON.stringify({
+            id,
+            evseId: connectorId,
+            expiryDateTime,
+            idToken: { idToken: 'RESERVED-TAG' },
+            satelliteId: 1,
+            connectorId,
+        }),
+        retain: true,
+        clearAfterCapture: true,
+        clearMessage: '{}',
+    }));
+}
+
 function findSingleCcsState(fixture) {
     return fixture.states.find(
         (state) => state.session?.satelliteId === 1 && state.session?.connectorId === 2
@@ -772,6 +791,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         publications.push({ topic: CHARGER_SERIAL_TOPIC, message: scenario.chargerSerialNumber, retain: true });
     }
     publications.push(...createRegulatoryPublications(states, scenario));
+    publications.push(...createReservationPublications(scenario));
     if (scenario.switchTo) {
         for (const state of states) {
             publications.push({

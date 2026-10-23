@@ -1247,6 +1247,171 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-ready-reserved",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en", "fi"],
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "reservations": [
+                {
+                    "connectorId": 2,
+                    "id": 2147483647,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                }
+            ]
+        },
+        {
+            "name": "dual-ready-reserved",
+            "baseState": "dual-ready",
+            "matrixLanguages": ["en", "fi"],
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "mobileQrCode": false,
+            "plugTypeIcon": true,
+            "productCode": "T500P40CC5CS",
+            "reservations": [
+                {
+                    "connectorId": 1,
+                    "id": 2147483646,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                },
+                {
+                    "connectorId": 2,
+                    "id": 2147483647,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                }
+            ]
+        },
+        {
+            "name": "triple-ready-reserved",
+            "baseState": "triple-ready",
+            "matrixLanguages": ["en", "fi"],
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4",
+            "reservations": [
+                {
+                    "connectorId": 1,
+                    "id": 2147483645,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                },
+                {
+                    "connectorId": 2,
+                    "id": 2147483646,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                },
+                {
+                    "connectorId": 3,
+                    "id": 2147483647,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                }
+            ]
+        },
+        {
+            "name": "single-auth-prompt-rfid-emv-reserved",
+            "baseState": "single-auth-prompt-rfid-emv",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": ["rfid", "emv"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "emvDeviceState": "ENABLED",
+            "emvPreAuthorizationCents": 1000,
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "tariffCurrency": "EUR",
+            "reservations": [
+                {
+                    "connectorId": 2,
+                    "id": 2147483647,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                }
+            ]
+        },
+        {
+            "name": "single-auth-prompt-emv-reserved",
+            "baseState": "single-auth-prompt-emv",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": ["emv"],
+            "authorizationRequired": true,
+            "chargingState": "CableDetected",
+            "connectorName": "2",
+            "emvDeviceState": "ENABLED",
+            "emvPreAuthorizationCents": 1000,
+            "expectedSelector": "app-active:not(.hidden) .auth-container",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW",
+            "tariffCurrency": "EUR",
+            "reservations": [
+                {
+                    "connectorId": 2,
+                    "id": 2147483647,
+                    "expiryDateTime": "2099-12-31T23:59:00.000Z"
+                }
+            ]
+        },
+        {
             "name": "popup-info",
             "baseState": "single-ready",
             "popup": { "action": "INFO", "selector": "app-info-box.open" },

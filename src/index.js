@@ -186,6 +186,9 @@ function validateConfiguration(configuration) {
                 );
             }
         }
+        if (scenario.reservations !== undefined) {
+            validateReservations(scenario, configuration);
+        }
         validateTimedState(scenario);
         scenarioNames.add(scenario.name);
     }
@@ -225,6 +228,32 @@ function validateTimedState(scenario) {
         (!AUTHORIZATION_EVENTS.includes(scenario.authorizationEvent) || scenario.forcedPage !== 'authToStop')
     ) {
         throw new Error(`${name}: authorizationEvent must be one of ${AUTHORIZATION_EVENTS.join(', ')}, with forcedPage authToStop`);
+    }
+}
+
+function validateReservations(scenario, configuration) {
+    const { name, reservations } = scenario;
+    const base = configuration.scenarios.find(({ name: baseName }) => baseName === scenario.baseState) ?? scenario;
+    const connectorIds = base.connectors ? base.connectors.map(({ connectorId }) => connectorId) : [2];
+    if (!Array.isArray(reservations) || reservations.length === 0) {
+        throw new Error(`${name}: reservations must contain at least one reservation`);
+    }
+    if (scenario.popup || scenario.switchTo || scenario.authorizationEvent) {
+        throw new Error(`${name}: reservations are verified on a static capture, so they cannot be combined with popup, switchTo, or authorizationEvent`);
+    }
+    const reserved = new Set();
+    for (const [index, { connectorId, expiryDateTime, id }] of reservations.entries()) {
+        if (!connectorIds.includes(connectorId) || reserved.has(connectorId)) {
+            throw new Error(`${name}: reservation ${index} connectorId must be a connector of the scenario, reserved once`);
+        }
+        // Panel-ui app.component.ts treats id 0 as no reservation, although NCM accepts it.
+        if (!Number.isInteger(id) || id <= 0) {
+            throw new Error(`${name}: reservation ${index} id must be a positive integer, the OCPP reservationId`);
+        }
+        if (typeof expiryDateTime !== 'string' || Number.isNaN(Date.parse(expiryDateTime))) {
+            throw new Error(`${name}: reservation ${index} expiryDateTime must be an ISO date`);
+        }
+        reserved.add(connectorId);
     }
 }
 
