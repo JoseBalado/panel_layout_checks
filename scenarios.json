@@ -102,6 +102,7 @@
         },
         {
             "name": "triple-ready",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -1037,6 +1038,7 @@
         },
         {
             "name": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -1096,6 +1098,7 @@
         },
         {
             "name": "triple-unavailable-ac",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -1130,6 +1133,7 @@
         },
         {
             "name": "triple-unavailable-ccs",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -1164,6 +1168,7 @@
         },
         {
             "name": "triple-hw-failure-ccs-medium",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -1198,6 +1203,7 @@
         },
         {
             "name": "triple-hw-failure-ccs-long",
+            "displayController": { "ShowPowerRange": true },
             "authorizationMethods": [],
             "connectors": [
                 {
@@ -2072,6 +2078,7 @@
             "name": "popup-charging-details-triple",
             "baseState": "triple-charging",
             "matrixLanguages": ["en"],
+            "displayController": { "ShowPowerRange": true },
             "popup": {
                 "switchConnector": 2,
                 "tap": "app-panel:not(.hidden) app-charging app-battery .battery",
@@ -2111,6 +2118,7 @@
             "name": "popup-charging-details-triple-ac",
             "baseState": "triple-charging",
             "matrixLanguages": ["en"],
+            "displayController": { "ShowPowerRange": true },
             "popup": {
                 "switchConnector": 3,
                 "tap": "app-panel:not(.hidden) app-charging app-battery .battery",
