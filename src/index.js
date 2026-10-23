@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
-import { createScenarioPublications, POWER_LIMITATIONS, SESSION_HISTORY_SLOTS } from './scenario.js';
+import { AUTHORIZATION_EVENTS, createScenarioPublications, POWER_LIMITATIONS, SESSION_HISTORY_SLOTS, SLAC_NOTICES } from './scenario.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -186,7 +186,45 @@ function validateConfiguration(configuration) {
                 );
             }
         }
+        validateTimedState(scenario);
         scenarioNames.add(scenario.name);
+    }
+}
+
+// The Q20 fields: states that panel-ui shows only after a time or with a countdown.
+function validateTimedState(scenario) {
+    const { name } = scenario;
+    if (scenario.slacNotice !== undefined && (!SLAC_NOTICES.includes(scenario.slacNotice) || scenario.chargingState !== 'CableDetected')) {
+        throw new Error(`${name}: slacNotice must be one of ${SLAC_NOTICES.join(', ')}, with chargingState CableDetected`);
+    }
+    if (
+        scenario.authorizationTimeOut !== undefined &&
+        (!Number.isInteger(scenario.authorizationTimeOut) ||
+            scenario.authorizationTimeOut <= 0 ||
+            !scenario.authorizationRequired ||
+            scenario.chargingState !== 'CableDetected')
+    ) {
+        throw new Error(`${name}: authorizationTimeOut must be a positive number of seconds on an authentication prompt`);
+    }
+    if (scenario.chargingState === 'WaitingCablePlugIn' && typeof scenario.sessionAuthorizationMethod !== 'string') {
+        throw new Error(`${name}: chargingState WaitingCablePlugIn is an authorized session, so it needs sessionAuthorizationMethod`);
+    }
+    if (
+        scenario.countdownSecondsLeft !== undefined &&
+        (!Number.isInteger(scenario.countdownSecondsLeft) ||
+            scenario.countdownSecondsLeft <= 0 ||
+            !(scenario.chargingState === 'WaitingCablePlugIn' || scenario.countdownSecondsLeft <= scenario.authorizationTimeOut))
+    ) {
+        throw new Error(`${name}: countdownSecondsLeft must be positive and at most authorizationTimeOut, or on chargingState WaitingCablePlugIn`);
+    }
+    if (scenario.expectedClock !== undefined && !/^(\d+:\d\d)?$/.test(scenario.expectedClock)) {
+        throw new Error(`${name}: expectedClock must be m:ss, or empty for a hidden countdown`);
+    }
+    if (
+        scenario.authorizationEvent !== undefined &&
+        (!AUTHORIZATION_EVENTS.includes(scenario.authorizationEvent) || scenario.forcedPage !== 'authToStop')
+    ) {
+        throw new Error(`${name}: authorizationEvent must be one of ${AUTHORIZATION_EVENTS.join(', ')}, with forcedPage authToStop`);
     }
 }
 
@@ -326,14 +364,18 @@ async function main() {
                 publishMessage(mqttPublication);
             }
             const phases = {
+                authorizationEvent: ', published after language selection',
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
                 sessionHistory: ', published after the popup opens',
                 switched: ', switched to after language selection',
             };
+            const dueTimes = Object.entries(publication.dueTimes ?? {}).map(([field, seconds]) => `${field} ${seconds} s ahead`);
             console.log(
                 `- ${publication.topic} (${Buffer.byteLength(publication.message)} bytes, ${
                     publication.retain ? 'retained' : 'not retained'
-                }${publication.clearAfterCapture ? ', cleared after the capture' : ''}${phases[publication.phase] ?? ''})`
+                }${publication.clearAfterCapture ? ', cleared after the capture' : ''}${phases[publication.phase] ?? ''}${
+                    dueTimes.length > 0 ? `, ${dueTimes.join(', ')} at every publication` : ''
+                })`
             );
         }
         if (!options.publish) {

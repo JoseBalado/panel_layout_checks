@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { chargingHistoryStepAges, chargingStateAtAge, createScenarioPublications } from '../src/scenario.js';
+import {
+    chargingHistoryStepAges,
+    chargingStateAtAge,
+    createScenarioPublications,
+    refreshDueTimes,
+} from '../src/scenario.js';
 
 const projectDirectory = path.resolve(import.meta.dirname, '..');
 const repositoryRoot = path.resolve(projectDirectory, '../charger-node-mono');
@@ -526,7 +531,8 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenarios = configuration.scenarios.filter(
-        ({ authorizationRequired, forcedPage, switchTo }) => authorizationRequired && !switchTo && !forcedPage
+        ({ authorizationRequired, authorizationTimeOut, chargingState, forcedPage, switchTo }) =>
+            authorizationRequired && !switchTo && !forcedPage && !authorizationTimeOut && chargingState === 'CableDetected'
     );
     assert.equal(scenarios.length, 9);
 
@@ -649,7 +655,9 @@ test('switches every overlay scenario from the prompt to the sessmgr fields of i
 test('creates an authorized charging session waiting for authentication to stop', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const expected = { 'single-auth-to-stop-rfid': 'RFID_TOKEN', 'single-auth-to-stop-emv': 'EMV' };
-    const scenarios = configuration.scenarios.filter(({ forcedPage }) => forcedPage === 'authToStop');
+    const scenarios = configuration.scenarios.filter(
+        ({ authorizationEvent, forcedPage }) => forcedPage === 'authToStop' && !authorizationEvent
+    );
     assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
 
     for (const scenario of scenarios) {
@@ -672,6 +680,168 @@ test('creates an authorized charging session waiting for authentication to stop'
         assert.equal(session.session.stopWaitingForAuthentication, true);
         assert.equal(session.session.isCharging, true);
         assert.equal(session.session.chargingEndTime, undefined);
+    }
+});
+
+test('refreshes due times relative to the moment of publication', () => {
+    const publication = {
+        topic: 'kempower/panel/state/1/2',
+        message: JSON.stringify({ session: { session: { mustAuthorizeBeforeTime: 'old', active: true } } }),
+        retain: false,
+        dueTimes: { 'session.session.mustAuthorizeBeforeTime': 180 },
+    };
+    const now = Date.parse('2026-10-23T10:00:00.000Z');
+    const refreshed = refreshDueTimes(publication, now);
+
+    assert.deepEqual(JSON.parse(refreshed.message), {
+        session: { session: { mustAuthorizeBeforeTime: '2026-10-23T10:03:00.000Z', active: true } },
+    });
+    assert.deepEqual(refreshed.dueTimes, publication.dueTimes);
+    const withoutDueTimes = { topic: 'a', message: '{}', retain: false };
+    assert.equal(refreshDueTimes(withoutDueTimes, now), withoutDueTimes);
+});
+
+test('publishes the SLAC fields sessmgr sets before each SLAC notice on the cable-detected base', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const statesOf = async (name) => {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        return JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message).session;
+    };
+    const base = await statesOf('single-cable-detected');
+    const retry = await statesOf('single-cable-detected-slac-retry');
+    const retrying = await statesOf('single-cable-detected-slac-retrying');
+
+    assert.equal(base.session.slacBeginTimestamp, undefined);
+    assert.ok(Date.now() - Date.parse(retry.session.slacBeginTimestamp) >= 20_000);
+    assert.equal(retry.session.slacAttemptFailedCounter, 0);
+    assert.equal(retry.disabledReason, undefined);
+    assert.equal(retrying.session.slacAttemptFailedCounter, 1);
+    assert.equal(retrying.session.slacRetryInProgress, true);
+    const { available, disabled, disabledReason, unavailableReason } = retrying;
+    assert.deepEqual(
+        { available, disabled, disabledReason, unavailableReason },
+        { available: true, disabled: true, disabledReason: 'SLAC_RETRY', unavailableReason: ['DISABLED'] }
+    );
+    for (const state of [retry, retrying]) {
+        const { slacBeginTimestamp, slacAttemptFailedCounter, slacRetryInProgress, ...session } = state.session;
+        assert.deepEqual(session, base.session);
+        assert.equal(state.session.chargingState, 'CableDetected');
+    }
+});
+
+test('counts the authorization down under every prompt method set from the publication time', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenarios = configuration.scenarios.filter(({ authorizationTimeOut }) => authorizationTimeOut);
+    assert.equal(scenarios.length, 8);
+
+    for (const scenario of scenarios) {
+        const before = Date.now();
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const base = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        const basePublications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario: base });
+        const statePublication = publications.find(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const { session, settings } = JSON.parse(statePublication.message);
+        const baseState = JSON.parse(basePublications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
+        const dueInMilliseconds = Date.parse(session.session.mustAuthorizeBeforeTime) - before;
+
+        assert.deepEqual(scenario.authorizationMethods, base.authorizationMethods, scenario.name);
+        assert.equal(settings.AuthCtrlr.AuthorizationTimeOut, 180, scenario.name);
+        assert.deepEqual(statePublication.dueTimes, { 'session.session.mustAuthorizeBeforeTime': 180 });
+        assert.ok(dueInMilliseconds >= 179_000 && dueInMilliseconds <= 181_000, `${scenario.name}: ${dueInMilliseconds} ms`);
+        assert.equal(session.session.authorizedToPrecharge, true);
+        assert.equal(baseState.session.session.authorizedToPrecharge, false);
+        const { mustAuthorizeBeforeTime, authorizedToPrecharge, ...fields } = session.session;
+        const { authorizedToPrecharge: _, ...baseFields } = baseState.session.session;
+        assert.deepEqual(fields, baseFields, scenario.name);
+    }
+});
+
+test('starts an authorized session waiting for the cable, with the connect-cable countdown', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expected = { 'single-auth-connect-cable': 180, 'single-auth-connect-cable-countdown': 59 };
+    const scenarios = configuration.scenarios.filter(({ name, baseState }) =>
+        [name, baseState].includes('single-auth-connect-cable')
+    );
+    assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
+
+    for (const scenario of scenarios) {
+        const before = Date.now();
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const statePublication = publications.find(({ topic }) => topic.startsWith('kempower/panel/state/'));
+        const { session, settings } = JSON.parse(statePublication.message);
+        const seconds = expected[scenario.name];
+        const dueInMilliseconds = Date.parse(session.session.mustConnectCableBeforeTime) - before;
+
+        assert.equal(settings.TxCtrlr.EVConnectionTimeOut, 180);
+        assert.equal(settings.AuthCtrlr.Enabled, true);
+        assert.equal(settings.AuthCtrlr.AllowedAuthenticationMethods, 'rfid');
+        assert.deepEqual(statePublication.dueTimes, { 'session.session.mustConnectCableBeforeTime': seconds });
+        assert.ok(dueInMilliseconds >= (seconds - 1) * 1000 && dueInMilliseconds <= (seconds + 1) * 1000, scenario.name);
+        assert.deepEqual(
+            {
+                active: session.session.active,
+                authorized: session.session.authorized,
+                authorizationMethod: session.session.authorizationMethod,
+                authorizationState: session.session.authorizationState,
+                authorizedToPrecharge: session.session.authorizedToPrecharge,
+                cableIsConnected: session.session.cableIsConnected,
+                chargingState: session.session.chargingState,
+                evPresent: session.session.evPresent,
+                startReason: session.session.startReason,
+                mustAuthorizeBeforeTime: session.session.mustAuthorizeBeforeTime,
+            },
+            {
+                active: true,
+                authorized: true,
+                authorizationMethod: 'RFID_TOKEN',
+                authorizationState: 'AUTHORIZED',
+                authorizedToPrecharge: true,
+                cableIsConnected: false,
+                chargingState: 'WaitingCablePlugIn',
+                evPresent: false,
+                startReason: 'Authorized',
+                mustAuthorizeBeforeTime: undefined,
+            },
+            scenario.name
+        );
+    }
+});
+
+test('publishes each authorize-to-stop event after language selection, as sessmgr does', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expected = {
+        'single-auth-to-stop-rfid-wrong-token': [
+            () => ({ type: 'WrongAuthorizationToken', kpConId: 2, authorizationMethod: 'RFID_TOKEN' }),
+            true,
+        ],
+        'single-auth-to-stop-rfid-refreshed': [(session) => ({ type: 'AuthorizationRefreshed', txId: session.id }), false],
+        'single-auth-to-stop-rfid-stopping': [() => ({ type: 'AuthorizedAndStopping', kpConId: 2 }), false],
+    };
+    const scenarios = configuration.scenarios.filter(({ authorizationEvent }) => authorizationEvent);
+    assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
+
+    for (const scenario of scenarios) {
+        const [expectedEvent, stopWaitingForAuthentication] = expected[scenario.name];
+        const before = Date.now();
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const state = JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
+        const eventPublications = publications.filter(({ phase }) => phase === 'authorizationEvent');
+        const { authorizationValidUntil, ...event } = JSON.parse(eventPublications[0].message);
+
+        assert.equal(scenario.baseState, 'single-auth-to-stop-rfid');
+        assert.equal(eventPublications.length, 1, scenario.name);
+        assert.equal(eventPublications[0].topic, 'kempower/1/0/authorizationevent');
+        assert.equal(eventPublications[0].retain, false);
+        assert.deepEqual(event, expectedEvent(state.session.session), scenario.name);
+        assert.equal(state.session.session.stopWaitingForAuthentication, stopWaitingForAuthentication, scenario.name);
+        if (event.type === 'AuthorizationRefreshed') {
+            const validForMilliseconds = Date.parse(authorizationValidUntil) - before;
+            assert.deepEqual(eventPublications[0].dueTimes, { authorizationValidUntil: 10 });
+            assert.ok(validForMilliseconds >= 9_000 && validForMilliseconds <= 11_000);
+        } else {
+            assert.equal(authorizationValidUntil, undefined);
+        }
     }
 });
 

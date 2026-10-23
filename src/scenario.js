@@ -33,6 +33,7 @@ const FIXTURE_FILES = {
     'single-auth-emv-declined': 'dual_ready.json',
     'single-auth-to-stop-rfid': 'dual_charging.json',
     'single-auth-to-stop-emv': 'dual_charging.json',
+    'single-auth-connect-cable': 'dual_ready.json',
     'triple-charging': 'triple_ready.json',
     'triple-ready': 'triple_ready.json',
     'triple-unavailable-ac': 'triple_ready.json',
@@ -99,6 +100,30 @@ const DC_ONLY_SESSION_FIELDS = [
     'pmc',
 ];
 const AC_PHASE_VOLTAGE = 230;
+export const SLAC_NOTICES = ['retry', 'retrying'];
+// Sessmgr authorization-events.ts payloads; the panel shows each event as a notice on the authorize-to-stop popup.
+export const AUTHORIZATION_EVENTS = ['WrongAuthorizationToken', 'AuthorizationRefreshed', 'AuthorizedAndStopping'];
+// Sessmgr authorization.ts AUTHORIZATION_VALID_GRACE_PERIOD_MS: a refreshed authorization is valid for 10 s.
+const AUTHORIZATION_VALID_GRACE_PERIOD_SECONDS = 10;
+
+function setPath(target, fieldPath, value) {
+    const keys = fieldPath.split('.');
+    const parent = keys.slice(0, -1).reduce((object, key) => object[key], target);
+    parent[keys.at(-1)] = value;
+}
+
+// Panel-ui counts a due time down against its own clock, so a publication carries its due times as seconds from the moment
+// it is published; screenshot.js refreshes them on every republication, and the countdown shows the same value in every capture.
+export function refreshDueTimes(publication, now = Date.now()) {
+    if (!publication.dueTimes) {
+        return publication;
+    }
+    const message = JSON.parse(publication.message);
+    for (const [fieldPath, seconds] of Object.entries(publication.dueTimes)) {
+        setPath(message, fieldPath, new Date(now + seconds * 1000).toISOString());
+    }
+    return { ...publication, message: JSON.stringify(message) };
+}
 
 export function chargingHistoryTimeline({ segments }) {
     let startSeconds = 0;
@@ -340,7 +365,33 @@ function configurePreparingState(state, scenario, language) {
         stopAvailable: true,
         ...stateDetails,
     });
+    if (scenario.slacNotice) {
+        configureSlacNotice(configuredState, scenario);
+    }
     return configuredState;
+}
+
+// Sessmgr ccsSession.ts: slacBeginTimestamp when SLAC begins; after a failed attempt the counter, and SLAC_RETRY disables
+// the connector for 5 s, which connectorstatus.ts still reports as available.
+function configureSlacNotice(state, scenario) {
+    const session = state.session.session;
+    if (session.chargingState !== 'CableDetected') {
+        throw new Error(`${scenario.name}: panel-ui shows the SLAC notice only in chargingState CableDetected`);
+    }
+    // Panel-ui active.component.ts shows slac_retry 20 s after SLAC began; this is long past at any capture.
+    session.slacBeginTimestamp = '2026-01-01T00:00:01.000Z';
+    session.slacAttemptFailedCounter = 0;
+    session.slacRetryInProgress = false;
+    if (scenario.slacNotice === 'retrying') {
+        session.slacAttemptFailedCounter = 1;
+        session.slacRetryInProgress = true;
+        Object.assign(state.session, {
+            available: true,
+            disabled: true,
+            disabledReason: 'SLAC_RETRY',
+            unavailableReason: ['DISABLED'],
+        });
+    }
 }
 
 function configureAuthorizationPromptState(state, scenario, language) {
@@ -349,8 +400,9 @@ function configureAuthorizationPromptState(state, scenario, language) {
     const session = configuredState.session.session;
 
     settings.AuthCtrlr.Enabled = true;
-    // Sessmgr default; a CCS session then waits before pre-charge without a countdown.
-    settings.AuthCtrlr.AuthorizationTimeOut = 0;
+    // Sessmgr default 0: a CCS session then waits before pre-charge without a countdown. Above 0, sessmgr authorization.ts
+    // lets the session pre-charge and sets mustAuthorizeBeforeTime, which panel-ui counts down under the prompt.
+    settings.AuthCtrlr.AuthorizationTimeOut = scenario.authorizationTimeOut ?? 0;
     if (scenario.emvPreAuthorizationCents !== undefined) {
         settings.TariffCostCtrlr.EmvPreAuthorizationCents = scenario.emvPreAuthorizationCents;
     }
@@ -359,9 +411,80 @@ function configureAuthorizationPromptState(state, scenario, language) {
     for (const field of ['authorizationMethod', 'authorizationStartedInFreeMode', 'authorizationState', 'authorized']) {
         delete session[field];
     }
-    session.authorizedToPrecharge = false;
+    session.authorizedToPrecharge = settings.AuthCtrlr.AuthorizationTimeOut > 0;
     session.emvDeviceState = scenario.emvDeviceState || 'UNKNOWN';
     return configuredState;
+}
+
+// Sessmgr authorization.ts: a token presented before the cable starts an authorized session in WaitingCablePlugIn, and
+// mustConnectCableBeforeTime is set TxCtrlr.EVConnectionTimeOut ahead; panel-ui shows "Connect the cable" and, in the last
+// 60 s, the countdown.
+function configureConnectCableState(state, scenario, language) {
+    const configuredState = configureReadyState(state, scenario, language);
+    const settings = configuredState.settings;
+
+    settings.AuthCtrlr.Enabled = true;
+    Object.assign(configuredState.session.session, {
+        active: true,
+        alarms: [],
+        authId: '00000000-0000-4000-8000-000000000001',
+        authorizationMethod: scenario.sessionAuthorizationMethod,
+        authorizationStartedInFreeMode: false,
+        authorizationState: 'AUTHORIZED',
+        authorizationValidUntil: '2026-01-01T00:00:10.000Z',
+        authorized: true,
+        authorizedTime: '2026-01-01T00:00:00.000Z',
+        authorizedToPrecharge: true,
+        cableIsConnected: false,
+        cableIsLocked: false,
+        chargingState: 'WaitingCablePlugIn',
+        chargingStateChangeTimestamp: '2026-01-01T00:00:00.000Z',
+        evPresent: false,
+        id: '00000000-0000-4000-8000-000000000001',
+        isCharging: false,
+        isPreparing: true,
+        lastAuthorizedTime: '2026-01-01T00:00:00.000Z',
+        parentId: '00000000-0000-4000-8000-000000000001',
+        startReason: 'Authorized',
+        startTime: '2026-01-01T00:00:00.000Z',
+        stopAvailable: true,
+    });
+    return configuredState;
+}
+
+// The countdowns panel-ui shows, as seconds left at the capture: refreshDueTimes turns them into due times.
+function countdownDueTimes(state, scenario) {
+    const session = state.session.session;
+    if (session.chargingState === 'WaitingCablePlugIn' && session.authorized) {
+        return {
+            'session.session.mustConnectCableBeforeTime':
+                scenario.countdownSecondsLeft ?? state.settings.TxCtrlr.EVConnectionTimeOut,
+        };
+    }
+    if (scenario.authorizationTimeOut > 0 && !session.authorized) {
+        return { 'session.session.mustAuthorizeBeforeTime': scenario.countdownSecondsLeft ?? scenario.authorizationTimeOut };
+    }
+    return undefined;
+}
+
+// The event sessmgr publishes on kempower/<sat>/0/authorizationevent when a card is presented on the authorize-to-stop popup.
+function createAuthorizationEventPublication(state, scenario) {
+    const { satelliteId, connectorId } = state.session;
+    const type = scenario.authorizationEvent;
+    const events = {
+        WrongAuthorizationToken: { type, kpConId: connectorId, authorizationMethod: state.session.session.authorizationMethod },
+        AuthorizationRefreshed: { type, authorizationValidUntil: undefined, txId: state.session.session.id },
+        AuthorizedAndStopping: { type, kpConId: connectorId },
+    };
+    return refreshDueTimes({
+        topic: `kempower/${satelliteId}/0/authorizationevent`,
+        message: JSON.stringify(events[type]),
+        retain: false,
+        phase: 'authorizationEvent',
+        ...(type === 'AuthorizationRefreshed' && {
+            dueTimes: { authorizationValidUntil: AUTHORIZATION_VALID_GRACE_PERIOD_SECONDS },
+        }),
+    });
 }
 
 function configureSwitchedState(state, scenario) {
@@ -493,6 +616,11 @@ function configureAuthorizeToStopState(state, scenario, language) {
         lastAuthorizedTime: '2026-01-01T12:00:00.000Z',
         stopWaitingForAuthentication: true,
     });
+    // Sessmgr chargingstop.ts clears the stop wait before AuthorizedAndStopping; AuthorizationRefreshed alone, which asks the
+    // driver to press STOP, comes from a card presented without STOP, so STOP is shown.
+    if (['AuthorizationRefreshed', 'AuthorizedAndStopping'].includes(scenario.authorizationEvent)) {
+        configuredState.session.session.stopWaitingForAuthentication = false;
+    }
     return configuredState;
 }
 
@@ -544,6 +672,13 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
         }
         states = [configureAuthorizeToStopState(sourceState, scenario, language)];
+        systemStructure = createSingleSystemStructure(fixture.systemStructure);
+    } else if (scenario.chargingState === 'WaitingCablePlugIn') {
+        const sourceState = findSingleCcsState(fixture);
+        if (!sourceState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath}`);
+        }
+        states = [configureConnectCableState(sourceState, scenario, language)];
         systemStructure = createSingleSystemStructure(fixture.systemStructure);
     } else if (scenario.authorizationRequired) {
         const sourceState = findSingleCcsState(fixture);
@@ -611,11 +746,15 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             message: JSON.stringify(displayController),
             retain: true,
         },
-        ...states.map((state) => ({
-            topic: panelStateTopic(state),
-            message: JSON.stringify(state),
-            retain: false,
-        })),
+        ...states.map((state) => {
+            const dueTimes = countdownDueTimes(state, scenario);
+            return refreshDueTimes({
+                topic: panelStateTopic(state),
+                message: JSON.stringify(state),
+                retain: false,
+                ...(dueTimes && { dueTimes }),
+            });
+        }),
         {
             // Panel-ui treats cloud 0 as online only if this was published within the last 60 seconds.
             topic: ONLINE_STATUS_TOPIC,
@@ -655,6 +794,10 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
                 });
             }
         }
+    }
+
+    if (scenario.authorizationEvent) {
+        publications.push(...states.map((state) => createAuthorizationEventPublication(state, scenario)));
     }
 
     if (scenario.systemInformation) {

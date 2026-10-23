@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer';
 import { updateScenarioFindings } from './findings.js';
 import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from './layout.js';
 import { publishMessage, readRetainedMessages } from './mqtt.js';
-import { chargingHistoryTimeline, createScenarioPublications, SYSTEM_INFORMATION_TOPIC_FILTERS } from './scenario.js';
+import { chargingHistoryTimeline, createScenarioPublications, refreshDueTimes, SYSTEM_INFORMATION_TOPIC_FILTERS } from './scenario.js';
 
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultRepositoryRoot = '/home/jose/development/kempower/charger-node-mono';
@@ -65,6 +65,7 @@ const switchedPublications = publications.filter(({ phase }) => phase === 'switc
 const switchedTopics = new Set(switchedPublications.map(({ topic }) => topic));
 const historyPublications = publications.filter(({ phase }) => phase === 'history');
 const sessionHistoryPublications = publications.filter(({ phase }) => phase === 'sessionHistory');
+const authorizationEventPublications = publications.filter(({ phase }) => phase === 'authorizationEvent');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -89,6 +90,15 @@ const overlaySelector = scenario.switchTo
 if (scenario.switchTo && !AUTH_STEPS_OVERLAYS[scenario.switchTo.overlay]) {
     throw new Error(`${scenario.name}: unknown switchTo.overlay ${scenario.switchTo.overlay}`);
 }
+// The notice please-auth.component.html shows for each authorization event; the heading is shown only while stopping.
+const AUTHORIZATION_EVENT_NOTICES = {
+    WrongAuthorizationToken: "img[src$='notif_image_user_invalid.png']",
+    AuthorizationRefreshed: ".please-auth-container:has(.text-instructions.hidden) img[src$='notif_image_user_ok.png']",
+    AuthorizedAndStopping: ".please-auth-container:has(.text-instructions:not(.hidden)) img[src$='notif_image_user_ok.png']",
+};
+const noticeSelector = scenario.authorizationEvent
+    ? `app-please-auth:not(.hidden) ${AUTHORIZATION_EVENT_NOTICES[scenario.authorizationEvent]}`
+    : undefined;
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const TOUCH_HOLD_MILLISECONDS = 100;
@@ -123,7 +133,7 @@ async function verifyPanelIsAvailable() {
 
 function publishTransientMessages() {
     for (const publication of transientPublications) {
-        publishMessage({ ...configuration.mqtt, ...publication });
+        publishMessage({ ...configuration.mqtt, ...refreshDueTimes(publication) });
     }
 }
 
@@ -224,6 +234,13 @@ async function validateScenarioLayout(page) {
     if (scenario.expectedProgressStep) {
         console.log(`Preparing progress step verified: ${scenario.expectedProgressStep}`);
     }
+    if (scenario.expectedClock !== undefined) {
+        const clock = await page.$eval('app-active:not(.hidden) app-timeout-clock', (element) => element.textContent.trim());
+        if (clock !== scenario.expectedClock) {
+            throw new Error(`expected the countdown ${JSON.stringify(scenario.expectedClock)}, rendered ${JSON.stringify(clock)}`);
+        }
+        console.log(`Countdown verified: ${JSON.stringify(clock)}`);
+    }
     if (!scenario.expectedQrSize) {
         return;
     }
@@ -296,6 +313,49 @@ async function captureSwitchedOverlay(page) {
         console.warn(`${overlay} overlay disappeared during the capture (attempt ${attempt}, ${elapsed} ms); retrying`);
         switchTransientPublications(initialTransientPublications);
         await page.waitForSelector(overlaySelector, { hidden: true, timeout: 35_000 });
+    }
+}
+
+// With forcedPage=authToStop, please-auth.component.html also draws the .reading-tag card image next to a notice, a row wider
+// than the popup that spills onto the charging page. On a charger a notice replaces that image, so the flag that adds it is
+// turned off once the notice is shown; window.ng exists in the development build that npm start serves.
+async function renderNoticeAsOnCharger(page) {
+    const rendered = await page.evaluate(() => {
+        const component = window.ng?.getComponent?.(document.querySelector('app-please-auth'));
+        if (!component) {
+            return false;
+        }
+        component.screenShotMode = false;
+        window.ng.applyChanges(component);
+        return true;
+    });
+    if (!rendered) {
+        throw new Error('the authorize-to-stop popup is not reachable; panel-ui must be the development build (window.ng)');
+    }
+    await page.waitForSelector('app-please-auth .reading-tag', { hidden: true, timeout: 2_000 });
+}
+
+// Panel-ui hides the WrongAuthorizationToken notice after 4 s and the AuthorizationRefreshed notice at its
+// authorizationValidUntil (10 s); a repeated event restarts the notice, so a capture that outlasts it is retried.
+async function captureAuthorizationEvent(page) {
+    for (let attempt = 1; ; attempt += 1) {
+        for (const publication of authorizationEventPublications) {
+            publishMessage({ ...configuration.mqtt, ...refreshDueTimes(publication) });
+        }
+        await page.waitForSelector(noticeSelector, { timeout: 5_000 });
+        await renderNoticeAsOnCharger(page);
+        const noticeVisibleAt = Date.now();
+        await waitForImagesToSettle(page);
+        const result = await capture(page);
+        const elapsed = Date.now() - noticeVisibleAt;
+        if (await page.$(noticeSelector)) {
+            console.log(`${scenario.authorizationEvent} notice verified visible for the whole capture (${elapsed} ms)`);
+            return result;
+        }
+        if (attempt === 3) {
+            throw new Error(`${scenario.authorizationEvent} notice disappeared during the capture in 3 attempts (last ${elapsed} ms)`);
+        }
+        console.warn(`${scenario.authorizationEvent} notice disappeared during the capture (attempt ${attempt}, ${elapsed} ms); retrying`);
     }
 }
 
@@ -682,6 +742,8 @@ try {
         result = await captureSwitchedOverlay(page);
     } else if (evsimTrigger) {
         result = await captureTriggeredOverlay(page);
+    } else if (authorizationEventPublications.length > 0) {
+        result = await captureAuthorizationEvent(page);
     } else if (scenario.popup && !captureOnly) {
         result = await capturePopup(page);
     } else {
