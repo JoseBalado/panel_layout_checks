@@ -139,6 +139,6 @@ The reference is not suitable for byte-for-byte or full-frame pixel comparison b
 | Error and alarm states | Session error codes and alarms | Unknown | Map codes to distinct rendered components and record representative payloads |
 | Maintenance, initialization, and factory mode | Charger status, disabled connectors, system state, and switch input | Likely synthetic MQTT | Trace minimum retained and transient publications |
 | Playlist/custom content | Playlist configuration and optional online content | Fixture dependent | Separate local deterministic media from network-dependent content |
-| Time-based transitions and popup expiry | Navigation delays, idle reset, and popup timers | Sequence driven | Add deterministic waits or browser interaction where layout changes materially |
+| Time-based transitions and popup expiry | Panel timers and time fields compared with the panel clock: `slacBeginTimestamp`, `mustAuthorizeBeforeTime`, `mustConnectCableBeforeTime`, authorization events with a timeout | Inventoried (Q20a): popup and focus expiry, dimming, and the language reset add no layout; 7 layouts are missing: 2 SLAC notices, the authentication countdown, the connect-cable countdown with its auth-first page, and 3 authorize-to-stop notices | Scenarios and `en` captures (Q20b), then 25 languages (Q20c) |
 
 Validation and scenario-selection rules are defined in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
