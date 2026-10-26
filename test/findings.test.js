@@ -195,6 +195,7 @@ test('names the CSS box that covers text', () => {
     const report = createReport('en', [
         { type: 'text-covered', elementIds: ['text-1', 'box-1'], hiddenGlyphPixelCount: 67 },
         { type: 'text-covered', elementIds: ['text-1', 'box-2'], hiddenGlyphPixelCount: 12 },
+        { type: 'text-covered', elementIds: ['text-1', 'box-3'], hiddenGlyphPixelCount: 40 },
     ]);
     report.elements.push(
         {
@@ -204,7 +205,8 @@ test('names the CSS box that covers text', () => {
             name: 'div.background.smaller',
             source: 'http://localhost:4200/assets/images/common_button_single_thin.png',
         },
-        { id: 'box-2', type: 'box', kind: 'background-color', name: 'div.panel' }
+        { id: 'box-2', type: 'box', kind: 'background-color', name: 'div.panel' },
+        { id: 'box-3', type: 'box', kind: 'image', name: 'img.battery-background', source: 'assets/images/battery_bgr.png' }
     );
     const markdown = renderLanguageFindings(report);
 
@@ -215,6 +217,10 @@ test('names the CSS box that covers text', () => {
     assert.match(
         markdown,
         /- `text-covered`: text `Available` behind CSS box `div\.panel` \(background color\) \(12 glyph pixels hidden\)\n/
+    );
+    assert.match(
+        markdown,
+        /- `text-covered`: text `Available` behind decorative image `img\.battery-background` \(`battery_bgr\.png`\) \(40 glyph pixels hidden\)\n/
     );
 });
 

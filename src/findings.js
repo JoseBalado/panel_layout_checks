@@ -25,6 +25,9 @@ function describeElement(element) {
         return `CSS line ${inlineCode(element.name)}`;
     }
     if (element.type === 'box') {
+        if (element.kind === 'image') {
+            return `decorative image ${inlineCode(element.name)} (${inlineCode(path.basename(element.source))})`;
+        }
         return element.source
             ? `CSS box ${inlineCode(element.name)} (background image ${inlineCode(path.basename(element.source))})`
             : `CSS box ${inlineCode(element.name)} (background color)`;

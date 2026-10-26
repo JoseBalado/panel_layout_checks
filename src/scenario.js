@@ -241,6 +241,25 @@ function createReservationPublications(scenario) {
     }));
 }
 
+// The sessmgr session fields a connector configures (`session`, on the flat scenario for a single connector), merged last over
+// the built state. Sessmgr leaves unset fields out of its JSON, so null removes a field of the fixture or the built state.
+export function applySessionFields(state, scenario) {
+    const fields = connectorConfiguration(scenario, state.session.connectorId)?.session;
+    if (!fields) {
+        return state;
+    }
+    const configuredState = structuredClone(state);
+    const session = configuredState.session.session;
+    for (const [field, value] of Object.entries(fields)) {
+        if (value === null) {
+            delete session[field];
+        } else {
+            session[field] = structuredClone(value);
+        }
+    }
+    return configuredState;
+}
+
 function findSingleCcsState(fixture) {
     return fixture.states.find(
         (state) => state.session?.satelliteId === 1 && state.session?.connectorId === 2
@@ -474,7 +493,7 @@ function configureConnectCableState(state, scenario, language) {
 // The countdowns panel-ui shows, as seconds left at the capture: refreshDueTimes turns them into due times.
 function countdownDueTimes(state, scenario) {
     const session = state.session.session;
-    if (session.chargingState === 'WaitingCablePlugIn' && session.authorized) {
+    if (session.chargingState === 'WaitingCablePlugIn' && session.authorized && !session.cableIsConnected) {
         return {
             'session.session.mustConnectCableBeforeTime':
                 scenario.countdownSecondsLeft ?? state.settings.TxCtrlr.EVConnectionTimeOut,
@@ -731,6 +750,7 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         states = fixture.states.map((state) => configureChargingState(state, scenario, language));
         systemStructure = fixture.systemStructure;
     }
+    states = states.map((state) => applySessionFields(state, scenario));
 
     const displayController = states[0]?.settings?.DisplayCtrlr;
     if (!displayController) {

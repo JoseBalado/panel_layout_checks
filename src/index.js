@@ -189,6 +189,7 @@ function validateConfiguration(configuration) {
         if (scenario.reservations !== undefined) {
             validateReservations(scenario, configuration);
         }
+        validateSessionFields(scenario);
         validateTimedState(scenario);
         scenarioNames.add(scenario.name);
     }
@@ -228,6 +229,27 @@ function validateTimedState(scenario) {
         (!AUTHORIZATION_EVENTS.includes(scenario.authorizationEvent) || scenario.forcedPage !== 'authToStop')
     ) {
         throw new Error(`${name}: authorizationEvent must be one of ${AUTHORIZATION_EVENTS.join(', ')}, with forcedPage authToStop`);
+    }
+}
+
+// The connector `session` field: sessmgr session fields merged over the built state (on the flat scenario for one connector).
+function validateSessionFields(scenario) {
+    const { name } = scenario;
+    if (scenario.connectors && scenario.session !== undefined) {
+        throw new Error(`${name}: session belongs on a connector when the scenario has connectors`);
+    }
+    for (const { connectorId, session } of scenario.connectors ?? [scenario]) {
+        if (session === undefined) {
+            continue;
+        }
+        const target = connectorId === undefined ? name : `${name} connector ${connectorId}`;
+        if (typeof session !== 'object' || session === null || Array.isArray(session) || Object.keys(session).length === 0) {
+            throw new Error(`${target}: session must be a non-empty object of sessmgr session fields`);
+        }
+        // Panel-ui active.component.ts builds the check-connection detail line from it.
+        if (session.checkConnection === true && typeof session.checkConnectionDetail !== 'string') {
+            throw new Error(`${target}: a checkConnection session needs checkConnectionDetail, as sessmgr always sets it`);
+        }
     }
 }
 

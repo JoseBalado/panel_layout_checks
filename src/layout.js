@@ -865,14 +865,15 @@ export async function measureLayout(options = {}) {
         })
         .filter(({ bounds }) => bounds?.width > 0 && bounds?.height > 0);
 
+    function isDecorativeImage(element) {
+        return (
+            element.classList.contains('background') ||
+            /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar)/.test(element.getAttribute('src') || '')
+        );
+    }
+
     const iconElements = [...document.querySelectorAll('img, svg')]
-        .filter((element) => {
-            const source = element.getAttribute('src') || '';
-            const isDecorative =
-                element.classList.contains('background') ||
-                /(?:_bgr|toolbar_|common_button|button_bottom_|name_bar)/.test(source);
-            return !isDecorative && isVisible(element);
-        })
+        .filter((element) => !isDecorativeImage(element) && isVisible(element))
         .map((element, index) => ({
             id: `icon-${index + 1}`,
             type: 'icon',
@@ -1429,11 +1430,24 @@ export async function measureLayout(options = {}) {
         }
     }
 
-    // Opaque boxes painted by CSS: a background color or a `url()` background image. Images and SVGs are handled above.
-    function findCssBoxes() {
+    // Opaque boxes: a CSS background color or `url()` background image, or a decorative `<img>` such as a `_bgr` image, which
+    // is no icon, so no contact finding covers it. Content images and SVGs are handled above.
+    function findOpaqueBoxes() {
         const boxes = [];
         for (const element of document.querySelectorAll('body *')) {
-            if (element instanceof HTMLImageElement || element.closest('svg')) {
+            if (element.closest('svg')) {
+                continue;
+            }
+            if (element instanceof HTMLImageElement) {
+                const loaded = element.complete && element.naturalWidth;
+                if (isDecorativeImage(element) && loaded && isFullyOpaque(element) && isVisible(element)) {
+                    const rect = element.getBoundingClientRect();
+                    const clip = clipRectOf(element, { includeSelf: false });
+                    const paintedBounds = clip ? intersection(rect, clip) : boundsOf(rect);
+                    if (paintedBounds) {
+                        boxes.push({ element, kind: 'image', url: element.getAttribute('src'), paintedBounds });
+                    }
+                }
                 continue;
             }
             const style = globalThis.getComputedStyle(element);
@@ -1483,10 +1497,12 @@ export async function measureLayout(options = {}) {
                 }
                 const x = region.left + column + 0.5;
                 const y = region.top + row + 0.5;
-                const hidden =
-                    x < region.right &&
-                    y < region.bottom &&
-                    (box.kind === 'background-color' || readCssBackgroundAlpha(box.element, x, y) >= hidingAlphaThreshold);
+                const alpha = {
+                    'background-color': () => 255,
+                    'background-image': () => readCssBackgroundAlpha(box.element, x, y),
+                    image: () => readImageAlpha(box.element, x, y) ?? 0,
+                }[box.kind];
+                const hidden = x < region.right && y < region.bottom && alpha() >= hidingAlphaThreshold;
                 if (hidden) {
                     hiddenGlyphPixelCount += 1;
                     [left, top] = [Math.min(left, x - 0.5), Math.min(top, y - 0.5)];
@@ -1502,20 +1518,38 @@ export async function measureLayout(options = {}) {
         };
     }
 
+    // A popup such as please-auth is a separate component that hides the screen behind it on purpose; a decorative image covers
+    // text only within one screen, where the nearest component holding both is below the panel and app containers.
+    function isOnSameScreen(image, textElement) {
+        let common = image.parentElement;
+        while (common && !common.contains(textElement)) {
+            common = common.parentElement;
+        }
+        for (let element = common; element; element = element.parentElement) {
+            if (element.localName.includes('-')) {
+                return !['app-root', 'app-panel'].includes(element.localName);
+            }
+        }
+        return false;
+    }
+
     const boxElements = [];
-    const cssBoxes = findCssBoxes();
+    const opaqueBoxes = findOpaqueBoxes();
     for (const text of textElements) {
         const textElement = document.querySelector(text.locator);
         const visibleInk = visibleInkOf(text);
         if (!visibleInk) {
             continue;
         }
-        for (const box of cssBoxes) {
-            const region = intersection(visibleInk, box.paintedBounds);
+        for (const box of opaqueBoxes) {
+            // Glyphs outside the text's box are already part of a text-overflow finding.
+            const inkInBox = box.kind === 'image' ? intersection(visibleInk, text.boxBounds) : visibleInk;
+            const region = inkInBox && intersection(inkInBox, box.paintedBounds);
             if (
                 !region ||
                 box.element.contains(textElement) ||
                 textElement.contains(box.element) ||
+                (box.kind === 'image' && !isOnSameScreen(box.element, textElement)) ||
                 !paintsAbove(box, textElement)
             ) {
                 continue;

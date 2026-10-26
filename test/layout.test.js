@@ -533,6 +533,69 @@ test('reports text partly hidden behind an opaque CSS box painted above it', asy
     }
 });
 
+test('reports text inside its box partly hidden behind a decorative image of its screen, not spilled text or a screen behind a popup', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        // A battery-like background image: opaque white on the right 60 columns, transparent on the left.
+        const background = await page.evaluate(() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 100;
+            canvas.height = 60;
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#fff';
+            context.fillRect(40, 0, 60, 60);
+            return canvas.toDataURL();
+        });
+        await page.setContent(`
+            <style>
+                div { position: absolute; font: 24px sans-serif; white-space: nowrap; }
+                img { position: absolute; width: 100px; height: 60px; }
+                #in-box-text { left: 100px; top: 20px; width: 300px; }
+                #in-box-cover { left: 40px; top: 10px; z-index: 1; }
+                #spilled-text { left: 100px; top: 120px; width: 20px; height: 30px; direction: rtl; }
+                #spilled-cover { left: -10px; top: 110px; z-index: 1; }
+                #below-cover { left: 40px; top: 200px; }
+                #above-text { left: 100px; top: 210px; width: 300px; z-index: 1; }
+                #screen-text { left: 400px; top: 20px; }
+                #popup-panel { left: 340px; top: 10px; z-index: 1; }
+            </style>
+            <app-ended>
+                <div id="in-box-text">Covered in its box</div>
+                <img id="in-box-cover" class="background" src="${background}">
+                <div id="spilled-text">Spilled to the left</div>
+                <img id="spilled-cover" class="background" src="${background}">
+                <img id="below-cover" class="background" src="${background}">
+                <div id="above-text">Painted above</div>
+            </app-ended>
+            <app-panel>
+                <app-charging><div id="screen-text">Behind popup</div></app-charging>
+                <app-please-auth><img id="popup-panel" class="background" src="${background}"></app-please-auth>
+            </app-panel>
+        `);
+        await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth));
+
+        const report = await page.evaluate(measureLayout);
+        const elementsById = new Map(report.elements.map((element) => [element.id, element]));
+        const covered = report.findings.filter(({ type }) => type === 'text-covered');
+        assert.deepEqual(
+            covered.map(({ elementIds }) => elementIds.map((id) => elementsById.get(id).locator)),
+            [['#in-box-text', '#in-box-cover']]
+        );
+        const cover = elementsById.get(covered[0].elementIds[1]);
+        assert.deepEqual([cover.type, cover.kind, cover.name], ['box', 'image', 'img.background']);
+        assert.ok(covered[0].hiddenGlyphPixelCount > 8);
+        assert.ok(covered[0].bounds.left >= 100 && covered[0].bounds.right <= 140);
+        const spilled = report.findings.find(
+            ({ type, elementIds }) => type === 'text-overflow' && elementsById.get(elementIds[0]).locator === '#spilled-text'
+        );
+        assert.ok(spilled);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

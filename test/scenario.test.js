@@ -1134,6 +1134,56 @@ test('publishes each reservation retained as ncm does, cleared after the capture
     }
 });
 
+test('merges the connector session fields of the error scenarios last, removing the fields set to null', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const withSessionFields = configuration.scenarios.filter(
+        ({ connectors, session }) => session || connectors?.some((connector) => connector.session)
+    );
+    assert.deepEqual(withSessionFields.map(({ name }) => name), [
+        'single-ended-start-failed',
+        'single-ended-error',
+        'triple-check-connection-chademo',
+        'triple-locking-failed-ac',
+        'single-check-connection-ccs',
+    ]);
+    const states = (list) =>
+        list.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ message }) => JSON.parse(message));
+
+    for (const scenario of withSessionFields) {
+        const { session: _flatSession, ...withoutFlatSession } = scenario;
+        const unchangedScenario = {
+            ...withoutFlatSession,
+            ...(scenario.connectors && { connectors: scenario.connectors.map(({ session: _session, ...connector }) => connector) }),
+        };
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const unchangedPublications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario: unchangedScenario });
+        const expectedStates = states(unchangedPublications).map((state) => {
+            const fields = (scenario.connectors?.find(({ connectorId }) => connectorId === state.session.connectorId) ?? scenario).session ?? {};
+            for (const [field, value] of Object.entries(fields)) {
+                if (value === null) {
+                    delete state.session.session[field];
+                } else {
+                    state.session.session[field] = value;
+                }
+            }
+            return state;
+        });
+        assert.deepEqual(states(publications), expectedStates, scenario.name);
+    }
+
+    const startFailed = configuration.scenarios.find(({ name }) => name === 'single-ended-start-failed');
+    const [{ session }] = states(await createScenarioPublications({ language: 'en', repositoryRoot, scenario: startFailed }));
+    // The fields of the recorded SLAC failure (Q23a) that panel-ui reads on the ended page.
+    assert.equal(session.session.chargingState, 'Stopped');
+    assert.equal(session.session.chargingEndReason, 'Other');
+    assert.equal(session.session.chargingStartTime, undefined);
+    assert.equal(session.session.chargingEndSource, undefined);
+    assert.equal(session.session.SoC, undefined);
+    assert.equal(session.session.startSoC, undefined);
+    assert.equal(session.session.energyWh, 0);
+    assert.equal(session.session.checkConnection, true);
+});
+
 test('builds the charging session at a simulated age from the charging history', () => {
     const state = {
         session: {
