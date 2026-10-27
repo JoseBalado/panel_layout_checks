@@ -1960,7 +1960,7 @@ Source: `charger-node-mono/projects/services/panel/src/app` at commit `c848354ac
 | Initializing | `app.component.html` line 250: Kempower logo, POST progress bar with `%` (line 299, from `kempower/system_state` `progress`), raw `initReason` bottom right (line 304) | Boot grace passed and charger `isInitializing` (sessmgr `chargerstatus.ts` line 59) | Sessmgr | None | **Blocked**: `app.component.ts` line 783 returns before the readiness branch in screenshot mode | Unavailable `kempower/chargerstatus` with `isInitializing: true`, `kempower/system_state` with `progress`, then `showInitializing` and `initReason` through `window.ng` | Q24, `en` only |
 | Station maintenance, boot grace | The station maintenance overlay with `initReason` codes such as `NO_CHARGER_STATE,PANEL_NOT_READY,SATELLITE_1_NOT_FOUND` | Charger state unavailable 35 s after boot | Panel-ui itself | Heading only, already covered by `single-maintenance`; the reason codes are raw | **Blocked**, same line | Unavailable `kempower/chargerstatus`, then `showMaintenance` and `initReason` through `window.ng` | Q25, `en` only |
 | Choose-side screen | `dual-panel` and `triple-panel` line 6: `instructions.choose_the_charging_side` between two arrow images, single background | `kempower/<sat>/0/panel/request/choose_side/show` with no focused connector and panel mode not `SINGLE` (`providers/display.service.ts` line 40); hidden by `.../hide` or an auth-steps overlay | Sessmgr `authorization.ts` line 1462: RFID card read with no focused connector; hidden after 10 s or a side choice | `instructions.choose_the_charging_side`, in every language; longest `is` `Veldu hvoru megin þú ætlar að hlaða` | Works, needs the request after language selection | `dual-ready` or `triple-ready` plus the request topic (payload `{ matches, timeoutMs }`, ignored by the panel) | Q27 |
-| Cost on the charging and ended pages | `app-charging-stats`: payment-basis pointers, flat price, lock icon, `=` or `≈` total | `TariffCostCtrlr.Enabled`, `ShowChargingCostInPanel`, and `totalCostCents` (`charging-stats.component.ts` line 311); `paymentDetails.priceSummary` and `activeTariff` add the flat price and pointers. Not EMV specific | Sessmgr session | None: numbers, units, and currency; the format follows the currency (`tariffs.service.ts` line 314, EUR always `de_DE`), not the language | Works | `single-charging` and `single-ended` with the tariff config and `totalCostCents`, `paymentDetails` | Q26, `en` |
+| Cost on the charging and ended pages | `app-charging-stats`: payment-basis pointers, flat price, lock icon, `=` or `≈` total | `TariffCostCtrlr.Enabled`, `ShowChargingCostInPanel`, and `totalCostCents` (`charging-stats.component.ts` line 311); `paymentDetails.priceSummary` and `activeTariff` add the flat price and pointers. Not EMV specific | Sessmgr session | None: numbers, units, and currency; the format follows the currency (`tariffs.service.ts` line 314, EUR always `de_DE`), not the language (corrected in Q26: only for the 13 mapped currencies; any other follows the language) | Works | `single-charging` and `single-ended` with the tariff config and `totalCostCents`, `paymentDetails` | Q26, `en` |
 | Eichrecht line | `components.kWh_reading_informative` under the stats | Satellite product code contains `MH` and the energy is a payment basis or details are shown (line 319) | Product code | Missing in 16 languages (M12) | Works | `satelliteProductCode` with `MH` | Q26, 25 languages |
 | Customer images | Playlist positions `readyImage`, `readyImageFreeMode`, `connectCableImage`, `appImage`, `authorizationImage`, `authToStopImage`, `infoScreenImage`, `pricingImage` | Retained `kempower/config/playlist`; a dev build loads `cloudUrl`, production `/customer_images/<url>` (`providers/playlist.service.ts` line 187) | NCM from the cloud | The panel's own texts move or narrow beside the image (M4, M6) | Works | Playlist with image positions only, `cloudUrl` pointing at a local placeholder; no text positions (decision 2026-10-06) | Q28 |
 | Screensaver | `app-screensaver`: top bar with `states.charging` or `states.ended` and SoC per connector, and the playlist image | Playlist `screensaver` image, nothing disabled or unavailable, at boot or after `DisplayCtrlr.ScreensaverTimeS` | Same | `states.charging`, `states.ended` | To test | Playlist `screensaver` image | Q28 |
@@ -2265,6 +2265,57 @@ Result, 1 capture, 0 findings: the line wraps to 2 lines at 16 px (the `.reason-
 Open question for the single full stack (added to Q33): on a real panel, a disabled single connector makes the charger status unavailable, so for 35 s the black index.html logo screen (`#kp-logoScreen`, `z-index: 1000001`) should cover everything, and after that the reason line should be `CONNECTORS_UNAVAILABLE DISABLED REMOTE`. The full-stack comparison of 2026-10-02 instead matched `single-maintenance` with the reason `REMOTE` alone ("Full-stack comparison (2026-10-02)"), which fits only an available charger status. Which one the stack published was not recorded.
 
 Related, for Q31: `triple-hw-failure-ccs-medium` and `-long` ("Hardware-failure reason length") mark the connector `hwFailure` without the `SYSTEMSTATE` disable that `disabler.ts` adds, so on a charger the connector would also be `DISABLED` with `disabledReason: SYSTEMSTATE`. The per-connector maintenance branch shows `disabledReason` codes too, so the real reason line there is longer than captured.
+
+### Cost and Eichrecht line (Q26, 2026-10-27)
+
+Panel-ui at `c848354ac`: `charging-stats/charging-stats.component.ts` lines 238 to 323 and its template; `providers/tariffs.service.ts` lines 129 and 314; sessmgr `controllers/tariffs.ts` lines 345 to 372 (`activeTariff`) and 470 to 482 (final `priceSummary`). `app-charging-stats` is used only by the charging and ended page templates; the dual and triple overviews do not show it. No local stack was running.
+
+How the cost column is built:
+
+| Part | Shown when | Source |
+| --- | --- | --- |
+| Total `= <price>` under a divider | `TariffCostCtrlr.Enabled`, `ShowChargingCostInPanel`, and `totalCostCents` set (or Californian pricing) | `totalCostCents`, formatted in `paymentDetails.activeTariff.currency`; without `activeTariff` the price is empty |
+| Payment pointer `▶` | Before the energy, time, and flat rows that are a tariff dimension with a price above 0 (`parseTariffDimensionTypes`) | `paymentDetails.activeTariff` |
+| Flat price with lock icon | `priceSummary.flatPrice` above 0; lock after the price when the tariff has more than one dimension, before it otherwise | `paymentDetails.priceSummary` |
+| Minutes | Details shown (always on the ended page); counted in the steps of the config tariff's `TIME` component | Retained `kempower/config/tariffs`, not the session's tariff, so the scenarios publish the same tariff in both |
+| `≈` instead of `=` | `SampledDataCtrlr.SignReadings` and an EMV session; charging page only | Not captured: one glyph of the same width |
+| Eichrecht line `components.kWh_reading_informative` | URL parameter `satProductCode` contains `MH`, and the energy is a payment basis or details are shown | 20 px, `position: absolute; bottom: 8px; white-space: nowrap`, no width limit |
+
+The collapsed charging page resets the stats to `defaultStats`, in which the energy is always a payment basis. So with `MH` the Eichrecht line shows on every charging and ended page, with or without the cost.
+
+Correction to the Q21 inventory ("the format follows the currency, not the language"): that holds only for the 13 currencies in `CURRENCY_TO_LOCALE_MAP` (`EUR` `de_DE`, `HUF` `hu_HU`, ...). Any other currency, for example `DKK` or `RON`, is formatted in the panel language's locale. Not captured: the width differs by a few characters at most.
+
+Scenarios, all `baseState` variants with the same fixture and state as their base:
+
+| Scenario | Base and fields | Languages | Why |
+| --- | --- | --- | --- |
+| `single-charging-cost` | `single-charging` with 45.67 kWh, SoC 68 %, 75 min, `ShowChargingCostInPanel: true`, a HUF tariff (start fee 300, 250 per kWh, 25 per min, 27 % VAT) as `tariff` and `paymentDetails.activeTariff`, a consistent `priceSummary`, `totalCostCents` 1726248 | `en` | No translated text in the cost column. HUF is the widest realistic amount: 5 integer digits with a group space, 2 decimals, and `Ft` (`17 262,48 Ft`) |
+| `single-charging-cost-details` | Same plus `DisplayCtrlr.ShowAdditionalChargingInfoAlways: true` | `en` | All rows: SoC at 100 px, energy, minutes, flat price, total |
+| `single-ended-cost` | `single-ended` with 61.23 kWh, SoC 21 to 82 %, 115 min, the same tariff, `totalCostCents` 2347278 | `en` | The ended page always shows the details |
+| `single-charging-eichrecht` | `single-charging-cost` with an EUR tariff (1.00 start fee, 0.59 per kWh, 0.10 per min, 19 % VAT) and `satelliteProductCode: STC5ESMH` (Satellite V2, Eichrecht meter, SOF-4351) | 25 | The line is translated in only 9 languages, but it runs past its column into the battery, and the cost column above it is also covered in 25 languages this way. `expectedTranslations` checks the line in the capture language |
+| `single-ended-eichrecht` | `single-ended-cost` with the EUR tariff and `STC5ESMH` | 25 | Same |
+
+`paymentDetails` carries only `activeTariff` and `priceSummary`: sessmgr also keeps `readyTariff`, which panel-ui never reads. Every scenario's `expectedVisibleText` includes digits of the total, so a capture without the cost fails.
+
+Results, 53 captures, 16 findings:
+
+| Scenario | Findings | Result |
+| --- | --- | --- |
+| `single-charging-cost`, `-details`, `single-ended-cost` | 0 | Pointers before energy (and minutes with details), `381,00 Ft` with the lock after it, divider, `= 17 262,48 Ft` or `= 23 472,78 Ft`; the widest total ends at x 298, 124 px before the battery. With details, SoC drops to 100 px and everything fits above y 460 |
+| `single-charging-eichrecht` | 14 in 11 languages | 13 repeat `single-charging` at the same positions (D4, D5, D13, D16). New: `fr` (47 characters, ink to x 502) runs under the battery, and the ascenders of `ti` reach the white rim of the `400 VDC` badge (D45) |
+| `single-ended-eichrecht` | 2 | `fr` and `ca` are cut at x 385.5 by the ended page's battery background `battery_bgr.png` (D44): `fr` shows `La lecture de l'énergie en kW.h est`, `ca` `Lectura de kWh només és informat`. The ended page's `.middle-container` has `z-index: 10`, the same as the line, and comes later in the DOM; the charging page's has none, so there the line is drawn over the battery |
+
+Line widths (ink right edge, the column ends at x 401): `fr` 502, `ca` 415, `sl` 374, `cs` 369, `lv` 368, `et` 364; the English fallback, shown in 16 languages including `de`, ends at about 355.
+
+Experiment, TIME-only tariff (temporary scenario, removed after the capture): `single-charging-cost` with only `TIME` 25 Ft per min and `totalCostCents` 238125. The collapsed charging page puts the payment pointer before `+45.67 kWh` and the total `= 2 381,25 Ft` directly under it; the minutes, which are what the driver pays for, are hidden (M35). With details shown, `calculateOrdersOfStats` moves the pointer to the minutes (from the code; not captured).
+
+Manual findings:
+
+| # | Finding | Evidence |
+| --- | --- | --- |
+| M34 | The Eichrecht check `SatelliteProductCode?.includes('MH')` misses the `MEH` codes (meter, equipment stop, Eichrecht), which `parseCode` reports as `Eichrecht approved energy meter`: 60 of the 120 Satellite V2 codes of SOF-4351, such as `STC5ESMEH` | `charging-stats.component.ts` line 316; `productcode/src/parseCode.ts` line 325 (`/ME?H|M|FE?H|F/`), spec lines 242 to 365; `parseCode('STC5ESMEH').eMeter` run with ts-node |
+| M35 | Collapsed charging page with a tariff without an `ENERGY` price: the payment pointer marks the energy, and the paid minutes are hidden | `defaultStats.chargedEnergy.paymentBasis: true`; TIME-only capture above |
+| Translation gap | `components.kWh_reading_informative` is missing in 16 languages, `de` among them, although Eichrecht is German calibration law | M12 table |
 
 ## Early notes (2026-10-05 to 2026-10-07)
 

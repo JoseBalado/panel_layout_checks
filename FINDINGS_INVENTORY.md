@@ -2,22 +2,22 @@
 
 Classified detector findings (D rows), manual findings (M rows), translation gaps, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
-## Summary (Q13, 2026-10-16, updated through Q25)
+## Summary (Q13, 2026-10-16, updated through Q26)
 
 
-Every reported detector finding in `findings/*.md` (1108 in 97 scenarios, 1870 captures, on 2026-10-27) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+Every reported detector finding in `findings/*.md` (1124 in 102 scenarios, 1923 captures, on 2026-10-27) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
 
-Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33.
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33. Q26 (2026-10-27) added 16 from the cost and Eichrecht scenarios: 13 repeat `single-charging` (D4, D5, D13, D16) and 3 form D44 and D45; its manual findings are M34 and M35.
 
 | Verdict | Meaning | Detector findings | At Q13 |
 | --- | --- | --- | --- |
-| Real, text hidden or unreadable | The driver loses information | 368 | 283 |
-| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 191 | 68 |
-| Real, visible collision | Text or image runs into another element, still readable | 66 | 34 |
-| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 325 | 185 |
+| Real, text hidden or unreadable | The driver loses information | 370 | 283 |
+| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 193 | 68 |
+| Real, visible collision | Text or image runs into another element, still readable | 68 | 34 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 335 | 185 |
 | Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 148 | 57 |
 | Stress fixture | `reference-charging` only, outside the 25-language baseline | 10 | 8 |
-| Total | | 1108 | 635 |
+| Total | | 1124 | 635 |
 
 ## Detector findings
 
@@ -26,8 +26,8 @@ Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 
 | D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | All 25 | 250 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
 | D2 | `InvalidAuth` `(detail)` line drawn black on the black square of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `bg` `ca` `es` `hr` `is` `lb` `lt` `pl` `ro` `ru` `sl` | 22 | Detector (rule added in 5c) | Real, text unreadable |
 | D3 | Charging heading wraps below its 59 px slot into the power value and `icon_power.png`, partly hidden behind the icon; `hu` also touches the battery | `triple-charging` | `hu` `lb` `nl` `ru` | 9 | Detector | Real, text hidden |
-| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging`, `single-charging-limit-shared`, `-charger`, `-grid`, `-queue` | `lt` | 5 (1 per scenario) | Detector | Real, text hidden |
-| D5 | Limitation reason's third line under the mobile QR SVG, hidden except the letters left of the QR: `Vehicle` `lt` (`galią`), `Charger` `pl` `is` `sk`, `Grid` `lt` | `single-charging`, `single-charging-limit-charger`, `-grid` | `lt` `pl` `is` `sk` | 5 | Detector (4 since Q16e) | Real, text hidden. The label has no height limit and `.mobile-link` is absolutely placed |
+| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging`, `single-charging-limit-shared`, `-charger`, `-grid`, `-queue`, `single-charging-eichrecht` | `lt` | 6 (1 per scenario) | Detector | Real, text hidden |
+| D5 | Limitation reason's third line under the mobile QR SVG, hidden except the letters left of the QR: `Vehicle` `lt` (`galią`), `Charger` `pl` `is` `sk`, `Grid` `lt` | `single-charging`, `single-charging-limit-charger`, `-grid`, `single-charging-eichrecht` | `lt` `pl` `is` `sk` | 6 | Detector (4 since Q16e) | Real, text hidden. The label has no height limit and `.mobile-link` is absolutely placed |
 | D6 | `Bank card` label truncated with an ellipsis (fixed 200 px) | 5 EMV prompts and their `-countdown` variants (Q20c) | `ca` `cs` `es` `fr` `hr` `pl` `ru` `sk` `sl` | 90 | Detector | Real, truncated |
 | D7 | `Bank card` label descenders clipped (fixed 30 px box) | 5 EMV prompts and their `-countdown` variants | `hu` `et` | 20 | Manual (Q5b review), detector since Q5c | Real, clipped |
 | D8 | `Maintenance` heading clipped at the middle column edge | `triple-unavailable-ac` | `bg` `ca` `da` `es` `it` `pl` `ru` | 7 | Detector | Real, clipped (`it` loses one letter) |
@@ -35,10 +35,10 @@ Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 
 | D10 | `Maintenance` heading `С` drawn over the CSS divider | `dual-unavailable` | `bg` | 1 | Manual (Q10), detector since Q10b | Real, visible collision |
 | D11 | `ReadingTag` instruction wraps to 4 lines onto `notif_image_rfid.png` | `single-auth-reading-tag` | `es` `ca` | 4 (overflow + contact) | Detector | Real, visible collision |
 | D12 | `Maintenance underway` wraps to 2 lines; the second touches the wrench | `single-maintenance` | `hu` `lt` | 2 | Detector | Real, visible collision |
-| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging`, `single-charging-limit-*` (4) | `hu` | 10 (contact + overflow per scenario) | Detector | Real, visible collision |
+| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging`, `single-charging-limit-*` (4), `single-charging-eichrecht` | `hu` | 12 (contact + overflow per scenario) | Detector | Real, visible collision |
 | D14 | Animated RFID logo drawn over the card logos of `notif_image_user_bankcard.png` | `single-auth-to-stop-emv` | All 25 | 25 | Manual (2026-10-12), detector since Q5j | Real, panel bug (`.animation` has no `authMethod` condition) |
 | D15 | Hardware-failure reason wraps and overflows its fixed 25 px box into the empty margin | `triple-hw-failure-ccs-medium`, `-long` | All 25 | 50 | Detector | Real, cosmetic; the codes are untranslated (M2) |
-| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging`, `single-charging-limit-*` (4) | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 45 (9 per scenario) | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
+| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging`, `single-charging-limit-*` (4), `single-charging-eichrecht` | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 54 (9 per scenario) | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
 | D17 | Progress bar's white band cuts off the plug cable end | `single-cable-detected`, `-ev-detected`, `-insulation-test`, `-preparing`, `single-cable-detected-slac-retry`, `-slac-retrying` (Q20b, Q20c) | All 25 | 150 | Detector (Q5j) | Real, cosmetic |
 | D18 | `Available` label touches the `400v_side.png` badge, 0 to 2 px; `hr` on both sides where the right connector is ready | `triple-ready`, `triple-charging`, `triple-unavailable-ac`, `-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `no` `nl` `da` `hr` | 26 | Detector | Real, cosmetic; checked visually in Q13: the label fills the column, stays readable, and has no clearance left |
 | D19 | Hold text `Reservering av belopp` and translations: 1.5 px descender on opaque near-white card image | 5 EMV prompts and their `-countdown` variants | `se` `ru` `bg` `pl` `ro` `lb` `sl` | 70 | Detector | Not visible (user review 2026-10-12) |
@@ -66,8 +66,10 @@ Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 
 | D41 | Focused middle connector: the `C` tab's 82 px line box starts 6 px above the screen (glyph intact), and the toolbar is drawn over the tab's corner | `triple-locking-failed-ac` | All 25 | 50 | Detector (Q23b) | Not visible |
 | D42 | Factory-mode watermark (`states.factory_mode`, 80 px uppercase, `0.3em` spacing) wider than the screen: letters cut at both edges, `nl` shows `RIEKSINSTELLING`; `bg` wraps, and its second line `ПРОИЗВОДИТЕЛЯ` is still too wide | `single-factory-mode` | `no` `nl` `da` `bg` | 7 (clipping, overflow) | Detector (Q24) | Real, truncated or clipped |
 | D43 | Factory-mode watermark across the ready screen's plug image | `single-factory-mode` | 20: all but `ru` `pl` `lv` `sl` `cs` | 20 | Detector (Q24, after the letter-spacing fix) | Real, cosmetic: the watermark is drawn over the live screen by design (19). `sk` touches only the image's transparent margin: not visible (1) |
+| D44 | Eichrecht line (`components.kWh_reading_informative`, 20 px, `nowrap`, no width limit) cut at x 385.5 by the ended page's battery background `battery_bgr.png`: the middle container has the line's `z-index: 10` and comes later in the DOM. `fr` loses `informative`, `ca` shows `informat` | `single-ended-eichrecht` | `fr` `ca` | 2 | Detector (Q26) | Real, truncated or clipped |
+| D45 | Eichrecht line runs past its column under the charging page's battery; the ascenders of `ti` reach the white rim of the `400 VDC` badge | `single-charging-eichrecht` | `fr` | 1 | Detector (Q26) | Real, cosmetic: fully readable |
 
-D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b, D42 and D43 on 2026-10-27 by Q24. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
+D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b, D42 and D43 on 2026-10-27 by Q24, D44 and D45 the same day by Q26. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
 
 Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
 
@@ -108,10 +110,12 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M31 | **The power-switch-off alert's heading `Power switch is off` is white on white: the frame's `.frame .content ::ng-deep header { color: #fff }` (`notification-frame.component.scss`) and the alert's `.lightMode header.lightMode { color: black }` have the same specificity, and the frame's styles are injected after the alert's** | Power-switch-off alert (`app-main-switch-alert`, its only use of `app-notification-frame`) | All 25 | Manual (Q24 capture), computed color confirmed in the browser; the detector has no contrast check | **Panel bug, text invisible: the driver sees only the switch image and `Turn on the main switch to charge`. The heading would fit on one line in every language** |
 | M32 | The right soft button `»` is drawn over the power-switch-off alert and stays touchable: `app.component.scss` line 164 styles `main-switch-alert` (`z-index: 99999`), which matches no element, so the alert sits at its frame's `z-index: 9999`, below `app-soft-buttons` (10000) | Power-switch-off alert | All | Manual (Q24 capture), z-order confirmed in the browser | Panel bug, CSS: a control of the hidden screen shows on the full-screen alert |
 | M33 | The station maintenance reason line, once it wraps, runs into the left screen edge: `.reason-text` is placed with `right: 16px` and no `left` or `max-width`, so its box grows to 1008 px and starts at x 0; the first letters' ink is 1 to 2 px from the edge, while a one-line reason keeps 16 px from the right edge. The wrapped line is also left-aligned, where a single line ends at the right | Station maintenance overlay after the boot grace period (`app.component.html`, `app.component.scss` line 100) | All (the codes are not translated) | Manual (Q25 capture); the detector reports nothing, because the ink stays inside the screen | Real, cosmetic: readable, needs a long code list such as a hardware failure on a disabled connector (150 characters, 2 lines at 16 px) |
+| M34 | The Eichrecht line never shows on Satellite V2 codes with `MEH` (meter, equipment stop, Eichrecht approved), such as `STC5ESMEH`: panel-ui checks `SatelliteProductCode?.includes('MH')`, while `parseCode` (`/ME?H|M|FE?H|F/`) reports these codes as `Eichrecht approved energy meter`; 60 of the 120 codes added in SOF-4351 | Charging and ended pages (`charging-stats.component.ts` line 316) | All | Manual (Q26 code review), `parseCode` run with ts-node | Panel bug, functional: a legally required notice is missing on Eichrecht satellites with an equipment stop |
+| M35 | With a tariff that has no `ENERGY` price, such as minutes only, the collapsed charging page puts the payment pointer before the kWh and the total directly under it; the paid minutes are hidden. The collapsed view resets the stats to `defaultStats`, where the energy is always a payment basis | Charging page with `ShowChargingCostInPanel` (`charging-stats.component.ts` lines 108 and 372) | All | Manual (Q26 capture of a temporary TIME-only scenario) | Panel bug, misleading: the driver is told the price follows the energy |
 
 D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
 
-M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
+M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25, M34 and M35 the same day by Q26. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
 
 ## Translation gaps (M12, 2026-10-22)
 
@@ -139,6 +143,7 @@ Method: every key of `panel/src/assets/localizations/en.json` (134 texts) was lo
 | `components.pricing.first_parking`, `second_parking` | `First 1h, …` / `Beyond 1h, …` | 18: all but `fi`, `fr`, `lv`, `sl`, `hr`, `cs` | `popup-pricing-parking-periods` (Q18) |
 | `regulatory.total_energy` | `Connector {{connectorName}} total energy: {{energy}} kWh` | 19: all but `fi`, `lv`, `sl`, `hr`, `cs` | `popup-regulatory` (Q19) |
 | `states.reserved`, `instructions.reservation_text` | `Reserved`, `Reservation` / `<id>` / `until <hh:mm>` | All but `fi` | `single-ready-reserved`, `dual-ready-reserved`, `triple-ready-reserved` (Q22: captured in `en` and `fi`; the other 23 languages are pixel-identical to `en`) |
+| `components.kWh_reading_informative` | `kWh reading is only informative` | 16: `bg` `da` `de` `es` `hu` `is` `it` `lb` `lt` `nl` `no` `pl` `ro` `ru` `se` `sk` | `single-charging-eichrecht`, `single-ended-eichrecht` (Q26). `de` shows English, although the line exists for German calibration law (Eichrecht) |
 
 Missing, but not shown in any capture so far:
 
@@ -147,7 +152,6 @@ Missing, but not shown in any capture so far:
 | `states.cooling_down` | All 24 | Only `en` has it |
 | `instructions.reservation_text`, `states.reserved` | All but `fi` | Shown since Q22, moved to the first table |
 | `components.communication_failed_retrying_soon` | 18: all but `fi`, `et`, `lv`, `sl`, `hr`, `cs` | Not inventoried yet |
-| `components.kWh_reading_informative` | 16 | Not inventoried yet |
 | `components.auth.same_identifier_to_show_message` | 15 | Not inventoried yet |
 | `endReason.UnauthorizedVehicle` | 15 | Ended reasons, not captured |
 | `endReason.RCM_BAD` | `bg` `de` `it` `lt` `nl` | Ended reasons, not captured |
@@ -157,7 +161,7 @@ Missing, but not shown in any capture so far:
 | `instructions.keep_tag_over_reader`, `reading_tag`, `states.active_oppcharge`, `active_oppcharge_waiting`, `components.leave_feedback`, `buttons.soft-buttons.STOP`, `START` | `de` `it` | `STOP` is the same word in both; the others not captured |
 | `components.demand` | `bg` `de` `it` `lt` `nl` | Not used by any panel-ui template |
 
-Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys.
+Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys, Q26 `components.kWh_reading_informative`.
 
 ## Root causes
 

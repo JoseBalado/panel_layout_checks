@@ -1293,7 +1293,7 @@ test('publishes each reservation retained as ncm does, cleared after the capture
     }
 });
 
-test('merges the connector session fields of the error scenarios last, removing the fields set to null', async () => {
+test('merges the connector session fields of the error and cost scenarios last, removing the fields set to null', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const withSessionFields = configuration.scenarios.filter(
         ({ connectors, session }) => session || connectors?.some((connector) => connector.session)
@@ -1304,6 +1304,11 @@ test('merges the connector session fields of the error scenarios last, removing 
         'triple-check-connection-chademo',
         'triple-locking-failed-ac',
         'single-check-connection-ccs',
+        'single-charging-cost',
+        'single-charging-cost-details',
+        'single-ended-cost',
+        'single-charging-eichrecht',
+        'single-ended-eichrecht',
     ]);
     const states = (list) =>
         list.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ message }) => JSON.parse(message));
@@ -1341,6 +1346,34 @@ test('merges the connector session fields of the error scenarios last, removing 
     assert.equal(session.session.startSoC, undefined);
     assert.equal(session.session.energyWh, 0);
     assert.equal(session.session.checkConnection, true);
+});
+
+test('publishes a consistent cost for the cost and Eichrecht scenarios', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const names = ['single-charging-cost', 'single-charging-cost-details', 'single-ended-cost', 'single-charging-eichrecht', 'single-ended-eichrecht'];
+    for (const name of names) {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const message = (topic) => publications.find((publication) => publication.topic === topic).message;
+        const tariffCostController = JSON.parse(message('kempower/config/TariffCostCtrlr'));
+        const [{ tariff }] = JSON.parse(message('kempower/config/tariffs')).tariffs;
+        const [{ session }] = publications
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message: stateMessage }) => JSON.parse(stateMessage));
+        const { paymentDetails, totalCostCents } = session.session;
+
+        assert.equal(tariffCostController.Enabled, true, name);
+        assert.equal(tariffCostController.ShowChargingCostInPanel, true, name);
+        // Panel-ui formats the total in the session tariff's currency and counts minutes with the config tariff.
+        assert.deepEqual(paymentDetails.activeTariff, tariff, name);
+        assert.equal(totalCostCents, paymentDetails.priceSummary.totalPrice, name);
+        assert.equal(
+            paymentDetails.priceSummary.totalPrice,
+            paymentDetails.priceSummary.energyPrice + paymentDetails.priceSummary.durationPrice + paymentDetails.priceSummary.flatPrice,
+            name
+        );
+        assert.equal(scenario.satelliteProductCode?.includes('MH') ?? false, name.includes('eichrecht'), name);
+    }
 });
 
 test('builds the charging session at a simulated age from the charging history', () => {

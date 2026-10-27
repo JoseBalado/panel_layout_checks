@@ -1690,6 +1690,402 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-charging-cost",
+            "baseState": "single-charging",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 45670,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 68,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "authorizationMethod": "RFID",
+                        "chargingStartTime": "2023-07-26T08:32:07.735Z",
+                        "paymentDetails": {
+                            "activeTariff": {
+                                "country_code": "HU",
+                                "party_id": "0",
+                                "id": "00000000-0000-4000-8000-000000000261",
+                                "currency": "HUF",
+                                "elements": [
+                                    {
+                                        "price_components": [
+                                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "priceSummary": {
+                                "energyPriceExVat": 1141750,
+                                "durationPriceExVat": 187500,
+                                "parkingDurationPriceExVat": 0,
+                                "flatPriceExVat": 30000,
+                                "energyPrice": 1450023,
+                                "durationPrice": 238125,
+                                "parkingDurationPrice": 0,
+                                "flatPrice": 38100,
+                                "totalPrice": 1726248,
+                                "totalPriceExVat": 1359250,
+                                "vatAmount": 366998
+                            }
+                        },
+                        "totalCostCents": 1726248
+                    }
+                }
+            ],
+            "expectedVisibleText": ["45.67", "68", "262,48"],
+            "productCode": "T500P40C5CS",
+            "simulated": false,
+            "tariff": {
+                "country_code": "HU",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000261",
+                "currency": "HUF",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                        ]
+                    }
+                ]
+            },
+            "tariffCostController": {
+                "ShowChargingCostInPanel": true
+            }
+        },
+        {
+            "name": "single-charging-cost-details",
+            "baseState": "single-charging",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 45670,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 68,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "authorizationMethod": "RFID",
+                        "chargingStartTime": "2023-07-26T08:32:07.735Z",
+                        "paymentDetails": {
+                            "activeTariff": {
+                                "country_code": "HU",
+                                "party_id": "0",
+                                "id": "00000000-0000-4000-8000-000000000261",
+                                "currency": "HUF",
+                                "elements": [
+                                    {
+                                        "price_components": [
+                                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "priceSummary": {
+                                "energyPriceExVat": 1141750,
+                                "durationPriceExVat": 187500,
+                                "parkingDurationPriceExVat": 0,
+                                "flatPriceExVat": 30000,
+                                "energyPrice": 1450023,
+                                "durationPrice": 238125,
+                                "parkingDurationPrice": 0,
+                                "flatPrice": 38100,
+                                "totalPrice": 1726248,
+                                "totalPriceExVat": 1359250,
+                                "vatAmount": 366998
+                            }
+                        },
+                        "totalCostCents": 1726248
+                    }
+                }
+            ],
+            "displayController": {
+                "ShowAdditionalChargingInfoAlways": true
+            },
+            "expectedVisibleText": ["45.67", "68", "262,48"],
+            "productCode": "T500P40C5CS",
+            "simulated": false,
+            "tariff": {
+                "country_code": "HU",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000261",
+                "currency": "HUF",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                        ]
+                    }
+                ]
+            },
+            "tariffCostController": {
+                "ShowChargingCostInPanel": true
+            }
+        },
+        {
+            "name": "single-ended-cost",
+            "baseState": "single-ended",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 61230,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "authorizationMethod": "RFID",
+                        "chargingStartTime": "2026-01-01T10:30:00.000Z",
+                        "paymentDetails": {
+                            "activeTariff": {
+                                "country_code": "HU",
+                                "party_id": "0",
+                                "id": "00000000-0000-4000-8000-000000000261",
+                                "currency": "HUF",
+                                "elements": [
+                                    {
+                                        "price_components": [
+                                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "priceSummary": {
+                                "energyPriceExVat": 1530750,
+                                "durationPriceExVat": 287500,
+                                "parkingDurationPriceExVat": 0,
+                                "flatPriceExVat": 30000,
+                                "energyPrice": 1944053,
+                                "durationPrice": 365125,
+                                "parkingDurationPrice": 0,
+                                "flatPrice": 38100,
+                                "totalPrice": 2347278,
+                                "totalPriceExVat": 1848250,
+                                "vatAmount": 499028
+                            }
+                        },
+                        "totalCostCents": 2347278
+                    }
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "expectedVisibleText": ["61.23", "115", "472,78"],
+            "mobileQrCode": false,
+            "mobileQrOnEndedView": false,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": true,
+            "tariff": {
+                "country_code": "HU",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000261",
+                "currency": "HUF",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 300, "vat": 27, "step_size": 1 },
+                            { "type": "ENERGY", "price": 250, "vat": 27, "step_size": 1000 },
+                            { "type": "TIME", "price": 25, "vat": 27, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0, "vat": 27, "step_size": 60 }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "name": "single-charging-eichrecht",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 45670,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 68,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "authorizationMethod": "RFID",
+                        "chargingStartTime": "2023-07-26T08:32:07.735Z",
+                        "paymentDetails": {
+                            "activeTariff": {
+                                "country_code": "DE",
+                                "party_id": "0",
+                                "id": "00000000-0000-4000-8000-000000000262",
+                                "currency": "EUR",
+                                "elements": [
+                                    {
+                                        "price_components": [
+                                            { "type": "FLAT", "price": 1, "vat": 19, "step_size": 1 },
+                                            { "type": "ENERGY", "price": 0.59, "vat": 19, "step_size": 1000 },
+                                            { "type": "TIME", "price": 0.1, "vat": 19, "step_size": 60 },
+                                            { "type": "PARKING_TIME", "price": 0, "vat": 19, "step_size": 60 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "priceSummary": {
+                                "energyPriceExVat": 2695,
+                                "durationPriceExVat": 750,
+                                "parkingDurationPriceExVat": 0,
+                                "flatPriceExVat": 100,
+                                "energyPrice": 3207,
+                                "durationPrice": 893,
+                                "parkingDurationPrice": 0,
+                                "flatPrice": 119,
+                                "totalPrice": 4219,
+                                "totalPriceExVat": 3545,
+                                "vatAmount": 674
+                            }
+                        },
+                        "totalCostCents": 4219
+                    }
+                }
+            ],
+            "expectedTranslations": [{ "selector": ".kWh-informative", "key": "components.kWh_reading_informative" }],
+            "expectedVisibleText": ["45.67", "68", "42,19"],
+            "productCode": "T500P40C5CS",
+            "satelliteProductCode": "STC5ESMH",
+            "simulated": false,
+            "tariff": {
+                "country_code": "DE",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000262",
+                "currency": "EUR",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 1, "vat": 19, "step_size": 1 },
+                            { "type": "ENERGY", "price": 0.59, "vat": 19, "step_size": 1000 },
+                            { "type": "TIME", "price": 0.1, "vat": 19, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0, "vat": 19, "step_size": 60 }
+                        ]
+                    }
+                ]
+            },
+            "tariffCostController": {
+                "ShowChargingCostInPanel": true
+            }
+        },
+        {
+            "name": "single-ended-eichrecht",
+            "baseState": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 61230,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "authorizationMethod": "RFID",
+                        "chargingStartTime": "2026-01-01T10:30:00.000Z",
+                        "paymentDetails": {
+                            "activeTariff": {
+                                "country_code": "DE",
+                                "party_id": "0",
+                                "id": "00000000-0000-4000-8000-000000000262",
+                                "currency": "EUR",
+                                "elements": [
+                                    {
+                                        "price_components": [
+                                            { "type": "FLAT", "price": 1, "vat": 19, "step_size": 1 },
+                                            { "type": "ENERGY", "price": 0.59, "vat": 19, "step_size": 1000 },
+                                            { "type": "TIME", "price": 0.1, "vat": 19, "step_size": 60 },
+                                            { "type": "PARKING_TIME", "price": 0, "vat": 19, "step_size": 60 }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "priceSummary": {
+                                "energyPriceExVat": 3613,
+                                "durationPriceExVat": 1150,
+                                "parkingDurationPriceExVat": 0,
+                                "flatPriceExVat": 100,
+                                "energyPrice": 4299,
+                                "durationPrice": 1369,
+                                "parkingDurationPrice": 0,
+                                "flatPrice": 119,
+                                "totalPrice": 5787,
+                                "totalPriceExVat": 4863,
+                                "vatAmount": 924
+                            }
+                        },
+                        "totalCostCents": 5787
+                    }
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "expectedTranslations": [{ "selector": ".kWh-informative", "key": "components.kWh_reading_informative" }],
+            "expectedVisibleText": ["61.23", "115", "57,87"],
+            "mobileQrCode": false,
+            "mobileQrOnEndedView": false,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "satelliteProductCode": "STC5ESMH",
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": true,
+            "tariff": {
+                "country_code": "DE",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000262",
+                "currency": "EUR",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 1, "vat": 19, "step_size": 1 },
+                            { "type": "ENERGY", "price": 0.59, "vat": 19, "step_size": 1000 },
+                            { "type": "TIME", "price": 0.1, "vat": 19, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0, "vat": 19, "step_size": 60 }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
             "name": "popup-info",
             "baseState": "single-ready",
             "popup": { "action": "INFO", "selector": "app-info-box.open" },
