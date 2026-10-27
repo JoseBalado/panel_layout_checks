@@ -9,7 +9,9 @@ Layout checks for the Kempower charger panel UI. It renders the real Angular pan
 | File | Role |
 | --- | --- |
 | [README.md](README.md) | How the tool works and how to run it |
-| [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md) | Implementation order, evidence, decisions, and the **"Next-session starting point"** section. Start every session there |
+| [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md) | Work queue, step rules, concepts, and the **"Next-session starting point"** section. Start every session there |
+| [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md) | Evidence of finished steps (about 270 KB). Never read it whole: `grep -n "^#"` it and read only the section a step cites |
+| [FINDINGS_INVENTORY.md](FINDINGS_INVENTORY.md) | Classified findings (D and M rows) for the panel-ui team |
 | [COVERAGE.md](COVERAGE.md) | Current tested and missing coverage |
 | `findings/<scenario>.md` | Generated detector output per language; source-controlled |
 | `scenarios.json` | Scenario definitions, languages, MQTT and panel URL |
@@ -42,6 +44,8 @@ npm run review:sheets                                     # per-scenario languag
 
 The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures overwrite retained `kempower/config/*` topics on the broker; use `node src/fullstack.js backup`/`restore` around work on a running local stack.
 
+Long runs (a matrix of more than a few captures): start them in the background with the log redirected to `output/`, then end the turn. The runtime notifies you when the command finishes. Do not poll with `sleep`, `read_bash` delays, or log checks: every wake-up after more than 5 minutes resends the whole conversation uncached, which cost about 78% of the Q23b session.
+
 ## Code layout
 
 | File | Purpose |
@@ -58,6 +62,7 @@ The MQTT broker in `scenarios.json` (`localhost:1883`) must be running. Captures
 
 - Node.js ES modules, no build step, no dependencies besides Puppeteer. 4-space indent, single quotes, semicolons.
 - Documentation in English, tables first, then explanatory text.
-- Record every decision, experiment result, and finding in MAIN_SCREEN_ROADMAP.md, and update its "Next-session starting point" before ending a session.
+- At the end of a step, follow the work-queue rules in the roadmap: append the step's evidence section (decisions, experiment results, findings) to ROADMAP_EVIDENCE.md, add new findings to FINDINGS_INVENTORY.md, remove the step's row, and replace the "Next-session starting point" table. Keep the roadmap short; never append history to it.
+- Keep context small: everything read stays in every later request of the session. Grep for the function or section first and read only that range; do not read whole `src/` files, `scenarios.json`, or the evidence archive.
 - Decide each step's languages (`en` only, a few, or all 25) from what the step adds, and record the reason; when unsure, use all 25. See "Language scope per step" in the roadmap.
 - Commit messages: plain descriptive title without a conventional-commit prefix or Jira ID, for example `Authorization step 5b: two-phase capture for auth-steps overlays`, with an optional short body.

@@ -1,0 +1,194 @@
+# Findings inventory
+
+Classified detector findings (D rows), manual findings (M rows), translation gaps, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
+
+## Summary (Q13, 2026-10-16, updated through Q23b)
+
+
+Every reported detector finding in `findings/*.md` (1081 in 93 scenarios, 1818 captures, on 2026-10-26) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24.
+
+| Verdict | Meaning | Detector findings | At Q13 |
+| --- | --- | --- | --- |
+| Real, text hidden or unreadable | The driver loses information | 368 | 283 |
+| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 184 | 68 |
+| Real, visible collision | Text or image runs into another element, still readable | 66 | 34 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 306 | 185 |
+| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 147 | 57 |
+| Stress fixture | `reference-charging` only, outside the 25-language baseline | 10 | 8 |
+| Total | | 1081 | 635 |
+
+## Detector findings
+
+| # | Finding | Scenarios | Languages | Count | Found by | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | All 25 | 250 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
+| D2 | `InvalidAuth` `(detail)` line drawn black on the black square of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `bg` `ca` `es` `hr` `is` `lb` `lt` `pl` `ro` `ru` `sl` | 22 | Detector (rule added in 5c) | Real, text unreadable |
+| D3 | Charging heading wraps below its 59 px slot into the power value and `icon_power.png`, partly hidden behind the icon; `hu` also touches the battery | `triple-charging` | `hu` `lb` `nl` `ru` | 9 | Detector | Real, text hidden |
+| D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging`, `single-charging-limit-shared`, `-charger`, `-grid`, `-queue` | `lt` | 5 (1 per scenario) | Detector | Real, text hidden |
+| D5 | Limitation reason's third line under the mobile QR SVG, hidden except the letters left of the QR: `Vehicle` `lt` (`galią`), `Charger` `pl` `is` `sk`, `Grid` `lt` | `single-charging`, `single-charging-limit-charger`, `-grid` | `lt` `pl` `is` `sk` | 5 | Detector (4 since Q16e) | Real, text hidden. The label has no height limit and `.mobile-link` is absolutely placed |
+| D6 | `Bank card` label truncated with an ellipsis (fixed 200 px) | 5 EMV prompts and their `-countdown` variants (Q20c) | `ca` `cs` `es` `fr` `hr` `pl` `ru` `sk` `sl` | 90 | Detector | Real, truncated |
+| D7 | `Bank card` label descenders clipped (fixed 30 px box) | 5 EMV prompts and their `-countdown` variants | `hu` `et` | 20 | Manual (Q5b review), detector since Q5c | Real, clipped |
+| D8 | `Maintenance` heading clipped at the middle column edge | `triple-unavailable-ac` | `bg` `ca` `da` `es` `it` `pl` `ru` | 7 | Detector | Real, clipped (`it` loses one letter) |
+| D9 | `Maintenance` heading clipped at the right screen edge | `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `bg` `ca` | 6 | Detector | Real, clipped |
+| D10 | `Maintenance` heading `С` drawn over the CSS divider | `dual-unavailable` | `bg` | 1 | Manual (Q10), detector since Q10b | Real, visible collision |
+| D11 | `ReadingTag` instruction wraps to 4 lines onto `notif_image_rfid.png` | `single-auth-reading-tag` | `es` `ca` | 4 (overflow + contact) | Detector | Real, visible collision |
+| D12 | `Maintenance underway` wraps to 2 lines; the second touches the wrench | `single-maintenance` | `hu` `lt` | 2 | Detector | Real, visible collision |
+| D13 | Charging heading touches the details button `show_button_more.png` | `single-charging`, `single-charging-limit-*` (4) | `hu` | 10 (contact + overflow per scenario) | Detector | Real, visible collision |
+| D14 | Animated RFID logo drawn over the card logos of `notif_image_user_bankcard.png` | `single-auth-to-stop-emv` | All 25 | 25 | Manual (2026-10-12), detector since Q5j | Real, panel bug (`.animation` has no `authMethod` condition) |
+| D15 | Hardware-failure reason wraps and overflows its fixed 25 px box into the empty margin | `triple-hw-failure-ccs-medium`, `-long` | All 25 | 50 | Detector | Real, cosmetic; the codes are untranslated (M2) |
+| D16 | Mobile-QR hint 3rd line below its 63 px box, on empty white | `single-charging`, `single-charging-limit-*` (4) | `bg` `ca` `es` `hr` `hu` `lb` `pl` `ru` `sl` | 45 (9 per scenario) | Detector | Real, cosmetic (reviewed 2026-10-05 and 2026-10-12) |
+| D17 | Progress bar's white band cuts off the plug cable end | `single-cable-detected`, `-ev-detected`, `-insulation-test`, `-preparing`, `single-cable-detected-slac-retry`, `-slac-retrying` (Q20b, Q20c) | All 25 | 150 | Detector (Q5j) | Real, cosmetic |
+| D18 | `Available` label touches the `400v_side.png` badge, 0 to 2 px; `hr` on both sides where the right connector is ready | `triple-ready`, `triple-charging`, `triple-unavailable-ac`, `-ccs`, `triple-hw-failure-ccs-medium`, `-long` | `no` `nl` `da` `hr` | 26 | Detector | Real, cosmetic; checked visually in Q13: the label fills the column, stays readable, and has no clearance left |
+| D19 | Hold text `Reservering av belopp` and translations: 1.5 px descender on opaque near-white card image | 5 EMV prompts and their `-countdown` variants | `se` `ru` `bg` `pl` `ro` `lb` `sl` | 70 | Detector | Not visible (user review 2026-10-12) |
+| D20 | Prompt heading overflow 4 px onto the light terminal image | `single-auth-prompt-rfid-emv`, `-rfid-emv-terminal`, and their `-countdown` variants | `bg` | 4 | Detector | Not visible |
+| D21 | `InvalidAuth` heading descender on the white rim of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `ru` `lt` `pl` `lb` `sl` `hr` | 12 | Detector | Not visible |
+| D22 | `ReadingTag` descender on the white rim of `notif_image_rfid.png` | `single-auth-reading-tag` | `fr` `lb` `et` | 6 (overflow + contact) | Detector | Not visible (user review 2026-10-12) |
+| D23 | `Beschikbaar` low-opacity-only contact with `plug_transparent_ccs2.png`, alpha 1/255 | `triple-ready`, `triple-unavailable-ac` | `nl` | 2 | Detector | Not visible (checked visually in Q13): raster noise, retained conservatively by the detector |
+| D24 | Long connector name `Connector CCS or something` (clipping, overflow, `icon_limit_001_car.gif`, `icon_language.png`, and since Q23b hidden under `toolbar_top_middle.png` and `toolbar_top_right.png`), demo label on `400v_middle.png`, plus D13 and D16 in Hungarian | `reference-charging` | `hu` | 10 | Detector | Stress fixture; the two baseline classes are already counted in D13 and D16 |
+| D25 | Info popup footer serial line `CHARGERSERIAL / SAT_SERIAL`: with 4 buttons, the first button's white box `div.background.smaller` (`common_button_single_thin.png`) hides its end, 67 glyph pixels (`SAT_SERIA` stays visible) | `popup-info` | All 25 | 25 | Manual (Q15b), detector since Q15c (`text-covered`) | Real, truncated or clipped. Language independent |
+| D26 | `ChargingDetails` limitation label cut at the left screen edge after a touch on a short first graph segment, 6 to 14 px; each label loses its first letter or part of it (`lt` `utomobilis`) | `popup-charging-details-edge-first-vehicle`, `-charger`, `-grid` | `lt` `lv` `pl` `ca` `is` | 8 | Detector (`canvas-text-clipping`, Q16f) | Real, truncated or clipped. `drawPowerLineHeader` centres the label with no `maxWidth` and no clamp to the canvas |
+| D27 | Info popup bold heading wraps to 2 lines; its descenders end 2 px into the authentication line's box | `popup-info` | `lv` | 1 | Detector (Q17) | Real, cosmetic: tight but readable |
+| D28 | Language menu page number `2/` or `3/` touches the soft shadow of the page-up button `common_paging_buttons_up.png`, alpha 1/255 | `popup-language-menu-page-2`, `-3` | `en` | 2 | Detector (Q17) | Not visible |
+| D29 | History `Max power` header overflows its `max-width: 125px` cell and is cut by the scroll area's right edge; the last letter is lost (`Максималн`, `Maksimaaln`) or half of it (`Maksymalna`) | `popup-history` | `bg` `et` `pl` | 3 | Detector (Q18) | Real, truncated or clipped |
+| D30 | Same header, cut by 1.7 to 2.7 px: one glyph edge lost, readable | `popup-history` | `hu` `hr` | 2 | Detector (Q18) | Real, cosmetic |
+| D31 | Same header, `Huipputeho` 0.2 px past the scroll area | `popup-history` | `fi` | 1 | Detector (Q18) | Not visible |
+| D32 | Pricing valid-until line `Ceny platné do...` overflows its box by 2 px toward the `Štartovací poplatok` label; the glyphs stay apart | `popup-pricing`, `-parking-periods` | `sk` | 2 | Detector (Q18) | Real, cosmetic |
+| D33 | The `STOPP` soft button is about 58 px wider than `STOP`, so the white band of `button_bottom_right.png` reaches the plug and cuts about 8 px off its tip in `image_connect_ccs2_auth.png` (279 visible pixels) | `single-auth-connect-cable`, `-countdown` | `se` | 2 | Detector (Q20c) | Real, cosmetic |
+| D34 | Triple middle (AC) reservation note: its 3 lines run under `plug_type2_middle_smaller.png`, which hides the reservation number and the expiry time; only `Reservation` stays readable. The same cause as D1 | `triple-ready-reserved` | `en` `fi` (the other languages show the `en` text) | 2 | Detector (Q22) | Real, text hidden. Language independent; shown only when the middle has a supplementary note (M26) |
+| D35 | Ended page code list `(EV_FAULT_BAT_VOLTAGE_DEVIATION_ERROR,...,COMMUNICATION_ERROR)`: its box starts under the battery's `battery_bgr.png`, which hides 3 to 5 characters at the start of 3 of its 4 lines | `single-ended-error` | All 25 | 25 | Detector (Q23b, `text-covered` on decorative images) | Real, truncated or clipped. Language independent |
+| D36 | The 4-line code list pushes the unlock instruction onto `image_ready_unplug_plug_ccs2.png` | `single-ended-error` | 24 (not `no`) | 24 | Detector (Q23b) | Real, visible collision |
+| D37 | Ended page reason's second line: the battery image's top edge cuts its bottom 3 px | `single-ended-error` | `fi` `lb` | 2 | Detector (Q23b) | Real, cosmetic |
+| D38 | CHAdeMO check-connection detail starts at y 518 below the tall `image_error_chademo.png`: its second line runs under both soft buttons and its third off the screen; the first touches the plug's cable | `triple-check-connection-chademo` | All 25 | 75 (clipping, overflow, contact) | Detector (Q23b) | Real, text hidden. Language independent; stress detail (2 EV codes and an alarm) |
+| D39 | The `START` button's white band cuts the CHAdeMO plug's cable end | `triple-check-connection-chademo` | All 25 | 25 | Detector (Q23b) | Real, cosmetic; the same kind as D33 |
+| D40 | 3-line check-connection heading 16 px below its 108 px box, 8 px above the plug, no contact | `triple-check-connection-chademo` | `se` | 1 | Detector (Q23b) | Real, cosmetic |
+| D41 | Focused middle connector: the `C` tab's 82 px line box starts 6 px above the screen (glyph intact), and the toolbar is drawn over the tab's corner | `triple-locking-failed-ac` | All 25 | 50 | Detector (Q23b) | Not visible |
+
+D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
+
+Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
+
+## Manual findings
+
+| # | Finding | Where | Languages | Found by | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| M1 | `instructions.invalid_authentication_please_try_again` missing from `de.json` and `it.json`; English is shown | `InvalidAuth` overlay | `de` `it` | Manual (5c review), confirmed in the localization files | Real, translation gap |
+| M2 | Raw internal reason codes (`REMOTE`, `PARTIALLY_OK RUNTIME_PMC_ERROR`, ...) shown to drivers untranslated | Dual and triple unavailable, hardware failure, station maintenance; since Q23b also the ended page's EV error codes and alarms and the check-connection detail (`connectorLockFailed`, `EV_FAULT_...`) | All | Manual (design review) | Design issue |
+| M3 | `Maintenance` label used for every reason, including `REMOTE` (operator set Inoperative) | Dual and triple unavailable | All | Manual (design review) | Design issue |
+| M4 | Operator customer image spans both sides and invites charging while one side is unavailable; its text is baked into the image | `dual-unavailable` with the operator playlist | All | Manual (design review) | Design issue; not in current captures, which publish no playlist |
+| M5 | Plug-type icon hidden on the unavailable side; only the grey tab identifies the connector | Dual and triple unavailable | All | Manual (design review) | Design issue |
+| M6 | `Maintenance` heading clipped at the screen edge when an operator customer image is shown | `dual-unavailable` with the operator playlist | `bg` `pl` `ca` | Detector before Q10, matched with the dual full stack 2026-10-05 | Real, clipped; same root cause as D10 (heading without width limit); not in current captures |
+| M7 | `showMiddleImage` in `triple-panel.component.ts` is always false, so the triple layout never shows the customer image | Triple layout | All | Manual (code review) | Panel bug, logic |
+| M8 | Authorization simple notifications (`AuthorizationReadingCard`, `AuthorizationNotEnabled`) are never rendered (`switchMap` with an async function) | Main screen | All | Manual (step 3 experiment) | Panel bug; blocks that coverage |
+| M9 | Near misses without a finding: `lt` and `hu` fill the triple middle column, `pl` ends 2 px before the right screen edge, `es` (492 px) and `nl` (482 px) are closest to the 512 px station-maintenance limit | Triple unavailable, `single-maintenance` | `lt` `hu` `pl` `es` `nl` | Manual (measurements) | Risk: a slightly longer translation would clip or wrap |
+| M10 | **Catalan native name misspelled: `Catalá` (U+00E1, acute accent) in `PANEL_LOCALES`; Catalan writes `Català` (U+00E0, grave accent)** | Language menu (`charger-config/src/locales.ts` line 29) | All (native names are not translated) | Manual (Q17 review), confirmed by code point | **Real, wrong text shown to every driver who opens the language menu** |
+| M11 | **Russian native name `Pусский` starts with a Latin `P` (U+0050) instead of the Cyrillic `Р` (U+0420)** | Language menu (`charger-config/src/locales.ts` line 21) | All | Manual (Q17 review), confirmed by code point | **Real, data error: it looks right, but the menu sorts it among the Latin names (page 3, between `Polski` and `Română`) instead of after them, next to `български`** |
+| M12 | **Missing translations: 51 of the 134 keys in `en.json` are missing from at least one language, and panel-ui then shows the English text. 30 of them are shown in English in our captures (20 until Q18, 9 more in the pricing popup, 1 in the regulatory popup), in 19 languages: all but `fi`, `lv`, `sl`, `hr`, and `cs`; most of them in `de` and `it`. Q22 added 2 more, the reservation status and note, in every language but `fi`: 32 in 23 languages** (table in "Translation gaps (M12)" below; includes M1) | Authorization prompts and overlays, cable-detected, ended, charging, info, settings, language menu, charging details, pricing, regulatory, reservations | `de` and `it` 49 and 51 keys; `nl`, `lt` 26; `bg` 22; `hu` 14; the others 1 to 13 | Manual (Q16d, Q17 reviews), then a full key comparison of the localization files and a search of every capture report on 2026-10-22 | **Real, translation gap; in `de`, 29 of the captured 25-language scenarios show English text (26 until Q18, plus the 2 pricing scenarios and `popup-regulatory`)** |
+| M13 | Limitation labels start with a lowercase letter, unlike the other labels | Charging graph labels (`shared_power` `распределенная мощность`, `charger_max` `максимальная мощность`) | `ru` | Manual (Q16d review) | Real, wording |
+| M14 | Label without the trailing colon that `en` and the other languages have | `components.pin_temp` in `no`, `da`, `ru`, `sk` (charging details); `settings.power_supply_fuse` in `da`, `sk` (settings popup) | `no` `da` `ru` `sk` | Manual (Q16d and Q17 reviews), confirmed in the localization files | Real, wording |
+| M15 | The charging graph's first drawing after the popup opens can use an earlier language's labels: `ChargingDetailsGraph.update` requests `components.charging_limits` asynchronously and draws at once with the previous result, and the closed popup does not update the graph | `ChargingDetails` graph (`charging-details-graph.ts` line 476, `ngOnChanges` line 137) | All | Manual (Q16f, seen in 3 of 10 captures before the capture waited for it) | Panel bug, logic: after a language change the label can be in the previous language until the next state update redraws the graph |
+| M16 | A battery touch released before the `SHOW_CHARGING_GRAPH` input returns focuses the graph segment under the finger: the battery opens the popup on `touchstart` without `preventDefault`, so Chrome's compatibility `mousedown` reaches the open popup's canvas | `ChargingDetails` (`battery.component.html` line 8) | All | Manual (Q16f) | Panel bug, logic: the popup can open with a past segment focused instead of the current one (from the source; not seen on hardware) |
+| M17 | **`sk` pricing strings without their placeholders: `these_prices_are_valid_until` is `Ceny platné do...` (no `{{date}}`) and `all_prices_includes_vat` is `Všetky ceny vrátane DPH` (no `{{percentage}}`)** | Pricing popup | `sk` | Manual (Q18 review), confirmed in `sk.json` | **Real, translation: Slovak drivers never see the tariff's end date or VAT rate** |
+| M18 | **`lt` `these_prices_are_valid_until` uses the parameter `{{data}}` instead of `{{date}}`, so the raw text `{{data}}` is shown** | Pricing popup | `lt` | Manual (Q18 review), confirmed in `lt.json` | **Real, wrong text shown** |
+| M19 | `no` `all_prices_includes_vat` is `Alle priser inkl. {{percentage}}MVA`: shown as `25.5MVA`, without `%` and a space | Pricing popup | `no` | Manual (Q18 review) | Real, wording |
+| M20 | `bg` `payment.charging_time` is `Време зазареждане`; `за зареждане` (for charging) is written as one word | Pricing popup | `bg` | Manual (Q18 review) | Real, wording |
+| M21 | `fi` `components.history.energy` is `Teho` (power) on the energy column, next to `Huipputeho` (peak power) | History popup | `fi` | Manual (Q18 review) | Real, wording: wrong meaning |
+| M22 | A history entry without SoC (an AC session; sessmgr `acSession.ts` publishes no `startSoC` or `SoC`) shows a bare `→ %` | History popup (`log-box.component.html`, the `charge` cell) | All | Manual (Q18, synthetic entry) | Panel bug, logic: the cell has no check for a missing SoC |
+| M23 | **Parking-period row: the label and its 2-line value sit in a flex row with no gap, so a label line runs into a value line (`PysäköintiaikaEnsimmäiset`, `parkingAu-delà`, `parkowaniaBeyond`)** | Pricing popup with two parking periods (`pricing-menu.component.html`) | `fi` `fr` `pl` `ca` `sk` `ru` `lv` `sl` | Manual (Q18 review); the detector compares overlaps, and the two boxes only touch | **Real, visible collision: label and price read as one word** |
+| M24 | The long `ru` column headers widen their columns until the date column wraps (`21.10` / `18:42`): every row is twice as tall, and 4 of the 15 rows show before scrolling (8 in `en`) | History popup | `ru` | Manual (Q18 review) | Real, layout: readable, but half the rows are hidden |
+| M25 | **The emergency-stop alert is never shown: `app.component.html` line 311 passes `mainSwitch?.type`, but the app component has no `mainSwitch` field (it exists only on the connector state), so the alert always shows `Power switch is off`** | Main-switch alert on a `TROLLEY` station (`main-switch-alert.component.ts`) | All | Manual (Q21 code review) | **Panel bug, logic: a driver at a pressed emergency stop is told to turn on the main switch** |
+| M26 | The triple middle column shows a reservation only when a supplementary note is configured: `triple-ready-middle.component.ts` line 33 sets `showSupplementaryNote = !!supplementaryNote`, ignoring the reservation, while the template shows `reservationText` first | Triple middle (AC) ready column | All | Manual (Q21 code review) | Panel bug, logic: on most stations the reserved AC connector shows nothing of the reservation in its column, because the middle also hides its status unless `ShowConnectorNameAsBig` is set; only the middle tab turns orange (corrected in Q22). With a note configured, the number and time are hidden behind the plug icon (D34) |
+| M27 | **A reservation with id 0 is shown as `Available`: `app.component.ts` line 1051 checks `value?.id` for truth, while NCM treats 0 as a valid OCPP `reservationId` (`reservation.ts`, "reservationId 0 is valid, so compare against null")** | Ready screens, every layout | All | Manual (Q22 code review), confirmed by an experiment capture | **Panel bug, logic: the connector looks free while NCM holds it reserved for one driver** |
+| M28 | A reserved connector on an EMV-only station shows the no-method `Authentication required` prompt: the reservation removes EMV (`active.component.ts` line 433), which leaves no method, and nothing says the connector is reserved | Authentication prompt | All (`auth_required` is English in 6 languages, M12) | Manual (Q22 capture) | Design issue: the reservation holder gets no hint how to start |
+| M29 | **A CCS charging start that fails shows `CHARGING ENDED` with the green check mark and `+0.00 kWh` instead of `Could not start charging. Please unplug the cable and try again.`: sessmgr publishes `chargingState: 'Stopped'` together with or before `checkConnection` (`ccsSession.ts` lines 2329 and 1290), and `panel.component.ts` line 229 (added in `f476e9ba8`, 2024-10-03, for AC) navigates every `Stopped` session to the ended page; `app-active`, which holds the check-connection screen, is shown only on page `ready`. Dual and triple show the connector as an `ended` column and do not focus it** | Main screen after a failed start; CCS confirmed, AC by the same pattern in the source | All | Manual (Q23a code review), confirmed on the single full stack with an evsim SLAC failure and an insulation-test failure | **Panel bug, logic: a failed start is presented as a completed charge, and the instruction to unplug and retry is never shown** |
+| M30 | The end reason `Other` has no `endReason` key, so the ended page shows the English word `Other` in every language. Sessmgr publishes `Other` whenever the SECC gives a reason other than `Unknown` (`ccsSession.ts` line 1279), which includes every failed start in Q23a; the more specific `seccEndReason` (`EVSEDisabled`, `InsulationTestFailed`) is used only when the reason is empty | Ended page | All | Manual (Q23a full stack) | Real, untranslated text that tells the driver nothing |
+
+D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
+
+M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
+
+## Translation gaps (M12, 2026-10-22)
+
+Method: every key of `panel/src/assets/localizations/en.json` (134 texts) was looked up in the 24 other files. Panel-ui falls back to English for a missing key (`translateService.setDefaultLang('en')`, `providers/language.service.ts` line 44; `LanguageService.get` merges the language's object over the English one, line 163). Then every capture report in `output/reports/` was searched for the English text of each key that its language lacks. One match was false (`Reservation` inside `(ReservationTokenMismatch)`) and is left out; 4 were confirmed in the reports (`de` EMV prompt, `it` cable detected, `de` ended, `hu` no-method prompt). The search misses texts with a line break, such as M1's, which are known from review. In `de`, 26 scenarios show English: the 24 found by the search (all but `reference-charging`, which runs in `hu` only) plus the 2 `InvalidAuth` scenarios.
+
+**Shown in English in our captures:**
+
+| Key | English text | Missing in | Seen in |
+| --- | --- | --- | --- |
+| `instructions.invalid_authentication_please_try_again` | `Invalid authentication` / `Try another method` | `de` `it` | `single-auth-invalid`, `single-auth-emv-declined` (M1) |
+| `instructions.auth_required` | `Authentication required` | `bg` `de` `hu` `it` `lt` `nl` | `single-auth-prompt-none` |
+| `instructions.auth_with_credit_card`, `auth_with_mobile_app_or_credit_card`, `auth_with_tag_or_credit_card`, `auth_with_tag_or_mobile_app_or_credit_card` | Prompt headings, for example `Authenticate with tag or pay with card` | `de` `it` | The 5 EMV prompts |
+| `instructions.rfid_card` | `RFID card` | `bg` `de` `it` `lt` `nl` | `single-auth-prompt-rfid-emv`, `-rfid-mobile-emv` |
+| `payment.bank_card` | `Bank card` | `bg` `de` `it` `lt` `nl` | The 5 EMV prompts |
+| `payment.reservation` | `Authorization hold` | `de` `it` `lt` `nl` | The 5 EMV prompts |
+| `instructions.hold_the_plug_steady` | `Hold the plug steady` | `de` `it` | `single-cable-detected` |
+| `states.charging_ended` | `Charging ended` | `de` `it` | `single-ended` |
+| `components.charging_limits.*` (5 labels) | `Vehicle limits`, `Shared power`, `Charger max`, `Grid limits`, `Queued` | `de` `it` | `single-charging`, `single-charging-limit-*`, `single-auth-to-stop-*`, `popup-charging-details*` (canvas, Q16d) |
+| `components.pin_temp` | `Pin temperature:` | `bg` `de` `it` `lt` `nl` | `popup-charging-details*` |
+| `components.info.emv` | `Pay with credit/debit card` | `de` `it` `lt` `nl` | `popup-info` |
+| `settings.screen_brightness` | `Screen brightness` | `bg` `de` `it` `lt` `nl` | `popup-settings` |
+| `languages.choose_language` | `Choose language` | `de` `it` `lt` `nl` | `popup-language-menu` |
+| `payment.pricing`, `startup_fee`, `charged_energy`, `charging_time`, `all_prices_includes_vat`, `these_prices_are_valid_until` | `Pricing`, `Startup fee`, `Charged energy`, `Charging time`, the VAT and valid-until lines | `de` `it` | `popup-pricing`, `-parking-periods` (Q18) |
+| `payment.parking_time` | `Parking time` | `de` `it` `es` `nl` `bg` `lt` `ro` `hu` | `popup-pricing`, `-parking-periods` (Q18) |
+| `components.pricing.first_parking`, `second_parking` | `First 1h, …` / `Beyond 1h, …` | 18: all but `fi`, `fr`, `lv`, `sl`, `hr`, `cs` | `popup-pricing-parking-periods` (Q18) |
+| `regulatory.total_energy` | `Connector {{connectorName}} total energy: {{energy}} kWh` | 19: all but `fi`, `lv`, `sl`, `hr`, `cs` | `popup-regulatory` (Q19) |
+| `states.reserved`, `instructions.reservation_text` | `Reserved`, `Reservation` / `<id>` / `until <hh:mm>` | All but `fi` | `single-ready-reserved`, `dual-ready-reserved`, `triple-ready-reserved` (Q22: captured in `en` and `fi`; the other 23 languages are pixel-identical to `en`) |
+
+Missing, but not shown in any capture so far:
+
+| Key | Missing in | Note |
+| --- | --- | --- |
+| `states.cooling_down` | All 24 | Only `en` has it |
+| `instructions.reservation_text`, `states.reserved` | All but `fi` | Shown since Q22, moved to the first table |
+| `components.communication_failed_retrying_soon` | 18: all but `fi`, `et`, `lv`, `sl`, `hr`, `cs` | Not inventoried yet |
+| `components.kWh_reading_informative` | 16 | Not inventoried yet |
+| `components.auth.same_identifier_to_show_message` | 15 | Not inventoried yet |
+| `endReason.UnauthorizedVehicle` | 15 | Ended reasons, not captured |
+| `endReason.RCM_BAD` | `bg` `de` `it` `lt` `nl` | Ended reasons, not captured |
+| `endReason.ProviderStoppedCharging` | `de` `it` `lt` `nl` | Ended reasons, not captured |
+| `instructions.show_card`, `show_card_or_rfid_tag` | 14 | Not inventoried yet |
+| `instructions.ensure_cable_is_connected` | `bg` `de` `it` `lt` `nl` | Not inventoried yet |
+| `instructions.keep_tag_over_reader`, `reading_tag`, `states.active_oppcharge`, `active_oppcharge_waiting`, `components.leave_feedback`, `buttons.soft-buttons.STOP`, `START` | `de` `it` | `STOP` is the same word in both; the others not captured |
+| `components.demand` | `bg` `de` `it` `lt` `nl` | Not used by any panel-ui template |
+
+Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys.
+
+## Root causes
+
+The 32 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
+
+| Cause | Findings |
+| --- | --- |
+| Fixed-size box with `overflow: visible` | D3, D4, D11, D15, D16, D27, D29, D30, D32, D40 |
+| Fixed-size box with clipping or ellipsis | D6, D7 |
+| Heading without a width limit or shrink rule | D8, D9, D10, D12, M6, M9, M24 |
+| Element placed over or near an image or button without clearance | D1, D5, D13, D17, D18, D25, D33 to D39, M23 (label and value without a gap) |
+| Canvas text centred without `maxWidth` or a clamp | D26 |
+| Contrast not checked for text on images | D2 |
+| Panel logic | D14, M7, M8, M15, M16, M22, M25, M26, M27, M29 |
+| Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14, M17, M18, M19, M20, M21, M30 |
+| Product design | M4, M5, M28 |
+
+## Panel-ui layout patterns
+
+Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 600 screen, built to match design mockups, and it does not allow for translation length. It works for short strings; the longest languages (`lt`, `hu`, `bg`, `ca`, `pl`) reach its limits first.
+
+| Pattern | Where we saw it | Why it was probably done | Why it breaks |
+| --- | --- | --- | --- |
+| Fixed-size text boxes | `.hint` under the mobile QR (225 x 63 px, two 30 px lines), `.maintenance-reason` (25 px), triple charging heading slot (59 px) | Fixed screen, so every element can be placed exactly | A longer string wraps to an extra line; the box does not grow |
+| `overflow: visible` on those boxes | Same boxes | Text is never cut off | Extra lines spill onto whatever is below them |
+| Absolute positioning | `.mobile-link` (also below the charging limitation reason, Q16e), station maintenance heading at `left: 50%` | Exact placement that matches the mockups | Nothing moves out of the way, so text runs into the QR or past the screen edge |
+| Soft buttons on top of everything | `app-soft-buttons`, `z-index: 10000` | Buttons must always be visible and tappable | Anything that spills into the bottom area disappears under them |
+| Opaque white band in the button image | `button_bottom_right.png`, above the visible grey button | Blends the button into the white background | Hidden text looks like empty space, so it is easy to miss (`single-charging` `lt`) |
+| Headings without a width limit or shrink rule | `states.maintenance` in dual/triple unavailable | The reason line below has a shrink rule; the heading was assumed short | Clipped at the column or screen edge |
+| Canvas text centred without `maxWidth` or a clamp | `ChargingDetails` limitation label on a short first segment (Q16f) | Centring over the segment matches the mockup | A long label on a segment near the canvas edge runs off the screen |
+
+The main gap is process rather than code:
+
+| Gap | Effect |
+| --- | --- |
+| Layout sized for short strings, probably English | The longest languages hit the limits first |
+| No check of translations against the layout | Problems appear only when every language is reviewed, which this project now does |
+| Some driver-facing text is not translated | Raw reason codes such as `RUNTIME_PMC_ERROR` appear in every language |
+| A few logic bugs | `showMiddleImage` in `triple-panel.component.ts` is always false; authorization simple notifications are never rendered (see "Panel bug: simple notifications are never shown") |
