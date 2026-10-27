@@ -22,7 +22,10 @@ const scenario = configuration.scenarios.find(({ name }) => name === scenarioNam
 const captureOnly = process.argv.includes('--capture-only');
 const analyze = process.argv.includes('--analyze');
 const language = languageIndex === -1 ? 'hu' : process.argv[languageIndex + 1];
+const triggerTopicIndex = process.argv.indexOf('--trigger-topic');
 const evsimTrigger = triggerIndex === -1 ? undefined : process.argv[triggerIndex + 1];
+// With --trigger-topic, --trigger is published to that topic as it is instead of as an evsim command.
+const triggerTopic = triggerTopicIndex === -1 ? undefined : process.argv[triggerTopicIndex + 1];
 const evsimTopic = 'kempower/1/2/evsim/run';
 const popupInputTopic = 'kempower/1/0/input/event';
 const selectsLanguage = !captureOnly || languageIndex !== -1;
@@ -47,6 +50,9 @@ if (!language || !configuration.languages.includes(language)) {
 }
 if (evsimTrigger && (!captureOnly || !scenario.switchTo)) {
     throw new Error('--trigger needs --capture-only and a scenario with switchTo');
+}
+if (triggerTopic && !evsimTrigger) {
+    throw new Error('--trigger-topic needs --trigger');
 }
 // The screen the scenario starts on: a popup scenario waits for its base scenario first.
 const screenName = scenario.baseState || scenario.name;
@@ -568,8 +574,13 @@ async function captureAuthorizationEvent(page) {
 
 // The real stack shows the overlay once per trigger, so there is no retry.
 async function captureTriggeredOverlay(page) {
-    publishMessage({ ...configuration.mqtt, topic: evsimTopic, message: JSON.stringify({ command: evsimTrigger }) });
-    console.log(`Published evsim command: ${evsimTrigger}`);
+    if (triggerTopic) {
+        publishMessage({ ...configuration.mqtt, topic: triggerTopic, message: evsimTrigger });
+        console.log(`Published to ${triggerTopic}: ${evsimTrigger}`);
+    } else {
+        publishMessage({ ...configuration.mqtt, topic: evsimTopic, message: JSON.stringify({ command: evsimTrigger }) });
+        console.log(`Published evsim command: ${evsimTrigger}`);
+    }
     await page.waitForSelector(overlaySelector, { timeout: 35_000 });
     const overlayVisibleAt = Date.now();
     await waitForImagesToSettle(page);

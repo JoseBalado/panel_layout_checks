@@ -16,11 +16,11 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q26 (2026-10-27): cost on the charging and ended pages in `en` (3 scenarios, 0 findings) and the Eichrecht line in 25 languages (2 scenarios, 16 findings, 3 new as D44 and D45: `fr` and `ca` cut by the ended page's battery background); manual M34 (`MEH` product codes never show the line) and M35 (collapsed charging page points at the kWh for a time-only tariff); 102 scenarios, 1923 captures, 1124 findings (see "Cost and Eichrecht line (Q26, 2026-10-27)") |
-| Next step | Q26b, the first row of the work queue; it needs the local single stack |
-| Findings | Grouped through Q26: D1 to D45 and M1 to M35 in FINDINGS_INVENTORY.md |
+| Last completed step | Q26b (2026-10-27): `single-auth-emv-declined` `en` matches the single full stack except the demo label (2501 pixels). evsim's `EMV_DECLINE_CARD` (`READ`, `PREAUTH`) sends a declined start, which changes nothing in the session and shows no feedback (M36); the overlay needs a terminal `read_card` `NOT_OK`, published by hand with the new `--trigger-topic`. The stack's OCPP 2.0.1 NCM does not forward EMV requests, so a shell bridge stood in for it. Config restored, EMV disabled again. Still 102 scenarios, 1923 captures, 1124 findings (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
+| Next step | Q27, the first row of the work queue; synthetic, no stack needed |
+| Findings | Grouped through Q26b: D1 to D45 and M1 to M36 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
-| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker still holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it |
+| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. The single stack from Q26b is still running in tmux `session1`; stop it before Q27 if it is not needed |
 
 ## Work queue
 
@@ -37,7 +37,6 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q26b | EMV declined on the single full stack (evsim alarm `EMV_DECLINE_CARD`), compared with `single-auth-emv-declined` in `en` | Differences explained; config restored | Pending |
 | Q27 | Dual and triple choose-side screen in 25 languages: publish `kempower/<sat>/0/panel/request/choose_side/show` after language selection, with no focused connector | Findings reviewed and classified | Pending |
 | Q28 | Customer images: placeholder images at the playlist image positions (`cloudUrl` to a local file), no text positions, on the ready, connect-cable, and prompt screens; the screensaver top bar in 25 languages | Findings reviewed and classified | Pending |
 | Q29 | Post-unplug ended page, synthetic: no receipt, receipt, and mobile-QR branches in 25 languages | Findings reviewed and classified; marked synthetic | Pending |
@@ -45,7 +44,7 @@ Rules for every step:
 | Q31 | Triple payload check without a stack: compare every field of the `triple-*` publications with the sessmgr publishers and the `single`/`dual` stack results. Known from Q25: `triple-hw-failure-ccs-*` lack the `SYSTEMSTATE` disable that `disabler.ts` adds to a hardware failure | Table of fields, source location, and match; mismatches fixed and rerun | Pending |
 | Q32 | Simple notifications: experiment with setting `authSimpleNotice` through `ng.getComponent` in dev mode; if it renders, capture `AuthorizationReadingCard` and `AuthorizationNotEnabled` in 25 languages | Experiment result recorded; captures reviewed if it works | Pending |
 | Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack; with connector 1/2 `REMOTE`-disabled, record `kempower/chargerstatus` and capture the panel after 35 s (Q25 open question: the 2026-10-02 match with the reason `REMOTE` alone fits only an available charger status) | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q26) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q26b) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
@@ -99,7 +98,7 @@ The start scripts live in `~/Documents/Documentation/Kempower/charger_applicatio
 
 | Start script | Structure script | Connectors | Can reproduce |
 | --- | --- | --- | --- |
-| `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance (compared), charging, ended, and pre-charge states through evsim |
+| `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance (compared), charging, ended, and pre-charge states through evsim. EMV payments need a forwarder: its NCM (OCPP 2.0.1) does not pass sessmgr's `emv/queue/request/*` to the terminal, so republish them to `emv/request/*` (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
 | `start_all_apps_dual_2.0.sh`, `start_all_apps_dual_1.6.sh`, `start_all_apps_dual_2.0CE_template.sh` | `defaultMovableStructure2CCS.sh` | Two CCS2, `1/1` and `1/2` | Dual ready, unavailable, and charging (all compared with `start_all_apps_dual_2.0.sh`) |
 | None | `devCStation2CCS1AC.sh` | Two CCS and one AC | Not equivalent to the ChaDeMo, CCS2, and AC triple fixture; AC simulation is unverified |
 
@@ -115,7 +114,7 @@ Outside screenshot mode, panel-ui reads station settings from retained `kempower
 | 2 | `node src/fullstack.js backup` | Saves every retained `kempower/config/#` topic to `output/fullstack/retained-config-backup.json`; refuses to overwrite an existing backup |
 | 3 | `node src/fullstack.js apply --scenario <name> --language <code>` | Publishes the scenario's `playlist`, `productcode`, `DisplayCtrlr`, `AuthCtrlr`, `TariffCostCtrlr`, serial, and `evse/<satellite*10+connector>/DisplayMessageCtrlr`; never `system_structure`. Rerun it for each language, because only that language is added to the language list |
 | 4 | Put the real stack in the state: `kempower/<sat>/<conn>/request/disable` `{"reason":"REMOTE"}`, or evsim `kempower/<sat>/<conn>/evsim/run` `{"command":"plugin"\|"stop"\|"plugout"}` | Real sessmgr state |
-| 5 | `npm run screenshot:full -- --scenario <name> --language <code>`; for a `switchTo` overlay add `--trigger '<evsim command>'` | Full-stack capture `output/screenshots/full-<name>-<code>.png`. With `--trigger`, the evsim command is published to `kempower/1/2/evsim/run` after language selection and the overlay is captured as soon as it appears |
+| 5 | `npm run screenshot:full -- --scenario <name> --language <code>`; for a `switchTo` overlay add `--trigger '<evsim command>'`, or `--trigger '<payload>' --trigger-topic <topic>` for a raw message | Full-stack capture `output/screenshots/full-<name>-<code>.png`. With `--trigger`, the evsim command is published to `kempower/1/2/evsim/run` (or the payload to `--trigger-topic`) after language selection and the overlay is captured as soon as it appears |
 | 6 | `node src/screenshot.js --scenario <name> --language <code> --analyze` | Synthetic capture on the same panel build |
 | 7 | `node src/fullstack.js compare --scenario <name> --language <code>` | Counts differing decoded pixels and writes `diff-<name>-<code>.png` with differences in red |
 | 8 | Undo step 4, then `node src/fullstack.js restore` | Republishes the backup, clears topics that did not exist before, verifies every topic, and deletes the backup |

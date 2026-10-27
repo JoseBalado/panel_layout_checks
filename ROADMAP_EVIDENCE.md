@@ -2317,6 +2317,75 @@ Manual findings:
 | M35 | Collapsed charging page with a tariff without an `ENERGY` price: the payment pointer marks the energy, and the paid minutes are hidden | `defaultStats.chargedEnergy.paymentBasis: true`; TIME-only capture above |
 | Translation gap | `components.kWh_reading_informative` is missing in 16 languages, `de` among them, although Eichrecht is German calibration law | M12 table |
 
+### EMV declined on the full stack (Q26b, 2026-10-27)
+
+Stack: `start_all_apps_single_2.0.sh`, started from a VS Code task so the user could type the `sudo` password. Scenario: `single-auth-emv-declined` (`InvalidAuth` with `CardNotAccepted` over the `single-auth-prompt-emv` state). Language: `en` only. The comparison checks the trigger and the session fields; the overlay's translated text is already captured in 25 languages synthetically, and the real stack adds no text.
+
+Source reading before the run, at `c848354ac`:
+
+| Path | Sessmgr | Session patch | Evidence |
+| --- | --- | --- | --- |
+| Terminal answers `read_card` with `result: NOT_OK` | `Card read declined`, then re-ask | `authorized: false`, `AUTHORIZATION_FAILED`, `authorizationFailedDetail: CardNotAccepted`, `waitingForPaymentReservation: false`: the only source of `CardNotAccepted` | `emvPayment.ts` lines 829 to 851; `NOT_OK only in some Valina error cases` (`modelsEmv.ts` line 9) |
+| Terminal answers `start` with `result: declined`, before or after a card read | `handleDeclinedStart`: re-ask, or back to the main view for `Stop - Cardholder` without a cable | None | `emvPayment.ts` lines 739 and 778, `handleDeclinedStart` line 2207 |
+| evsim alarm `EMV_DECLINE_CARD READ` or `PREAUTH` | Both send `{"result":"declined"}` on `emv/response/start` 2 s after the start or the authorize | None | evsim `emv.ts` lines 196 and 231; evsim never sends `read_card` `NOT_OK` |
+
+So the alarm the roadmap named cannot produce the overlay. The run checks that, then publishes the terminal's `NOT_OK` by hand.
+
+Two stack gaps had to be bridged:
+
+| Gap | Evidence | Workaround |
+| --- | --- | --- |
+| Sessmgr sends terminal requests to `kempower/1/2/emv/queue/request/<action>`. Only NCM's `EmvTxManager` forwards them to `emv/request/<action>`, and only `Ocpp20CEControllerFactory` creates it; this stack's NCM runs `Ocpp201ControllerFactory` (OCPP 2.0.1), so the first start request never reached evsim | Recording: `queue/request/start` at 13:58:37, no `request/start`; `controllerFactory20ce.ts` line 249 is the only `new EmvTxManager` | A shell loop republished every `queue/request/<action>` payload unchanged to `request/<action>`, which is what `EmvTxManager` does after its database entry (`emvTxManager.ts` lines 238 and 271) |
+| After `emv_enable`, sessmgr restarted 3 s before evsim, its `emv/request/enable` was lost, and the terminal stayed `DISABLED` | `emv/response/status` `DISABLED` at 13:56:03 | Restart sessmgr again after evsim is up; then `ENABLED` at 13:56:32. Restart evsim first, as in Q7 |
+
+`src/screenshot.js` got `--trigger-topic <topic>`: `--trigger` is then published as it is to that topic instead of as an evsim command.
+
+| Step | Command or action |
+| --- | --- |
+| 1 | `node src/fullstack.js backup` (92 topics), `apply --scenario single-auth-emv-declined --language en` |
+| 2 | Record `kempower/1/2/session` into `output/fullstack/q26b-session-1-2.jsonl`, and the EMV, evsim alarm, and input topics into `output/fullstack/q26b-emv.log` |
+| 3 | evsim `emv_enable`; restart evsim, then sessmgr (twice, see above) |
+| 4 | A real panel page kept open in Puppeteer, without screenshot mode: panel-ui sends `PAY_EMV:1000` on entering the ready page with a focused connector (`emv.service.ts` line 72), which starts the terminal session. Without a page, no terminal session starts |
+| A | evsim `alarm EMV_DECLINE_CARD READ`, `plugin` |
+| B | `alarm EMV_DECLINE_CARD false`, then `PREAUTH` (a second value is ignored while the alarm is active), `plugin`, `emv_read_card` after 8 s |
+| C | `alarm EMV_DECLINE_CARD false`, `plugin`, then `npm run screenshot:full -- --scenario single-auth-emv-declined --language en --trigger-topic kempower/1/2/emv/response/read_card --trigger '{"result":"NOT_OK","reference":0,...}'` |
+| 5 | Synthetic capture, `node src/fullstack.js compare` |
+| 6 | evsim `stop`, `plugout`; stop the bridge; `node src/fullstack.js restore` (92 topics, `system_structure` back to `rfid`, `ledcontrol`); restart evsim, then sessmgr (`EMV is disabled in configuration`, no `emvDeviceState` in the session); clear the retained `kempower/evsim/emvState` |
+
+Results:
+
+| Run | Terminal traffic | Session | Panel |
+| --- | --- | --- | --- |
+| A, `READ` | `start` 14:02:22.2, `{"result":"declined"}` 14:02:24.2 | No change: `waitingForPaymentReservation: true`, no `authorizationState`. No re-ask followed (no `Reasking for card` in the log; the re-ask needs `cs.isFocusedOnPanel`, not investigated) | `Pay with card` for the whole 64 s observed after the decline |
+| B, `PREAUTH` | `start` 14:04:41.5, card read OK 14:04:49.4, `authorize`, `declined` 14:04:51.4 | No change; re-ask after 6 s with a new `paymentReference` and a new `start` at 14:04:57.4 | `Pay with card` throughout, no feedback |
+| C, `read_card` `NOT_OK` | `start` 14:06:53.2 (from the capture's page load), `NOT_OK` 14:06:56.7 | `AUTHORIZATION_FAILED` and `CardNotAccepted` 100 ms later; re-ask at 14:07:02.8 with a new reference and `waitingForPaymentReservation: true`, while `AUTHORIZATION_FAILED` and `CardNotAccepted` stay set | `InvalidAuth` overlay, captured 53 ms after it appeared |
+
+Real sessmgr session fields while the overlay was shown, compared with the synthetic `switchTo`:
+
+| Field | Real | Synthetic | Effect |
+| --- | --- | --- | --- |
+| `authorized` | `false` | `false` | Same |
+| `authorizationState` | `AUTHORIZATION_FAILED` | `AUTHORIZATION_FAILED` | Same |
+| `authorizationFailedDetail` | `CardNotAccepted` | `CardNotAccepted` | Same |
+| `waitingForPaymentReservation` | `false` | `false` | Same |
+| `emvDeviceState` | `ENABLED` | `ENABLED` | Same |
+| `paymentReference`, `maxCostCents` | set | unset | None: panel-ui reads neither |
+| `chargingState`, `cableIsLocked`, `simulated` | `EVDetected`, set, `true` | `CableDetected`, `false`, unset | As in Q7: only the `Demo mode - Simulation` label |
+
+| Capture | Differing decoded pixels | Bounding box | Cause |
+| --- | --- | --- | --- |
+| `single-auth-emv-declined` `en` | 2501 | x 374-649, y 570-589 | Only the `Demo mode - Simulation` label, the same box as in Q7 |
+
+Nothing in the scenario changed; `git diff findings/` is empty after the synthetic `en` capture (0 findings). The scenario is now compared with the real stack; the `CardNotAccepted` trigger is a hand-published terminal message, because neither evsim nor this stack's NCM produces it.
+
+Manual finding:
+
+| # | Finding | Evidence |
+| --- | --- | --- |
+| M36 | A declined EMV start, which is what a terminal sends when the pre-authorization is declined, changes nothing in the session, so the panel keeps showing `Pay with card` with no feedback; only a `read_card` `NOT_OK` shows `InvalidAuth (CardNotAccepted)` | Runs A and B; `handleDeclinedStart` (`// TODO: List all the reasons here to get declined`) |
+
+Correction to "State sources (step 4, 2026-10-06)": the row "EMV declined" names evsim `EMV_DECLINE_CARD` as the full-stack reproduction; it reproduces the declined start of M36, not the overlay.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
