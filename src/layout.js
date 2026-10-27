@@ -532,6 +532,7 @@ export async function measureLayout(options = {}) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        context.letterSpacing = style.letterSpacing;
         const metrics = context.measureText(renderedText(element, style));
         const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
         if (!inkHeight || inkHeight >= bounds.height) {

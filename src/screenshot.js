@@ -66,6 +66,7 @@ const switchedTopics = new Set(switchedPublications.map(({ topic }) => topic));
 const historyPublications = publications.filter(({ phase }) => phase === 'history');
 const sessionHistoryPublications = publications.filter(({ phase }) => phase === 'sessionHistory');
 const authorizationEventPublications = publications.filter(({ phase }) => phase === 'authorizationEvent');
+const initializingPublications = publications.filter(({ phase }) => phase === 'initializing');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -145,7 +146,7 @@ async function waitForScenario(page) {
 
         await delay(500);
         const scenarioIsVisible = await page.evaluate(({ name, expectedProgressStep, expectedSelector, expectedVisibleText = [] }) => {
-            if (name === 'single-ready') {
+            if (name === 'single-ready' && !expectedSelector) {
                 return document.querySelector('#kp-logoScreen')?.classList.contains('app-ready');
             }
             const selector = expectedSelector || (name.startsWith('dual-')
@@ -333,6 +334,91 @@ async function verifyReservations(page) {
             ? `Reservations verified: ${expected.length} ${expected.length === 1 ? 'note' : 'notes'}, status ${JSON.stringify(status)}, ${expected.map(({ note }) => JSON.stringify(note)).join(', ')}`
             : `Reservation ${expected[0].id} verified on the prompt`
     );
+}
+
+// Each expected element shows its key in the capture language; panel-ui translates asynchronously after a language change.
+async function verifyTranslations(page) {
+    const expected = await Promise.all(scenario.expectedTranslations.map(async ({ selector, key }) => ({ selector, text: await translate(key) })));
+    const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+    try {
+        await page.waitForFunction(
+            (entries) =>
+                entries.every(({ selector, text }) =>
+                    [...document.querySelectorAll(selector)].some(
+                        (element) =>
+                            element.checkVisibility({ visibilityProperty: true }) &&
+                            element.textContent.replace(/\s+/g, ' ').trim() === text.replace(/\s+/g, ' ').trim()
+                    )
+                ),
+            { timeout: 5_000 },
+            expected
+        );
+    } catch {
+        const actual = await page.evaluate(
+            (selectors) => selectors.map((selector) => [...document.querySelectorAll(selector)].map(({ textContent }) => textContent.trim())),
+            expected.map(({ selector }) => selector)
+        );
+        throw new Error(`expected ${JSON.stringify(expected)}, rendered ${JSON.stringify(actual)}`);
+    }
+    console.log(`Translations verified: ${expected.map(({ text }) => JSON.stringify(normalize(text))).join(', ')}`);
+}
+
+// Panel-ui returns before its initializing branch in screenshot mode (app.component.ts), so this publishes the POST charger
+// status, which moves panel-ui off its "all good" branch, and then makes that branch's assignments through window.ng.
+async function captureInitializing(page) {
+    const { step, steps } = scenario.initializing;
+    const percentage = (step / steps) * 100;
+    const progressText = `${Math.round(percentage)} %`;
+    const initReason = 'POWER_ON_SELF_TEST';
+    const subscribed = await page.evaluate(() => {
+        const app = window.ng?.getComponent?.(document.querySelector('app-root'));
+        // The app subscribed first, so its readiness branch has run before this subscriber sees the status.
+        app?.chargerStateService.state$.subscribe((state) => {
+            window.panelLayoutCheckChargerState = state;
+        });
+        return Boolean(app);
+    });
+    if (!subscribed) {
+        throw new Error('the app component is not reachable; panel-ui must be the development build (window.ng)');
+    }
+    for (const publication of initializingPublications) {
+        publishMessage({ ...configuration.mqtt, ...publication });
+    }
+    await page.waitForFunction(
+        (expectedPercentage) => {
+            const app = window.ng.getComponent(document.querySelector('app-root'));
+            return (
+                window.panelLayoutCheckChargerState?.isInitializing === true &&
+                app.chargerStateService.powerOnSelfTestProgressPercentage$.value === expectedPercentage
+            );
+        },
+        { timeout: 5_000 },
+        percentage
+    );
+    await page.evaluate((reason) => {
+        const app = window.ng.getComponent(document.querySelector('app-root'));
+        app.showInitializing = true;
+        app.initReason$.next(reason);
+        window.ng.applyChanges(app);
+    }, initReason);
+    const isShown = () =>
+        page.evaluate(
+            ({ text, reason }) =>
+                Boolean(document.querySelector('.maintenance .kempower-logo')) &&
+                document.querySelector('.post-progress .p')?.textContent.trim() === text &&
+                document.querySelector('.initReason')?.textContent.trim() === reason,
+            { text: progressText, reason: initReason }
+        );
+    if (!(await isShown())) {
+        throw new Error(`the initializing screen with ${JSON.stringify(progressText)} and ${initReason} did not render`);
+    }
+    await waitForImagesToSettle(page);
+    const result = await capture(page);
+    if (!(await isShown())) {
+        throw new Error('the initializing screen changed during the capture');
+    }
+    console.log(`Initializing screen verified: progress ${JSON.stringify(progressText)}, reason ${initReason}`);
+    return result;
 }
 
 async function waitForImagesToSettle(page) {
@@ -823,11 +909,16 @@ try {
         result = await captureAuthorizationEvent(page);
     } else if (scenario.popup && !captureOnly) {
         result = await capturePopup(page);
+    } else if (initializingPublications.length > 0) {
+        result = await captureInitializing(page);
     } else {
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);
         if (scenario.reservations && !captureOnly) {
             await verifyReservations(page);
+        }
+        if (scenario.expectedTranslations && !captureOnly) {
+            await verifyTranslations(page);
         }
         result = await capture(page);
     }

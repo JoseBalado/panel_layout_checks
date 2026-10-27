@@ -2,22 +2,22 @@
 
 Classified detector findings (D rows), manual findings (M rows), translation gaps, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
-## Summary (Q13, 2026-10-16, updated through Q23b)
+## Summary (Q13, 2026-10-16, updated through Q24)
 
 
-Every reported detector finding in `findings/*.md` (1081 in 93 scenarios, 1818 captures, on 2026-10-26) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+Every reported detector finding in `findings/*.md` (1108 in 96 scenarios, 1869 captures, on 2026-10-27) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
 
-Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24.
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding.
 
 | Verdict | Meaning | Detector findings | At Q13 |
 | --- | --- | --- | --- |
 | Real, text hidden or unreadable | The driver loses information | 368 | 283 |
-| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 184 | 68 |
+| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 191 | 68 |
 | Real, visible collision | Text or image runs into another element, still readable | 66 | 34 |
-| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 306 | 185 |
-| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 147 | 57 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 325 | 185 |
+| Not visible | Geometrically true, but ink on near-white or alpha-1 pixels; kept reported by decision (2026-10-12) | 148 | 57 |
 | Stress fixture | `reference-charging` only, outside the 25-language baseline | 10 | 8 |
-| Total | | 1081 | 635 |
+| Total | | 1108 | 635 |
 
 ## Detector findings
 
@@ -64,8 +64,10 @@ Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 
 | D39 | The `START` button's white band cuts the CHAdeMO plug's cable end | `triple-check-connection-chademo` | All 25 | 25 | Detector (Q23b) | Real, cosmetic; the same kind as D33 |
 | D40 | 3-line check-connection heading 16 px below its 108 px box, 8 px above the plug, no contact | `triple-check-connection-chademo` | `se` | 1 | Detector (Q23b) | Real, cosmetic |
 | D41 | Focused middle connector: the `C` tab's 82 px line box starts 6 px above the screen (glyph intact), and the toolbar is drawn over the tab's corner | `triple-locking-failed-ac` | All 25 | 50 | Detector (Q23b) | Not visible |
+| D42 | Factory-mode watermark (`states.factory_mode`, 80 px uppercase, `0.3em` spacing) wider than the screen: letters cut at both edges, `nl` shows `RIEKSINSTELLING`; `bg` wraps, and its second line `ПРОИЗВОДИТЕЛЯ` is still too wide | `single-factory-mode` | `no` `nl` `da` `bg` | 7 (clipping, overflow) | Detector (Q24) | Real, truncated or clipped |
+| D43 | Factory-mode watermark across the ready screen's plug image | `single-factory-mode` | 20: all but `ru` `pl` `lv` `sl` `cs` | 20 | Detector (Q24, after the letter-spacing fix) | Real, cosmetic: the watermark is drawn over the live screen by design (19). `sk` touches only the image's transparent margin: not visible (1) |
 
-D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
+D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b, D42 and D43 on 2026-10-27 by Q24. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
 
 Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
 
@@ -103,6 +105,8 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M28 | A reserved connector on an EMV-only station shows the no-method `Authentication required` prompt: the reservation removes EMV (`active.component.ts` line 433), which leaves no method, and nothing says the connector is reserved | Authentication prompt | All (`auth_required` is English in 6 languages, M12) | Manual (Q22 capture) | Design issue: the reservation holder gets no hint how to start |
 | M29 | **A CCS charging start that fails shows `CHARGING ENDED` with the green check mark and `+0.00 kWh` instead of `Could not start charging. Please unplug the cable and try again.`: sessmgr publishes `chargingState: 'Stopped'` together with or before `checkConnection` (`ccsSession.ts` lines 2329 and 1290), and `panel.component.ts` line 229 (added in `f476e9ba8`, 2024-10-03, for AC) navigates every `Stopped` session to the ended page; `app-active`, which holds the check-connection screen, is shown only on page `ready`. Dual and triple show the connector as an `ended` column and do not focus it** | Main screen after a failed start; CCS confirmed, AC by the same pattern in the source | All | Manual (Q23a code review), confirmed on the single full stack with an evsim SLAC failure and an insulation-test failure | **Panel bug, logic: a failed start is presented as a completed charge, and the instruction to unplug and retry is never shown** |
 | M30 | The end reason `Other` has no `endReason` key, so the ended page shows the English word `Other` in every language. Sessmgr publishes `Other` whenever the SECC gives a reason other than `Unknown` (`ccsSession.ts` line 1279), which includes every failed start in Q23a; the more specific `seccEndReason` (`EVSEDisabled`, `InsulationTestFailed`) is used only when the reason is empty | Ended page | All | Manual (Q23a full stack) | Real, untranslated text that tells the driver nothing |
+| M31 | **The power-switch-off alert's heading `Power switch is off` is white on white: the frame's `.frame .content ::ng-deep header { color: #fff }` (`notification-frame.component.scss`) and the alert's `.lightMode header.lightMode { color: black }` have the same specificity, and the frame's styles are injected after the alert's** | Power-switch-off alert (`app-main-switch-alert`, its only use of `app-notification-frame`) | All 25 | Manual (Q24 capture), computed color confirmed in the browser; the detector has no contrast check | **Panel bug, text invisible: the driver sees only the switch image and `Turn on the main switch to charge`. The heading would fit on one line in every language** |
+| M32 | The right soft button `»` is drawn over the power-switch-off alert and stays touchable: `app.component.scss` line 164 styles `main-switch-alert` (`z-index: 99999`), which matches no element, so the alert sits at its frame's `z-index: 9999`, below `app-soft-buttons` (10000) | Power-switch-off alert | All | Manual (Q24 capture), z-order confirmed in the browser | Panel bug, CSS: a control of the hidden screen shows on the full-screen alert |
 
 D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
 
@@ -156,19 +160,20 @@ Later steps (Q20 to Q26) will show some of the second table in English; record t
 
 ## Root causes
 
-The 32 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
+The 34 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D43) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
 
 | Cause | Findings |
 | --- | --- |
 | Fixed-size box with `overflow: visible` | D3, D4, D11, D15, D16, D27, D29, D30, D32, D40 |
 | Fixed-size box with clipping or ellipsis | D6, D7 |
-| Heading without a width limit or shrink rule | D8, D9, D10, D12, M6, M9, M24 |
+| Heading without a width limit or shrink rule | D8, D9, D10, D12, D42, M6, M9, M24 |
 | Element placed over or near an image or button without clearance | D1, D5, D13, D17, D18, D25, D33 to D39, M23 (label and value without a gap) |
 | Canvas text centred without `maxWidth` or a clamp | D26 |
 | Contrast not checked for text on images | D2 |
+| Component styles that do not apply as intended (equal specificity decided by injection order, a selector without the `app-` prefix) | M31, M32 |
 | Panel logic | D14, M7, M8, M15, M16, M22, M25, M26, M27, M29 |
 | Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14, M17, M18, M19, M20, M21, M30 |
-| Product design | M4, M5, M28 |
+| Product design | D43 (watermark over the live screen), M4, M5, M28 |
 
 ## Panel-ui layout patterns
 
@@ -179,9 +184,9 @@ Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 
 | Fixed-size text boxes | `.hint` under the mobile QR (225 x 63 px, two 30 px lines), `.maintenance-reason` (25 px), triple charging heading slot (59 px) | Fixed screen, so every element can be placed exactly | A longer string wraps to an extra line; the box does not grow |
 | `overflow: visible` on those boxes | Same boxes | Text is never cut off | Extra lines spill onto whatever is below them |
 | Absolute positioning | `.mobile-link` (also below the charging limitation reason, Q16e), station maintenance heading at `left: 50%` | Exact placement that matches the mockups | Nothing moves out of the way, so text runs into the QR or past the screen edge |
-| Soft buttons on top of everything | `app-soft-buttons`, `z-index: 10000` | Buttons must always be visible and tappable | Anything that spills into the bottom area disappears under them |
+| Soft buttons on top of everything | `app-soft-buttons`, `z-index: 10000`; also over the full-screen power-switch-off alert (M32) | Buttons must always be visible and tappable | Anything that spills into the bottom area disappears under them |
 | Opaque white band in the button image | `button_bottom_right.png`, above the visible grey button | Blends the button into the white background | Hidden text looks like empty space, so it is easy to miss (`single-charging` `lt`) |
-| Headings without a width limit or shrink rule | `states.maintenance` in dual/triple unavailable | The reason line below has a shrink rule; the heading was assumed short | Clipped at the column or screen edge |
+| Headings without a width limit or shrink rule | `states.maintenance` in dual/triple unavailable; the factory-mode watermark (D42) | The reason line below has a shrink rule; the heading was assumed short | Clipped at the column or screen edge |
 | Canvas text centred without `maxWidth` or a clamp | `ChargingDetails` limitation label on a short first segment (Q16f) | Centring over the segment matches the mockup | A long label on a segment near the canvas edge runs off the screen |
 
 The main gap is process rather than code:

@@ -1132,6 +1132,35 @@ test('reports text intersecting a voltage badge', async () => {
     }
 });
 
+test('measures letter-spaced text with its spacing, so its last letters reach an image', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        // Like the factory-mode watermark: without the 0.3em spacing the ink would end near x 170, before the image at 260.
+        await page.setContent(`
+            <style>
+                div, img { position: absolute; top: 20px; }
+                div { left: 10px; width: 580px; font: bold 40px sans-serif; letter-spacing: 0.3em; }
+                img { left: 260px; width: 100px; height: 60px; }
+            </style>
+            <div id="spaced">FACTORY</div>
+            <img id="plug" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='60'%3E%3Crect width='100' height='60' fill='%23000000'/%3E%3C/svg%3E">
+        `);
+        await page.waitForFunction(() => document.querySelector('img').complete);
+
+        const report = await page.evaluate(measureLayout);
+        const text = report.elements.find(({ locator }) => locator === '#spaced');
+        const intersection = report.findings.find(({ type }) => type === 'text-icon-intersection');
+
+        assert.ok(text.inkBounds.right > 260, `ink ends at ${text.inkBounds.right}`);
+        assert.ok(intersection);
+        assert.deepEqual(intersection.elementIds, [text.id, report.elements.find(({ locator }) => locator === '#plug').id]);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('ignores an opaque badge touching only a single-line glyph side bearing', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

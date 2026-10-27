@@ -65,6 +65,8 @@ const TARIFFS_TOPIC = 'kempower/config/tariffs';
 const TARIFF_COST_CONTROLLER_TOPIC = 'kempower/config/TariffCostCtrlr';
 const CHARGER_SERIAL_TOPIC = 'kempower/config/external_serialnumber';
 const ONLINE_STATUS_TOPIC = 'kempower/onlinestatus/0';
+const CHARGER_STATUS_TOPIC = 'kempower/chargerstatus';
+const SYSTEM_STATE_TOPIC = 'kempower/system_state';
 // ncm sessionHistory.ts publishes up to 20 entries per satellite on connector 0, slot n = 0 to 19.
 export const SESSION_HISTORY_SLOTS = 20;
 // Retained topics system-information.service.ts reads with wildcards: rows from any other station on the broker would show.
@@ -525,6 +527,33 @@ function createAuthorizationEventPublication(state, scenario) {
     });
 }
 
+// What sessmgr publishes during the power-on self test: system_state from the PMC, and the charger status that
+// chargerstatus.ts derives from connectors with hwInitializing and the POWER_ON_SELF_TEST failure reason.
+function createInitializingPublications({ step, steps }) {
+    const timestamp = new Date().toISOString();
+    return [
+        {
+            topic: SYSTEM_STATE_TOPIC,
+            message: JSON.stringify({ state: 'POWER_ON_SELF_TEST', ts: timestamp, findings: [], progress: { step, steps } }),
+            retain: false,
+            phase: 'initializing',
+        },
+        {
+            topic: CHARGER_STATUS_TOPIC,
+            message: JSON.stringify({
+                available: false,
+                unavailableReason: ['POWER_ON_SELF_TEST'],
+                isInitializing: true,
+                connectorsUnavailableReasons: ['POWER_ON_SELF_TEST'],
+                timestamp,
+                factoryMode: false,
+            }),
+            retain: false,
+            phase: 'initializing',
+        },
+    ];
+}
+
 function configureSwitchedState(state, scenario) {
     const { session: switchedFields } = scenario.switchTo;
     if (!switchedFields || Object.keys(switchedFields).length === 0) {
@@ -751,6 +780,10 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         systemStructure = fixture.systemStructure;
     }
     states = states.map((state) => applySessionFields(state, scenario));
+    if (scenario.factoryMode) {
+        // Sessmgr lib/factoryMode.ts is charger wide, so every connector status carries it.
+        states = states.map((state) => ({ ...state, session: { ...state.session, factoryMode: true } }));
+    }
 
     const displayController = states[0]?.settings?.DisplayCtrlr;
     if (!displayController) {
@@ -842,6 +875,11 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
 
     if (scenario.systemInformation) {
         publications.push(...(await createSystemInformationPublications(scenario.systemInformation, states)));
+    }
+
+    if (scenario.initializing) {
+        // Not retained: the broker keeps the retained charger status and system state of the last running stack.
+        publications.push(...createInitializingPublications(scenario.initializing));
     }
 
     if (scenario.sessionHistory) {

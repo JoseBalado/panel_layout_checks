@@ -218,6 +218,83 @@ test('disables the only connector of single maintenance so the station overlay i
     );
 });
 
+test('sets factory mode on the connector status of single ready and changes nothing else', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-factory-mode');
+    const { factoryMode: _factoryMode, ...withoutFactoryMode } = scenario;
+    const states = async (candidate) =>
+        (await createScenarioPublications({ language: 'en', repositoryRoot, scenario: candidate }))
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message }) => JSON.parse(message));
+
+    const [state] = await states(scenario);
+    const [unchangedState] = await states(withoutFactoryMode);
+
+    assert.equal(scenario.baseState, 'single-ready');
+    assert.equal(unchangedState.session.factoryMode, false);
+    assert.equal(state.session.factoryMode, true);
+    assert.equal(state.session.session.factoryMode, undefined);
+    assert.deepEqual({ ...state, session: { ...state.session, factoryMode: false } }, unchangedState);
+});
+
+test('stops the equipment of single maintenance on a trolley so the power-switch-off alert replaces the station overlay', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-power-switch-off');
+    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+
+    const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+    const [{ session }] = publications
+        .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+        .map(({ message }) => JSON.parse(message));
+
+    assert.equal(scenario.baseState, 'single-maintenance');
+    // app.component.html shows app-main-switch-alert only on a TROLLEY system.
+    assert.equal(structure.type, 'TROLLEY');
+    assert.deepEqual(
+        {
+            available: session.available,
+            disabled: session.disabled,
+            disabledReason: session.disabledReason,
+            unavailableReason: session.unavailableReason,
+        },
+        { available: false, disabled: true, disabledReason: 'EQUIPMENT_STOP', unavailableReason: ['DISABLED'] }
+    );
+});
+
+test('publishes the power-on self test charger status and progress not retained, only for the initializing scenario', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const initializingTopics = new Set(['kempower/chargerstatus', 'kempower/system_state']);
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const initializing = publications.filter(({ phase }) => phase === 'initializing');
+        assert.equal(publications.some(({ topic }) => initializingTopics.has(topic)), Boolean(scenario.initializing), scenario.name);
+        if (!scenario.initializing) {
+            continue;
+        }
+
+        const messages = Object.fromEntries(initializing.map(({ topic, message }) => [topic, JSON.parse(message)]));
+        assert.equal(scenario.name, 'single-initializing');
+        assert.deepEqual(new Set(initializing.map(({ topic }) => topic)), initializingTopics);
+        assert.ok(initializing.every(({ retain }) => retain === false));
+        assert.equal(messages['kempower/system_state'].state, 'POWER_ON_SELF_TEST');
+        assert.deepEqual(messages['kempower/system_state'].progress, scenario.initializing);
+        assert.deepEqual(
+            {
+                available: messages['kempower/chargerstatus'].available,
+                isInitializing: messages['kempower/chargerstatus'].isInitializing,
+                unavailableReason: messages['kempower/chargerstatus'].unavailableReason,
+                connectorsUnavailableReasons: messages['kempower/chargerstatus'].connectorsUnavailableReasons,
+            },
+            {
+                available: false,
+                isInitializing: true,
+                unavailableReason: ['POWER_ON_SELF_TEST'],
+                connectorsUnavailableReasons: ['POWER_ON_SELF_TEST'],
+            }
+        );
+    }
+});
+
 for (const [name, disabledConnectorId] of [
     ['triple-unavailable-ac', 3],
     ['triple-unavailable-ccs', 2],

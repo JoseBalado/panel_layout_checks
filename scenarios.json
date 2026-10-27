@@ -1617,6 +1617,58 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-factory-mode",
+            "baseState": "single-ready",
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "expectedSelector": ".factoryMode-container",
+            "expectedTranslations": [{ "selector": ".factoryMode-container .factoryMode", "key": "states.factory_mode" }],
+            "expectedVisibleText": ["EXIT FACTORY MODE"],
+            "factoryMode": true,
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "single-power-switch-off",
+            "baseState": "single-maintenance",
+            "authorizationMethods": [],
+            "chargerSerialNumber": "ABC123",
+            "connectorName": "2",
+            "disabledReason": "EQUIPMENT_STOP",
+            "expectedSelector": "app-main-switch-alert",
+            "expectedTranslations": [
+                { "selector": "app-main-switch-alert header", "key": "main_switch_alerts.power_switch_off.heading" },
+                { "selector": "app-main-switch-alert .center", "key": "main_switch_alerts.power_switch_off.info_text" }
+            ],
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "single-initializing",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "initializing": { "step": 2, "steps": 3 },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
             "name": "popup-info",
             "baseState": "single-ready",
             "popup": { "action": "INFO", "selector": "app-info-box.open" },

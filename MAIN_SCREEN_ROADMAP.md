@@ -16,11 +16,11 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q23b (2026-10-26): 5 error scenarios; `text-covered` also reports opaque decorative images; full rerun of 1818 captures of 93 scenarios, 1081 findings (see "Error scenarios (Q23b, 2026-10-26)") |
-| Next step | Q24, the first row of the work queue |
-| Findings | Grouped through Q23b: D1 to D41 and M1 to M30 in FINDINGS_INVENTORY.md |
+| Last completed step | Q24 (2026-10-27): factory mode and the power-switch-off alert in 25 languages, the initializing screen in `en` through `window.ng`; detector measures letter spacing in the ink box; 96 scenarios, 1869 captures, 1108 findings (see "Station states (Q24, 2026-10-27)") |
+| Next step | Q25, the first row of the work queue |
+| Findings | Grouped through Q24: D1 to D43 and M1 to M32 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
-| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore` |
+| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker still holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; Q25 must not clear it |
 
 ## Work queue
 
@@ -37,8 +37,7 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q24 | Factory mode and the power-switch-off alert in 25 languages; the initializing screen with POST progress in `en` through `window.ng` | Findings reviewed and classified | Pending |
-| Q25 | Station-maintenance boot grace in `en` through `window.ng`, with the longest reason string (the heading is covered by `single-maintenance`, the codes are not translated) | Reason line measured; findings classified | Pending |
+| Q25 | Station-maintenance boot grace in `en` through `window.ng`, with the longest reason string (the heading is covered by `single-maintenance`, the codes are not translated); reuse the Q24 `initializing` mechanism (publish an unavailable charger status, not retained, then set `showMaintenance` and `initReason$`) | Reason line measured; findings classified | Pending |
 | Q26 | Cost display on the charging and ended pages in `en` (`ShowChargingCostInPanel`, `totalCostCents`, `paymentDetails`); the Eichrecht line (`MH` product code) in 25 languages | Findings reviewed and classified | Pending |
 | Q26b | EMV declined on the single full stack (evsim alarm `EMV_DECLINE_CARD`), compared with `single-auth-emv-declined` in `en` | Differences explained; config restored | Pending |
 | Q27 | Dual and triple choose-side screen in 25 languages: publish `kempower/<sat>/0/panel/request/choose_side/show` after language selection, with no focused connector | Findings reviewed and classified | Pending |
@@ -48,10 +47,11 @@ Rules for every step:
 | Q31 | Triple payload check without a stack: compare every field of the `triple-*` publications with the sessmgr publishers and the `single`/`dual` stack results | Table of fields, source location, and match; mismatches fixed and rerun | Pending |
 | Q32 | Simple notifications: experiment with setting `authSimpleNotice` through `ng.getComponent` in dev mode; if it renders, capture `AuthorizationReadingCard` and `AuthorizationNotEnabled` in 25 languages | Experiment result recorded; captures reviewed if it works | Pending |
 | Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q23b) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q24) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
+| Q24b | Detector check for text drawn in its background's color (the white-on-white power-switch-off heading, M31, has no finding); thresholds must keep the near-white `Not visible` findings from multiplying | M31 reported; no new finding elsewhere without a visual check | Optional, not scheduled (2026-10-27) |
 
 ### Language scope per step (user, 2026-10-23)
 

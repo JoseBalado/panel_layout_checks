@@ -191,7 +191,37 @@ function validateConfiguration(configuration) {
         }
         validateSessionFields(scenario);
         validateTimedState(scenario);
+        validateStationState(scenario);
         scenarioNames.add(scenario.name);
+    }
+}
+
+// The Q24 fields: station-wide states drawn over the whole screen, and the translated texts a capture must show.
+function validateStationState(scenario) {
+    const { name } = scenario;
+    if (scenario.factoryMode !== undefined && scenario.factoryMode !== true) {
+        throw new Error(`${name}: factoryMode must be true, or left out`);
+    }
+    if (scenario.initializing !== undefined) {
+        const { step, steps } = scenario.initializing ?? {};
+        if (!Number.isInteger(step) || !Number.isInteger(steps) || steps <= 0 || step < 0 || step > steps) {
+            throw new Error(`${name}: initializing needs the POST progress as integers 0 <= step <= steps, steps > 0`);
+        }
+        // Panel-ui keeps its own screens under the initializing screen; screenshot.js sets it on a static capture only.
+        if (scenario.baseState !== 'single-ready' || scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.reservations) {
+            throw new Error(`${name}: initializing is captured over single-ready, without popup, switchTo, authorizationEvent, or reservations`);
+        }
+    }
+    if (
+        scenario.expectedTranslations !== undefined &&
+        (!Array.isArray(scenario.expectedTranslations) ||
+            scenario.expectedTranslations.length === 0 ||
+            scenario.expectedTranslations.some(({ selector, key } = {}) => typeof selector !== 'string' || typeof key !== 'string'))
+    ) {
+        throw new Error(`${name}: expectedTranslations must be a non-empty array of { selector, key }`);
+    }
+    if (scenario.expectedTranslations && (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing)) {
+        throw new Error(`${name}: expectedTranslations are verified on a static capture only`);
     }
 }
 

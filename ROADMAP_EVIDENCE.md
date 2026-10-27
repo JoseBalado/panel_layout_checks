@@ -2189,6 +2189,48 @@ Classification of the 202 new-scenario findings:
 | D40 3-line heading 16 px below its box, no contact | `triple-check-connection-chademo` | `se` | 1 | Real, cosmetic |
 | D41 `C` tab line box above the screen; toolbar over the tab corner | `triple-locking-failed-ac` | All 25 | 50 | Not visible |
 
+### Station states (Q24, 2026-10-27)
+
+Factory mode, the power-switch-off alert, and the initializing screen with POST progress, from panel-ui at `c848354ac` (`app.component.html` lines 240 to 311, `app.component.ts` lines 616 and 668 to 825). No local stack was running; the broker still held the last stack's retained `kempower/chargerstatus` (`available: true`), which is what puts every capture on panel-ui's "all good" branch.
+
+| Scenario | Base and fields | What sessmgr publishes on a charger | Languages | Why |
+| --- | --- | --- | --- | --- |
+| `single-factory-mode` | `single-ready` plus `factoryMode: true`, which sets `factoryMode` on the connector status (the fixtures record `false` there) | `lib/factoryMode.ts`: the file `.rd_mode_enabled` makes `factoryMode` true on every connector status (`ccsSession.ts` line 2553, `acSession.ts`, `chademoSession.ts`) and on `kempower/chargerstatus`. Panel-ui shows the watermark for either; the connector flag is enough | 25 | `states.factory_mode` is translated in all 25, `es` 24 characters against 12 in `en`, in 80 px uppercase with `0.3em` spacing |
+| `single-power-switch-off` | `single-maintenance` with `disabledReason: EQUIPMENT_STOP`; the fixture's system is `TROLLEY` | `hwMonitor.ts` line 215: `requestDisable('EQUIPMENT_STOP')`, so the connector is `disabled` with that reason and unavailable `DISABLED` | 25 | Heading and text translated in all 25; longest heading `bg` 42 characters, text `hr` 63 |
+| `single-initializing` | `single-ready` plus `initializing: { step: 2, steps: 3 }` | `connectorstatus.ts` line 109: `system_state` `POWER_ON_SELF_TEST` makes every connector `hwInitializing` with the failure reason `POWER_ON_SELF_TEST`; `chargerstatus.ts` then publishes `available: false`, `isInitializing: true`, `unavailableReason` and `connectorsUnavailableReasons` `[POWER_ON_SELF_TEST]`, so panel-ui's `initReason` is exactly `POWER_ON_SELF_TEST` and the progress bar shows | `en` | No translated text: logo, `67 %`, raw `POWER_ON_SELF_TEST`; the white overlay covers the whole screen. Checked: the other 24 languages captured without `--analyze` are pixel-identical to `en` |
+
+Mechanisms added:
+
+| Field | Effect | Why |
+| --- | --- | --- |
+| `factoryMode` | Sets `factoryMode: true` on every connector status, after the `session` field merge | The flag is on the connector status, not in the sessmgr session that `session` merges into |
+| `initializing` | After language selection, publishes `system_state` with `progress` and the POST charger status, both not retained; waits until panel-ui has the status and the percentage; then sets `showInitializing` and `initReason$` through `window.ng` and verifies logo, percentage, and reason before and after the capture | Panel-ui returns before its initializing branch in screenshot mode (`app.component.ts` line 783). The unavailable status moves it off the "all good" branch, which would otherwise reset both fields when the 35 s boot grace ends. Not retained, so the broker keeps the last stack's retained topics |
+| `expectedTranslations` | `{ selector, key }` pairs: before a static capture, waits until a visible element of each selector shows the key's text in the capture language (English fallback as panel-ui) | The watermark and the alert have no other check that the capture language is shown |
+| `expectedSelector` on a `single-ready` variant | `waitForScenario` waits for it instead of the logo screen | No existing `single-ready` variant sets one |
+
+#### Detector change: letter spacing in the ink box (2026-10-27)
+
+The first factory-mode capture in `en` had no finding, although the watermark's `E` lies on the plug image. `textInkBounds` in `layout.js` measured the text on a canvas without `context.letterSpacing`, so the `0.3em` spacing was missing: the ink box ended at x 678, the rendered text at about x 945. The two other canvas measurements in `layout.js` already set it. Panel-ui uses letter spacing in 2 places: the watermark (`0.3em`) and the ready screens' power number `.max-power` (`-3px`, where the fix narrows the ink box by a few pixels). No existing finding involves the power number, so the change can only add findings for the watermark; rerunning `single-ready`, `dual-ready`, and `triple-ready` in 25 languages left their findings files unchanged. New layout test: a letter-spaced line whose last letters reach an image.
+
+Results, 51 captures:
+
+| Scenario | Findings | Result |
+| --- | --- | --- |
+| `single-factory-mode` | 27 in 20 languages | The watermark is centered over the live ready screen, 80 px red at opacity 0.8, with the untranslated `EXIT FACTORY MODE` button top left (fits). In `no`, `nl`, and `da` the one long word is wider than the screen and loses letters at both edges (`nl` shows `RIEKSINSTELLING`); `bg` wraps, and its second line `ПРОИЗВОДИТЕЛЯ` is still cut at both edges. A wrapped watermark (`es`, `ca`, `bg`, `sk`, `it`, `lt`, ...) is left-aligned from x 0, not centered. The watermark crosses the plug image in 20 languages; `ru`, `pl`, `lv`, `sl`, `cs` wrap into lines short enough to miss it |
+| `single-power-switch-off` | 0 | Full-screen white alert with the switch image (its `OFF` and `ON` labels are part of the image) and the text, one line in every language. **The heading is not visible in any language** (M31), and the right soft button `»` is drawn over the alert (M32). The detector cannot see either: it has no contrast check, and the button is an image without text |
+| `single-initializing` | 0 | Kempower logo, an 800 px progress bar at `67 %`, raw `POWER_ON_SELF_TEST` bottom right; nothing of the screen below shows |
+
+Power-switch-off heading, measured in the browser: computed color `rgb(255, 255, 255)` on the white `section.notification-light`. Two rules match it with the same specificity (0,4,1): `main-switch-alert.component.scss` `.lightMode header.lightMode { color: black }` and `notification-frame.component.scss` `.frame .content ::ng-deep header { color: #fff }`. Angular injects a component's styles when it first renders, the frame after its parent alert, so the frame's white wins. `app-main-switch-alert` is the only user of `app-notification-frame`, so this holds on every charger. The heading box is in place (y 129 to 171) and would fit on one line in every language (`bg` 775 of 874 px). The frame's white header predates the monorepo move; `1c83384e4` (2024-09-23, SOF-2721) made the frame background opaque white instead of 95 % white.
+
+Soft button over the alert: `app.component.scss` line 164 styles `main-switch-alert` (`z-index: 99999`, white, full screen), which matches no element; the element is `app-main-switch-alert`, whose z-index stays `auto`. The alert is drawn only by its frame's host (`z-index: 9999`), below `app-soft-buttons` (`z-index: 10000`). The button is visible and touchable during the alert; the frame stops touches only on itself.
+
+Classification of the 27 findings:
+
+| Group | Scenario | Languages | Count | Verdict |
+| --- | --- | --- | --- | --- |
+| D42 watermark wider than the screen, letters cut at both edges (`text-clipping`, `text-overflow`) | `single-factory-mode` | `no` `nl` `da` (one word), `bg` (second line) | 7 | Real, truncated or clipped |
+| D43 watermark across the plug image (`text-icon-intersection`) | `single-factory-mode` | 20: all but `ru` `pl` `lv` `sl` `cs` | 20 | Real, cosmetic: the watermark is drawn over the live screen by design; 19 visible contacts. `sk` touches only the image's transparent margin (max alpha 16/255): not visible |
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
