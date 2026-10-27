@@ -103,6 +103,7 @@ const DC_ONLY_SESSION_FIELDS = [
 ];
 const AC_PHASE_VOLTAGE = 230;
 export const SLAC_NOTICES = ['retry', 'retrying'];
+export const COMM_NOT_READY_REASONS = ['PILOT', 'PILOT_INIT'];
 // Sessmgr authorization-events.ts payloads; the panel shows each event as a notice on the authorize-to-stop popup.
 export const AUTHORIZATION_EVENTS = ['WrongAuthorizationToken', 'AuthorizationRefreshed', 'AuthorizedAndStopping'];
 // Sessmgr authorization.ts AUTHORIZATION_VALID_GRACE_PERIOD_MS: a refreshed authorization is valid for 10 s.
@@ -336,23 +337,24 @@ function configureReadyState(state, scenario, language) {
     session.maxPowerkWPresent = connector.maxPowerKw;
     session.maxPowerKwWithoutDynamicLimit = connector.maxPowerKw;
 
+    // Mirrors sessmgr connectorstatus.ts: unavailableReason lists DISABLED, COMM_NOT_READY, and HW_FAILURE in this order.
+    const unavailableReason = [];
     if (connector.disabledReason) {
-        // Mirrors sessmgr connectorstatus availability for a disabled connector without hardware faults.
-        Object.assign(session, {
-            available: false,
-            disabled: true,
-            disabledReason: connector.disabledReason,
-            unavailableReason: ['DISABLED'],
-        });
+        Object.assign(session, { disabled: true, disabledReason: connector.disabledReason });
+        unavailableReason.push('DISABLED');
+    }
+    if (connector.commNotReadyReasons) {
+        // ccsSession.ts: PILOT when the pilot does not work, PILOT_INIT while the satellite test starts.
+        Object.assign(session, { commNotReady: true, commNotReadyReasons: connector.commNotReadyReasons });
+        unavailableReason.push('COMM_NOT_READY');
     }
     if (connector.hwFailureReasons) {
-        // Mirrors sessmgr connectorstatus for a PARTIALLY_OK system state with a BROKEN finding on this connector.
-        Object.assign(session, {
-            available: false,
-            hwFailure: true,
-            hwFailureReasons: connector.hwFailureReasons,
-            unavailableReason: ['HW_FAILURE'],
-        });
+        // The system state followed by the problems of the connector's findings, for example PARTIALLY_OK with a BROKEN finding.
+        Object.assign(session, { hwFailure: true, hwFailureReasons: connector.hwFailureReasons });
+        unavailableReason.push('HW_FAILURE');
+    }
+    if (unavailableReason.length > 0) {
+        Object.assign(session, { available: false, unavailableReason });
     }
 
     return configuredState;
@@ -552,6 +554,53 @@ function createInitializingPublications({ step, steps }) {
             phase: 'initializing',
         },
     ];
+}
+
+const MAINTENANCE_IGNORED_REASONS = ['WAITING_AUTH', 'SLAC_RETRY', 'BUDGET_RESUME_BEB', 'RESERVED', 'FLEX_COOLING_PHASE'];
+
+// The charger status sessmgr chargerstatus.ts derives from unavailable connectors that are not initializing.
+function createBootGraceMaintenancePublication(states) {
+    const sessions = states.map(({ session }) => session);
+    if (sessions.some(({ available }) => available !== false)) {
+        throw new Error('bootGraceMaintenance needs every connector unavailable, as the charger status is then unavailable');
+    }
+    const chargerStatus = {
+        available: false,
+        unavailableReason: ['CONNECTORS_UNAVAILABLE'],
+        isInitializing: false,
+        connectorsUnavailableReasons: [...new Set(sessions.flatMap(({ unavailableReason }) => unavailableReason ?? []))],
+        timestamp: new Date().toISOString(),
+        factoryMode: false,
+    };
+    return {
+        topic: CHARGER_STATUS_TOPIC,
+        message: JSON.stringify(chargerStatus),
+        retain: false,
+        phase: 'bootGraceMaintenance',
+        ...bootGraceMaintenanceReasons(chargerStatus, sessions),
+    };
+}
+
+// app.component.ts: initReason from the boot-grace branch, and the overlay's maintenanceReason, which adds the connector
+// codes when every connector is disabled.
+export function bootGraceMaintenanceReasons(chargerStatus, sessions) {
+    const isMaintenanceReason = (reason) => reason && !MAINTENANCE_IGNORED_REASONS.includes(reason);
+    const splitReasons = (reasons) => (reasons ?? '').split(',').map((reason) => reason.trim());
+    const initReason =
+        [...new Set([...(chargerStatus.unavailableReason ?? []), ...(chargerStatus.connectorsUnavailableReasons ?? [])])].join(',') ||
+        'UNKNOWN';
+    const connectorsDisabled = sessions.every(
+        ({ disabled, disabledReason }) => disabled && disabledReason && splitReasons(disabledReason).some(isMaintenanceReason)
+    );
+    const connectorReasons = connectorsDisabled
+        ? sessions.flatMap(({ commNotReadyReasons, hwFailureReasons, disabledReason }) => [
+              ...(commNotReadyReasons ?? []),
+              ...(hwFailureReasons ?? []),
+              ...splitReasons(disabledReason),
+          ])
+        : [];
+    const maintenanceReason = [...new Set([...splitReasons(initReason), ...connectorReasons])].filter(isMaintenanceReason).join(' ');
+    return { initReason, maintenanceReason };
 }
 
 function configureSwitchedState(state, scenario) {
@@ -880,6 +929,9 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     if (scenario.initializing) {
         // Not retained: the broker keeps the retained charger status and system state of the last running stack.
         publications.push(...createInitializingPublications(scenario.initializing));
+    }
+    if (scenario.bootGraceMaintenance) {
+        publications.push(createBootGraceMaintenancePublication(states));
     }
 
     if (scenario.sessionHistory) {

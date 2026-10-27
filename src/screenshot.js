@@ -67,6 +67,7 @@ const historyPublications = publications.filter(({ phase }) => phase === 'histor
 const sessionHistoryPublications = publications.filter(({ phase }) => phase === 'sessionHistory');
 const authorizationEventPublications = publications.filter(({ phase }) => phase === 'authorizationEvent');
 const initializingPublications = publications.filter(({ phase }) => phase === 'initializing');
+const bootGraceMaintenancePublications = publications.filter(({ phase }) => phase === 'bootGraceMaintenance');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -363,16 +364,10 @@ async function verifyTranslations(page) {
     console.log(`Translations verified: ${expected.map(({ text }) => JSON.stringify(normalize(text))).join(', ')}`);
 }
 
-// Panel-ui returns before its initializing branch in screenshot mode (app.component.ts), so this publishes the POST charger
-// status, which moves panel-ui off its "all good" branch, and then makes that branch's assignments through window.ng.
-async function captureInitializing(page) {
-    const { step, steps } = scenario.initializing;
-    const percentage = (step / steps) * 100;
-    const progressText = `${Math.round(percentage)} %`;
-    const initReason = 'POWER_ON_SELF_TEST';
+// The app subscribed first, so its readiness branch has run before this subscriber sees the status.
+async function recordChargerState(page) {
     const subscribed = await page.evaluate(() => {
         const app = window.ng?.getComponent?.(document.querySelector('app-root'));
-        // The app subscribed first, so its readiness branch has run before this subscriber sees the status.
         app?.chargerStateService.state$.subscribe((state) => {
             window.panelLayoutCheckChargerState = state;
         });
@@ -381,6 +376,16 @@ async function captureInitializing(page) {
     if (!subscribed) {
         throw new Error('the app component is not reachable; panel-ui must be the development build (window.ng)');
     }
+}
+
+// Panel-ui returns before its initializing branch in screenshot mode (app.component.ts), so this publishes the POST charger
+// status, which moves panel-ui off its "all good" branch, and then makes that branch's assignments through window.ng.
+async function captureInitializing(page) {
+    const { step, steps } = scenario.initializing;
+    const percentage = (step / steps) * 100;
+    const progressText = `${Math.round(percentage)} %`;
+    const initReason = 'POWER_ON_SELF_TEST';
+    await recordChargerState(page);
     for (const publication of initializingPublications) {
         publishMessage({ ...configuration.mqtt, ...publication });
     }
@@ -418,6 +423,45 @@ async function captureInitializing(page) {
         throw new Error('the initializing screen changed during the capture');
     }
     console.log(`Initializing screen verified: progress ${JSON.stringify(progressText)}, reason ${initReason}`);
+    return result;
+}
+
+// Panel-ui returns before its maintenance branch in screenshot mode as well. The unavailable charger status moves it off the
+// "all good" branch; window.ng then sets showMaintenance and initReason, from which panel-ui builds the reason line itself.
+async function captureBootGraceMaintenance(page) {
+    const publication = bootGraceMaintenancePublications[0];
+    const { initReason, maintenanceReason } = publication;
+    await recordChargerState(page);
+    publishMessage({ ...configuration.mqtt, ...publication });
+    await page.waitForFunction(
+        (expected) => JSON.stringify(window.panelLayoutCheckChargerState?.connectorsUnavailableReasons) === expected,
+        { timeout: 5_000 },
+        JSON.stringify(JSON.parse(publication.message).connectorsUnavailableReasons)
+    );
+    await page.evaluate((reason) => {
+        const app = window.ng.getComponent(document.querySelector('app-root'));
+        app.showMaintenance = true;
+        app.initReason$.next(reason);
+        window.ng.applyChanges(app);
+    }, initReason);
+    const isShown = () =>
+        page.evaluate(
+            (reason) =>
+                Boolean(document.querySelector('.maintenance .maintenance-wrench')) &&
+                document.querySelector('.maintenance .reason-text')?.textContent.trim() === reason &&
+                !document.querySelector('.initReason'),
+            maintenanceReason
+        );
+    if (!(await isShown())) {
+        const rendered = await page.evaluate(() => document.querySelector('.maintenance .reason-text')?.textContent.trim());
+        throw new Error(`the maintenance reason ${JSON.stringify(maintenanceReason)} did not render; rendered ${JSON.stringify(rendered)}`);
+    }
+    await waitForImagesToSettle(page);
+    const result = await capture(page);
+    if (!(await isShown())) {
+        throw new Error('the boot-grace maintenance screen changed during the capture');
+    }
+    console.log(`Boot-grace maintenance verified: initReason ${initReason}, reason line ${JSON.stringify(maintenanceReason)}`);
     return result;
 }
 
@@ -911,6 +955,8 @@ try {
         result = await capturePopup(page);
     } else if (initializingPublications.length > 0) {
         result = await captureInitializing(page);
+    } else if (bootGraceMaintenancePublications.length > 0) {
+        result = await captureBootGraceMaintenance(page);
     } else {
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);

@@ -2,7 +2,14 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
-import { AUTHORIZATION_EVENTS, createScenarioPublications, POWER_LIMITATIONS, SESSION_HISTORY_SLOTS, SLAC_NOTICES } from './scenario.js';
+import {
+    AUTHORIZATION_EVENTS,
+    COMM_NOT_READY_REASONS,
+    createScenarioPublications,
+    POWER_LIMITATIONS,
+    SESSION_HISTORY_SLOTS,
+    SLAC_NOTICES,
+} from './scenario.js';
 
 const DEFAULT_REPOSITORY_ROOT = '/home/jose/development/kempower/charger-node-mono';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -212,6 +219,34 @@ function validateStationState(scenario) {
             throw new Error(`${name}: initializing is captured over single-ready, without popup, switchTo, authorizationEvent, or reservations`);
         }
     }
+    if (scenario.bootGraceMaintenance !== undefined) {
+        // Panel-ui keeps the connector-disabled overlay underneath; screenshot.js adds the boot-grace reasons on a static capture.
+        if (
+            scenario.bootGraceMaintenance !== true ||
+            scenario.baseState !== 'single-maintenance' ||
+            scenario.popup ||
+            scenario.switchTo ||
+            scenario.authorizationEvent ||
+            scenario.reservations ||
+            scenario.initializing
+        ) {
+            throw new Error(
+                `${name}: bootGraceMaintenance must be true, over single-maintenance, without popup, switchTo, authorizationEvent, reservations, or initializing`
+            );
+        }
+    }
+    for (const connector of scenario.connectors ?? [scenario]) {
+        const { commNotReadyReasons } = connector;
+        if (
+            commNotReadyReasons !== undefined &&
+            (!Array.isArray(commNotReadyReasons) ||
+                commNotReadyReasons.length !== 1 ||
+                !COMM_NOT_READY_REASONS.includes(commNotReadyReasons[0]))
+        ) {
+            // ccsSession.ts and acSession.ts publish exactly one of these.
+            throw new Error(`${name}: commNotReadyReasons must be [${COMM_NOT_READY_REASONS.map((reason) => `'${reason}'`).join(' or ')}]`);
+        }
+    }
     if (
         scenario.expectedTranslations !== undefined &&
         (!Array.isArray(scenario.expectedTranslations) ||
@@ -220,7 +255,10 @@ function validateStationState(scenario) {
     ) {
         throw new Error(`${name}: expectedTranslations must be a non-empty array of { selector, key }`);
     }
-    if (scenario.expectedTranslations && (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing)) {
+    if (
+        scenario.expectedTranslations &&
+        (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance)
+    ) {
         throw new Error(`${name}: expectedTranslations are verified on a static capture only`);
     }
 }
@@ -446,7 +484,9 @@ async function main() {
             }
             const phases = {
                 authorizationEvent: ', published after language selection',
+                bootGraceMaintenance: `, published after language selection; then initReason ${publication.initReason} through window.ng`,
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
+                initializing: ', published after language selection',
                 sessionHistory: ', published after the popup opens',
                 switched: ', switched to after language selection',
             };

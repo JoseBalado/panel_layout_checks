@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import {
+    bootGraceMaintenanceReasons,
     chargingHistoryStepAges,
     chargingStateAtAge,
     createScenarioPublications,
@@ -267,7 +268,8 @@ test('publishes the power-on self test charger status and progress not retained,
     for (const scenario of configuration.scenarios) {
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
         const initializing = publications.filter(({ phase }) => phase === 'initializing');
-        assert.equal(publications.some(({ topic }) => initializingTopics.has(topic)), Boolean(scenario.initializing), scenario.name);
+        assert.equal(publications.some(({ topic }) => topic === 'kempower/system_state'), Boolean(scenario.initializing), scenario.name);
+        assert.equal(initializing.length > 0, Boolean(scenario.initializing), scenario.name);
         if (!scenario.initializing) {
             continue;
         }
@@ -293,6 +295,86 @@ test('publishes the power-on self test charger status and progress not retained,
             }
         );
     }
+});
+
+test('publishes the boot-grace charger status not retained, with the reasons sessmgr and panel-ui derive', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const bootGrace = publications.filter(({ phase }) => phase === 'bootGraceMaintenance');
+        assert.equal(bootGrace.length > 0, Boolean(scenario.bootGraceMaintenance), scenario.name);
+        if (!scenario.bootGraceMaintenance) {
+            continue;
+        }
+
+        assert.equal(scenario.name, 'single-maintenance-boot-grace');
+        const [publication] = bootGrace;
+        const status = JSON.parse(publication.message);
+        const session = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message).session;
+        assert.equal(publication.topic, 'kempower/chargerstatus');
+        assert.equal(publication.retain, false);
+        assert.deepEqual(
+            {
+                available: session.available,
+                disabled: session.disabled,
+                disabledReason: session.disabledReason,
+                commNotReady: session.commNotReady,
+                commNotReadyReasons: session.commNotReadyReasons,
+                hwFailure: session.hwFailure,
+                unavailableReason: session.unavailableReason,
+            },
+            {
+                available: false,
+                disabled: true,
+                disabledReason: 'REMOTE,SYSTEMSTATE',
+                commNotReady: true,
+                commNotReadyReasons: ['PILOT_INIT'],
+                hwFailure: true,
+                unavailableReason: ['DISABLED', 'COMM_NOT_READY', 'HW_FAILURE'],
+            }
+        );
+        assert.deepEqual(
+            {
+                available: status.available,
+                isInitializing: status.isInitializing,
+                unavailableReason: status.unavailableReason,
+                connectorsUnavailableReasons: status.connectorsUnavailableReasons,
+            },
+            {
+                available: false,
+                isInitializing: false,
+                unavailableReason: ['CONNECTORS_UNAVAILABLE'],
+                connectorsUnavailableReasons: ['DISABLED', 'COMM_NOT_READY', 'HW_FAILURE'],
+            }
+        );
+        assert.equal(publication.initReason, 'CONNECTORS_UNAVAILABLE,DISABLED,COMM_NOT_READY,HW_FAILURE');
+        assert.equal(
+            publication.maintenanceReason,
+            'CONNECTORS_UNAVAILABLE DISABLED COMM_NOT_READY HW_FAILURE PILOT_INIT PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN REMOTE SYSTEMSTATE'
+        );
+    }
+});
+
+test('builds the maintenance reason line as panel-ui does', () => {
+    const status = { unavailableReason: ['CONNECTORS_UNAVAILABLE'], connectorsUnavailableReasons: ['HW_FAILURE'] };
+    // A connector that is not disabled adds no codes of its own.
+    assert.deepEqual(bootGraceMaintenanceReasons(status, [{ disabled: false, hwFailureReasons: ['BROKEN'] }]), {
+        initReason: 'CONNECTORS_UNAVAILABLE,HW_FAILURE',
+        maintenanceReason: 'CONNECTORS_UNAVAILABLE HW_FAILURE',
+    });
+    // Every connector disabled: their codes follow, once each, without the reasons panel-ui ignores.
+    assert.deepEqual(
+        bootGraceMaintenanceReasons({ ...status, connectorsUnavailableReasons: ['DISABLED'] }, [
+            { disabled: true, disabledReason: 'REMOTE, RESERVED', hwFailureReasons: [] },
+            { disabled: true, disabledReason: 'REMOTE', commNotReadyReasons: ['PILOT'] },
+        ]),
+        { initReason: 'CONNECTORS_UNAVAILABLE,DISABLED', maintenanceReason: 'CONNECTORS_UNAVAILABLE DISABLED REMOTE PILOT' }
+    );
+    // Only ignored disable reasons: the connectors do not count as disabled.
+    assert.equal(
+        bootGraceMaintenanceReasons({}, [{ disabled: true, disabledReason: 'WAITING_AUTH', hwFailureReasons: ['BROKEN'] }]).maintenanceReason,
+        'UNKNOWN'
+    );
 });
 
 for (const [name, disabledConnectorId] of [

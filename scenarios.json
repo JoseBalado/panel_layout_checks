@@ -1669,6 +1669,27 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-maintenance-boot-grace",
+            "baseState": "single-maintenance",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "bootGraceMaintenance": true,
+            "chargerSerialNumber": "ABC123",
+            "commNotReadyReasons": ["PILOT_INIT"],
+            "connectorName": "2",
+            "disabledReason": "REMOTE,SYSTEMSTATE",
+            "expectedSelector": ".maintenance",
+            "expectedVisibleText": ["SYSTEMSTATE"],
+            "hwFailureReasons": ["PARTIALLY_OK", "RUNTIME_PMC_ERROR", "RT_PMC_TEMPERATURE_SENSOR_BROKEN"],
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
             "name": "popup-info",
             "baseState": "single-ready",
             "popup": { "action": "INFO", "selector": "app-info-box.open" },

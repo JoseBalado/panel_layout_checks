@@ -2231,6 +2231,41 @@ Classification of the 27 findings:
 | D42 watermark wider than the screen, letters cut at both edges (`text-clipping`, `text-overflow`) | `single-factory-mode` | `no` `nl` `da` (one word), `bg` (second line) | 7 | Real, truncated or clipped |
 | D43 watermark across the plug image (`text-icon-intersection`) | `single-factory-mode` | 20: all but `ru` `pl` `lv` `sl` `cs` | 20 | Real, cosmetic: the watermark is drawn over the live screen by design; 19 visible contacts. `sk` touches only the image's transparent margin (max alpha 16/255): not visible |
 
+### Boot-grace station maintenance (Q25, 2026-10-27)
+
+Panel-ui at `c848354ac`, `app.component.ts` lines 668 to 717 (reason line) and 727 to 825 (boot grace); sessmgr `chargerstatus.ts`, `connectorstatus.ts` line 197, `disabler.ts` line 276. No local stack was running; the broker kept the last stack's retained `kempower/chargerstatus` (`available: true`).
+
+How the reason line is built:
+
+| Source | Codes | Where |
+| --- | --- | --- |
+| Charger status, 35 s after the panel started, while not available | `unavailableReason` and `connectorsUnavailableReasons` joined with `,` as `initReason`; `NO_CHARGER_STATE` without a status; `,PANEL_NOT_READY` and `,SATELLITE_<id>_NOT_FOUND` when the system structure lacks the satellite; `NO_BUS` without MQTT | `app.component.ts` line 790. With `isInitializing` the initializing screen is shown instead (Q24) |
+| Every connector disabled with a reason panel-ui does not ignore | Each connector's `commNotReadyReasons`, `hwFailureReasons`, and `disabledReason` codes, after the `initReason` codes | Line 701; duplicates removed, `WAITING_AUTH` `SLAC_RETRY` `BUDGET_RESUME_BEB` `RESERVED` `FLEX_COOLING_PHASE` dropped, joined with spaces |
+| Sessmgr connector status | `unavailableReason` in the order `DISABLED`, `MAIN_SWITCH_OFF`, `NOT_REGISTERED`, `COMM_NOT_READY`, `HW_FAILURE`; `NOT_REGISTERED` needs a connector id below 1, `MAIN_SWITCH_OFF` takes panel-ui's main-switch branch instead | `connectorstatus.ts` line 197 |
+| Sessmgr disabler | `requestDisable('SYSTEMSTATE')` whenever the connector is `hwInitializing` or `hwFailure`, so a hardware failure is always also `DISABLED`; `REMOTE` survives a reboot | `disabler.ts` line 276 |
+
+Field evidence: a panto satellite log from 2026-06-18 (`charger_applications/panto/remote_testing_panto/old-logs/logs/satellite/`) shows connector 1/2 `UNAVAILABLE due to HW_FAILURE` at boot, then `DISABLED,HW_FAILURE` after the `SYSTEMSTATE` disable, later `DISABLED,COMM_NOT_READY,HW_FAILURE`, and panel-ui logging `Panel state: MaintenanceMode CONNECTORS_UNAVAILABLE,DISABLED,HW_FAILURE`.
+
+Longest realistic line, chosen from that evidence: one disabled connector with every code sessmgr can publish together, the longest of each kind. A PMC finding's `problem` is free text, so the line has no hard upper bound; the 3 `hwFailureReasons` are the ones of `triple-hw-failure-ccs-long` ("Hardware-failure reason length"). `PANEL_NOT_READY` and `SATELLITE_1_NOT_FOUND` occur only when the satellite has no connector states, which contribute no codes, so `NO_CHARGER_STATE PANEL_NOT_READY SATELLITE_1_NOT_FOUND` (54 characters) is shorter.
+
+| Scenario | Fields | Reason line | Languages | Why |
+| --- | --- | --- | --- | --- |
+| `single-maintenance-boot-grace` | `single-maintenance` with `disabledReason: REMOTE,SYSTEMSTATE`, `commNotReadyReasons: [PILOT_INIT]`, `hwFailureReasons: [PARTIALLY_OK, RUNTIME_PMC_ERROR, RT_PMC_TEMPERATURE_SENSOR_BROKEN]`; connector `unavailableReason` `[DISABLED, COMM_NOT_READY, HW_FAILURE]` | `CONNECTORS_UNAVAILABLE DISABLED COMM_NOT_READY HW_FAILURE PILOT_INIT PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN REMOTE SYSTEMSTATE`, 150 characters | `en` | The codes are not translated, and the translated heading is covered by `single-maintenance`. Checked: the other 24 languages, captured without `--analyze`, are pixel-identical to `en` below y 400; they differ only in the date and the heading (y 14 to 184) |
+
+Mechanisms added:
+
+| Field | Effect | Why |
+| --- | --- | --- |
+| `commNotReadyReasons` | Sets `commNotReady` and the reasons (`PILOT` or `PILOT_INIT`, as `ccsSession.ts` line 1396) | No earlier scenario had a communication fault |
+| Combined connector faults | `disabledReason`, `commNotReadyReasons`, and `hwFailureReasons` now build one `unavailableReason` in sessmgr's order; before, `hwFailureReasons` replaced `['DISABLED']`. No existing scenario sets two of them, so every earlier publication is unchanged | The scenario needs all three |
+| `bootGraceMaintenance` | After language selection, publishes the charger status sessmgr derives (`available: false`, `CONNECTORS_UNAVAILABLE`, the connectors' reasons), not retained; waits until panel-ui has it; then sets `showMaintenance` and `initReason$` through `window.ng`, and verifies the wrench, the absent `.initReason`, and the reason line as `bootGraceMaintenanceReasons()` in `scenario.js` computes it from panel-ui's code, before and after the capture | Panel-ui returns before its maintenance branch in screenshot mode (line 783), as for the initializing screen. Panel-ui builds the reason line itself from `initReason`, so the capture tests its code, not ours |
+
+Result, 1 capture, 0 findings: the line wraps to 2 lines at 16 px (the `.reason-text` font) and stays far below the wrench (y 540 to 584 against the wrench's bottom at 390); about 8 lines would be needed to reach it. Manual finding M33: `.reason-text` has `right: 16px` and no `left` or `max-width`, so a wrapped line takes the full 1008 px from x 0; the ink starts 1 to 2 px from the left screen edge, and the lines are left-aligned, while a one-line reason ends 16 px from the right edge.
+
+Open question for the single full stack (added to Q33): on a real panel, a disabled single connector makes the charger status unavailable, so for 35 s the black index.html logo screen (`#kp-logoScreen`, `z-index: 1000001`) should cover everything, and after that the reason line should be `CONNECTORS_UNAVAILABLE DISABLED REMOTE`. The full-stack comparison of 2026-10-02 instead matched `single-maintenance` with the reason `REMOTE` alone ("Full-stack comparison (2026-10-02)"), which fits only an available charger status. Which one the stack published was not recorded.
+
+Related, for Q31: `triple-hw-failure-ccs-medium` and `-long` ("Hardware-failure reason length") mark the connector `hwFailure` without the `SYSTEMSTATE` disable that `disabler.ts` adds, so on a charger the connector would also be `DISABLED` with `disabledReason: SYSTEMSTATE`. The per-connector maintenance branch shows `disabledReason` codes too, so the real reason line there is longer than captured.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
