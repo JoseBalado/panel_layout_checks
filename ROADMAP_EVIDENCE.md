@@ -2386,6 +2386,43 @@ Manual finding:
 
 Correction to "State sources (step 4, 2026-10-06)": the row "EMV declined" names evsim `EMV_DECLINE_CARD` as the full-stack reproduction; it reproduces the declined start of M36, not the overlay.
 
+### Choose-side screen (Q27, 2026-10-28)
+
+Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Who shows the screen | Sessmgr, when an RFID card is read on connector 0 and the panel state has no `focusedConnectorId`: it publishes `kempower/<sat>/0/panel/request/choose_side/show` with `{ matches, timeoutMs: 10000 }`, then `choose_side/hide` after a side is chosen or after 10 s | `authorization.ts` `_handleConnector0RfidEvent` and `showChooseSideScreen` |
+| `matches` | One entry per connector; `ALLOWED` for every unauthorized session, so `ALLOWED` for all ready connectors | `getMatchesForToken` |
+| What panel-ui checks | Only the topic: it shows the bar when `panelMode` is not `SINGLE` and no connector is focused; it ignores the payload and never hides the bar on its own | `display.service.ts` `subscribeToMqtt` |
+| What it renders | `div.choose-charging-side`: black, 95 px high, full width, `z-index: 20`, two arrow images and `instructions.choose_the_charging_side` (30 px, 500 px wide). The panel background switches to `single-bg`; the middle customer image and ready text hide | `dual-panel.component.html` and `.scss`, `triple-panel.component.html` and `.scss` |
+| Bar position | Dual `bottom: 0`, between the soft buttons; triple `bottom: 95px`, above them | The two `.scss` files |
+| Does the auth setting change the ready screen | Only the operator playlist's ready image and text, which the scenarios drop | `dual-panel.component.ts` lines 79 to 83 and 219 |
+
+Scenarios: `dual-choose-side` and `triple-choose-side`, each a copy of `dual-ready` or `triple-ready` with `baseState`, `authorizationMethods: ["RFID"]` (a choose-side only follows a card read), `chooseSide: true`, and `expectedTranslations` for the bar text. The new `chooseSide` field (`src/scenario.js`, validated in `src/index.js`) adds the sessmgr request as a `chooseSide` phase publication; `src/screenshot.js` publishes it after language selection on a static capture and waits for the visible bar. One unit test checks topic, retain flag, and payload.
+
+Language scope: all 25. The bar text is new translated text, 13 (`da`, `no`) to 35 (`is`) characters in a 500 px box.
+
+| Scenario | Captures | Findings | Per language |
+| --- | --- | --- | --- |
+| `dual-choose-side` | 25 | 0 | 0 in every language |
+| `triple-choose-side` | 25 | 56 | 2 in every language (D46, D47); plus the `triple-ready` badge contacts: `no` 1, `da` 1, `hr` 2, `nl` 2 (D18) |
+
+| Check | Result |
+| --- | --- |
+| Wrapping | `is` and `sk` wrap to 2 lines (82 px of the 95 px bar), the others stay on 1; checked visually in `is` on both layouts: readable, arrows clear |
+| `triple-ready` findings under the bar | D1 (`3.6 - 22` and `kW` on the Type2 plug) disappears: the bar covers that row. `3.6 - 22` is reported as `text-covered` instead (D46); `20 - 40 kW` is fully covered and skipped by the occlusion rule |
+| Bar text on `plug_type2_middle_smaller.png` | The image lies under the bar's black background; the contact is not visible. The Q5d rule (`isHiddenBetween`) skips only opaque `img` layers between image and text, not an opaque `background-color` box. User decision (2026-10-28): keep it reported, no detector change (D47) |
+| Bar hiding the triple power range | User decision (2026-10-28): reported as it is (D46) |
+
+Manual finding:
+
+| # | Finding | Evidence |
+| --- | --- | --- |
+| M37 | `et` bar text `Valige laadimiskaabel` means "choose the charging cable" | `et.json` `instructions.choose_the_charging_side` |
+
+Totals: 104 scenarios, 1973 captures, 1180 findings (56 new).
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

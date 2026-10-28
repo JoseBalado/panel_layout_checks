@@ -603,6 +603,19 @@ export function bootGraceMaintenanceReasons(chargerStatus, sessions) {
     return { initReason, maintenanceReason };
 }
 
+// What sessmgr authorization.ts publishes for a card read on connector 0 while no connector is focused; an unauthorized
+// session matches every card.
+function createChooseSidePublication(states) {
+    const { satelliteId } = states[0].session;
+    const matches = states.map(({ session }) => ({ kpConnectorId: session.connectorId, matchType: 'ALLOWED' }));
+    return {
+        topic: `kempower/${satelliteId}/0/panel/request/choose_side/show`,
+        message: JSON.stringify({ matches, timeoutMs: 10_000 }),
+        retain: false,
+        phase: 'chooseSide',
+    };
+}
+
 function configureSwitchedState(state, scenario) {
     const { session: switchedFields } = scenario.switchTo;
     if (!switchedFields || Object.keys(switchedFields).length === 0) {
@@ -932,6 +945,9 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     }
     if (scenario.bootGraceMaintenance) {
         publications.push(createBootGraceMaintenancePublication(states));
+    }
+    if (scenario.chooseSide) {
+        publications.push(createChooseSidePublication(states));
     }
 
     if (scenario.sessionHistory) {

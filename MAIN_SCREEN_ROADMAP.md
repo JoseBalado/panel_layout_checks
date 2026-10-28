@@ -16,11 +16,11 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q26b (2026-10-27): `single-auth-emv-declined` `en` matches the single full stack except the demo label (2501 pixels). evsim's `EMV_DECLINE_CARD` (`READ`, `PREAUTH`) sends a declined start, which changes nothing in the session and shows no feedback (M36); the overlay needs a terminal `read_card` `NOT_OK`, published by hand with the new `--trigger-topic`. The stack's OCPP 2.0.1 NCM does not forward EMV requests, so a shell bridge stood in for it. Config restored, EMV disabled again. Still 102 scenarios, 1923 captures, 1124 findings (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
-| Next step | Q27, the first row of the work queue; synthetic, no stack needed |
-| Findings | Grouped through Q26b: D1 to D45 and M1 to M36 in FINDINGS_INVENTORY.md |
+| Last completed step | Q27 (2026-10-28): `dual-choose-side` and `triple-choose-side` in 25 languages; new `chooseSide` field publishes sessmgr's `choose_side/show` after language selection. Dual 0 findings. Triple 56: the bar at `bottom: 95px` hides the power-range row (D46), its text is reported on the plug image hidden under the bar (D47, not visible, kept by user decision), and the `triple-ready` badge contacts (D18). `et` text means "charging cable" (M37). 104 scenarios, 1973 captures, 1180 findings (see "Choose-side screen (Q27, 2026-10-28)") |
+| Next step | Q28, the first row of the work queue; synthetic, no stack needed |
+| Findings | Grouped through Q27: D1 to D47 and M1 to M37 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
-| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. The single stack from Q26b is still running in tmux `session1`; stop it before Q27 if it is not needed |
+| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. No local stack is running |
 
 ## Work queue
 
@@ -37,14 +37,13 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q27 | Dual and triple choose-side screen in 25 languages: publish `kempower/<sat>/0/panel/request/choose_side/show` after language selection, with no focused connector | Findings reviewed and classified | Pending |
 | Q28 | Customer images: placeholder images at the playlist image positions (`cloudUrl` to a local file), no text positions, on the ready, connect-cable, and prompt screens; the screensaver top bar in 25 languages | Findings reviewed and classified | Pending |
 | Q29 | Post-unplug ended page, synthetic: no receipt, receipt, and mobile-QR branches in 25 languages | Findings reviewed and classified; marked synthetic | Pending |
 | Q30 | Mirrored and simultaneous multi-charging, synthetic: dual left charging, dual both charging, triple other and simultaneous combinations in 25 languages | Findings reviewed and classified; marked synthetic, hardware support unconfirmed | Pending |
 | Q31 | Triple payload check without a stack: compare every field of the `triple-*` publications with the sessmgr publishers and the `single`/`dual` stack results. Known from Q25: `triple-hw-failure-ccs-*` lack the `SYSTEMSTATE` disable that `disabler.ts` adds to a hardware failure | Table of fields, source location, and match; mismatches fixed and rerun | Pending |
 | Q32 | Simple notifications: experiment with setting `authSimpleNotice` through `ng.getComponent` in dev mode; if it renders, capture `AuthorizationReadingCard` and `AuthorizationNotEnabled` in 25 languages | Experiment result recorded; captures reviewed if it works | Pending |
 | Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack; with connector 1/2 `REMOTE`-disabled, record `kempower/chargerstatus` and capture the panel after 35 s (Q25 open question: the 2026-10-02 match with the reason `REMOTE` alone fits only an available charger status) | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q26b) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q27) with every finding not yet in it, and check its totals against `findings/*.md` | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |

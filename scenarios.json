@@ -133,6 +133,69 @@
             "productCode": "C501P80DC5BSD4"
         },
         {
+            "name": "dual-choose-side",
+            "baseState": "dual-ready",
+            "chooseSide": true,
+            "authorizationMethods": ["RFID"],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedTranslations": [{ "selector": ".choose-charging-side .choose-side-text", "key": "instructions.choose_the_charging_side" }],
+            "mobileQrCode": false,
+            "plugTypeIcon": true,
+            "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "triple-choose-side",
+            "baseState": "triple-ready",
+            "chooseSide": true,
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": ["RFID"],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedTranslations": [{ "selector": ".choose-charging-side .choose-side-text", "key": "instructions.choose_the_charging_side" }],
+            "mobileQrCode": true,
+            "plugTypeIcon": true,
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
             "name": "single-charging",
             "authorizationMethods": [],
             "connectors": [

@@ -74,6 +74,7 @@ const sessionHistoryPublications = publications.filter(({ phase }) => phase === 
 const authorizationEventPublications = publications.filter(({ phase }) => phase === 'authorizationEvent');
 const initializingPublications = publications.filter(({ phase }) => phase === 'initializing');
 const bootGraceMaintenancePublications = publications.filter(({ phase }) => phase === 'bootGraceMaintenance');
+const chooseSidePublications = publications.filter(({ phase }) => phase === 'chooseSide');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -469,6 +470,14 @@ async function captureBootGraceMaintenance(page) {
     }
     console.log(`Boot-grace maintenance verified: initReason ${initReason}, reason line ${JSON.stringify(maintenanceReason)}`);
     return result;
+}
+
+async function showChooseSide(page) {
+    for (const publication of chooseSidePublications) {
+        publishMessage({ ...configuration.mqtt, ...publication });
+    }
+    await page.waitForSelector('.choose-charging-side:not(.hidden)', { visible: true, timeout: 5_000 });
+    console.log('Choose-side screen shown');
 }
 
 async function waitForImagesToSettle(page) {
@@ -969,6 +978,9 @@ try {
     } else if (bootGraceMaintenancePublications.length > 0) {
         result = await captureBootGraceMaintenance(page);
     } else {
+        if (chooseSidePublications.length > 0) {
+            await showChooseSide(page);
+        }
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);
         if (scenario.reservations && !captureOnly) {

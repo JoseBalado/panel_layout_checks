@@ -235,6 +235,23 @@ function validateStationState(scenario) {
             );
         }
     }
+    if (scenario.chooseSide !== undefined) {
+        // display.service.ts shows choose-side only on a dual or triple panel with no focused connector.
+        if (
+            scenario.chooseSide !== true ||
+            !['dual-ready', 'triple-ready'].includes(scenario.baseState) ||
+            scenario.popup ||
+            scenario.switchTo ||
+            scenario.authorizationEvent ||
+            scenario.reservations ||
+            scenario.initializing ||
+            scenario.bootGraceMaintenance
+        ) {
+            throw new Error(
+                `${name}: chooseSide must be true, over dual-ready or triple-ready, without popup, switchTo, authorizationEvent, reservations, initializing, or bootGraceMaintenance`
+            );
+        }
+    }
     for (const connector of scenario.connectors ?? [scenario]) {
         const { commNotReadyReasons } = connector;
         if (
@@ -485,6 +502,7 @@ async function main() {
             const phases = {
                 authorizationEvent: ', published after language selection',
                 bootGraceMaintenance: `, published after language selection; then initReason ${publication.initReason} through window.ng`,
+                chooseSide: ', published after language selection',
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
                 initializing: ', published after language selection',
                 sessionHistory: ', published after the popup opens',

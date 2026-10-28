@@ -355,6 +355,26 @@ test('publishes the boot-grace charger status not retained, with the reasons ses
     }
 });
 
+test('publishes the choose-side request not retained, with every unauthorized connector allowed', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const chooseSide = publications.filter(({ phase }) => phase === 'chooseSide');
+        assert.equal(chooseSide.length, scenario.chooseSide ? 1 : 0, scenario.name);
+        if (!scenario.chooseSide) {
+            continue;
+        }
+
+        const [publication] = chooseSide;
+        assert.equal(publication.topic, 'kempower/1/0/panel/request/choose_side/show');
+        assert.equal(publication.retain, false);
+        assert.deepEqual(JSON.parse(publication.message), {
+            matches: scenario.connectors.map(({ connectorId }) => ({ kpConnectorId: connectorId, matchType: 'ALLOWED' })),
+            timeoutMs: 10_000,
+        });
+    }
+});
+
 test('builds the maintenance reason line as panel-ui does', () => {
     const status = { unavailableReason: ['CONNECTORS_UNAVAILABLE'], connectorsUnavailableReasons: ['HW_FAILURE'] };
     // A connector that is not disabled adds no codes of its own.
