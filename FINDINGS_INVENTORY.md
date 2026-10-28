@@ -1,6 +1,6 @@
 # Findings inventory
 
-Classified detector findings (D rows), manual findings (M rows), translation gaps, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
+Classified detector findings (D rows), manual findings (M rows), translation and wording findings, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
 ## Summary (Q13, 2026-10-16, updated through Q27)
 
@@ -116,12 +116,36 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M35 | With a tariff that has no `ENERGY` price, such as minutes only, the collapsed charging page puts the payment pointer before the kWh and the total directly under it; the paid minutes are hidden. The collapsed view resets the stats to `defaultStats`, where the energy is always a payment basis | Charging page with `ShowChargingCostInPanel` (`charging-stats.component.ts` lines 108 and 372) | All | Manual (Q26 capture of a temporary TIME-only scenario) | Panel bug, misleading: the driver is told the price follows the energy |
 | M36 | A declined EMV start, which the terminal sends when the pre-authorization is declined, changes nothing in the session: sessmgr's `handleDeclinedStart` only asks for the card again, so the panel keeps showing `Pay with card`. Only a `read_card` `NOT_OK`, which Valina sends in some error cases, shows `InvalidAuth (CardNotAccepted)` | EMV prompt (`emvPayment.ts` lines 739, 778, and 2207) | All | Manual (Q26b full stack, evsim `EMV_DECLINE_CARD` `READ` and `PREAUTH`) | Design issue: the panel gives no feedback for a declined card; only the terminal's own display can |
 | M37 | `et` `instructions.choose_the_charging_side` is `Valige laadimiskaabel` (choose the charging cable), not the charging side | Choose-side bar | `et` | Manual (Q27 review), confirmed in `et.json` | Real, wording: wrong meaning |
+| M38 | **Translation meaning review: in all 24 translated languages, shown texts say something different from `en`. 5 texts are wrong in 3 to 22 languages each, for example 22 languages tell a driver whose card was declined to "try again" instead of "try another method", and 13 turn `Authorization hold` into a waiting or refused status. 35 more are single texts, for example `ca` shows the invalid-authentication error instead of the tag-or-app prompt** (tables in "Wrong meaning (M21, M37, M38)" below) | Authorization prompts and overlays, charging graph limit labels, charging details, history, pricing, factory mode, cable and locking messages | All 24 but `en` | Language-model review of every captured text (2026-10-28) | Probable, wording: wrong meaning; needs a native-speaker check |
 
 D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
 
-M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25, M34 and M35 the same day by Q26, M36 the same day by Q26b, M37 on 2026-10-28 by Q27. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
+M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25, M34 and M35 the same day by Q26, M36 the same day by Q26b, M37 on 2026-10-28 by Q27, M38 the same day from a translation meaning review of the capture reports. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
 
-## Translation gaps (M12, 2026-10-22)
+## Translation and wording
+
+Every translation and wording finding in one place: the overview lists each M row of "Manual findings" by problem, "Translation gaps (M12)" lists the texts shown in English, and "Wrong meaning" lists the translated texts that say something else.
+
+| # | Problem | Languages |
+| --- | --- | --- |
+| M1 | `Invalid authentication, please try again` missing; English shown (part of M12) | `de` `it` |
+| M2 | Raw internal reason and error codes shown untranslated | All |
+| M3 | `Maintenance` shown for every unavailable reason, including `REMOTE` | All |
+| M10 | Language menu: `Catalá` instead of `Català` | All |
+| M11 | Language menu: `Pусский` starts with a Latin `P` | All |
+| M12 | English shown for keys missing from a language ("Translation gaps (M12)" below) | All but `fi` |
+| M13 | Limit labels start with a lowercase letter | `ru` |
+| M14 | Trailing colon missing on `Pin temperature:` and `Power supply fuse:` | `no` `da` `ru` `sk` |
+| M17 | Pricing validity and VAT texts without their date and VAT placeholders | `sk` |
+| M18 | Pricing validity shows the raw placeholder `{{data}}` | `lt` |
+| M19 | VAT shown as `25.5MVA`, without `%` and a space | `no` |
+| M20 | `Време зазареждане`: two words written as one | `bg` |
+| M21 | History energy column `Teho` means power ("Wrong meaning" below) | `fi` |
+| M30 | End reason `Other` shown in English | All |
+| M37 | `Valige laadimiskaabel` means "choose the charging cable" ("Wrong meaning" below) | `et` |
+| M38 | Meaning review: 5 texts wrong in 3 to 22 languages each, 35 single texts ("Wrong meaning" below) | All 24 but `en` |
+
+### Translation gaps (M12, 2026-10-22)
 
 Method: every key of `panel/src/assets/localizations/en.json` (134 texts) was looked up in the 24 other files. Panel-ui falls back to English for a missing key (`translateService.setDefaultLang('en')`, `providers/language.service.ts` line 44; `LanguageService.get` merges the language's object over the English one, line 163). Then every capture report in `output/reports/` was searched for the English text of each key that its language lacks. One match was false (`Reservation` inside `(ReservationTokenMismatch)`) and is left out; 4 were confirmed in the reports (`de` EMV prompt, `it` cable detected, `de` ended, `hu` no-method prompt). The search misses texts with a line break, such as M1's, which are known from review. In `de`, 26 scenarios show English: the 24 found by the search (all but `reference-charging`, which runs in `hu` only) plus the 2 `InvalidAuth` scenarios.
 
@@ -167,6 +191,66 @@ Missing, but not shown in any capture so far:
 
 Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys, Q26 `components.kWh_reading_informative`.
 
+### Wrong meaning (M21, M37, M38)
+
+Texts that are translated but say something different from `en`. M21 (Q18) and M37 (Q27, confirmed in `et.json`) are confirmed findings; the M38 rows come from the review described under the tables.
+
+**The same error in many languages (M38)**
+
+| English | Shown | Means |
+| --- | --- | --- |
+| `Invalid authentication Try another method` (`single-auth-emv-declined`) | "... try again" in all 22 languages that translate it (`de` and `it` show English, M12), for example `fr` `Veuillez réessayer`, `nl` `Probeer het opnieuw`, `ru` `Повторите попытку` | The driver retries the declined card instead of another method. That every language agrees suggests the `en` text changed after translation |
+| `Authorization hold` (amount held on the bank card) | `es` `Esperando autorización`, `ca` `Validant autorització`, `ro` `Autorizare în așteptare`, `hu` `Engedélyezési várakozás`, `da` `Afvent godkendelse`, `is` `Heimild á bið` | "Waiting for authorization", a status |
+| `Authorization hold` | `pl` `Autoryzacja wstrzymana`, `ru` `Удержание авторизации`, `bg` `Задържане на разрешение`, `sl` `Zadržanje avtorizacije`, `lv` `Autorizācijas aizturēšana` | "Authorization suspended or withheld", reads as refused |
+| `Authorization hold` | `et` `Reserveerimise ootel`, `sk` `Podržanie rezervácie` | "Waiting for reservation", "holding of reservation": a charger reservation |
+| `Factory mode` | `es` `Configuración de fábrica`, `ca` `Configuració de fàbrica`, `lt` `Gamykliniai nustatymai`, `nl` `Fabrieksinstellingen`, `da` `Fabriksindstilling`, `no` `Fabrikksinnstilling`, `cs` `Tovární nastavené`; `is` `Núllstilling` | "Factory settings" (defaults); `is` "reset" |
+| `Charger max` (limit label: the charger limits the power) | `se` `Laddar maximalt`, `lt` `Įkrovimas maksimalia galia`, `pl` `Ładowanie z maksymalną mocą` | "Charging at maximum power": the limit reads as good news |
+| `Authenticated` | `da` `Godkender`, `pl` `Autoryzacja`, `sk` `Autorizácia` | "Authenticating", "authorization": in progress, not done |
+
+**Single texts**
+
+| # | Lang | English | Shown | Means | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| M38 | `bg` | `Charging` (connector status) | `Зает` | "Busy, occupied" | Medium |
+| M38 | `bg` | `Reading card / tag, keep over reader` | `Прочитане на карта…` | "Reading card"; keep over the reader is missing | Medium |
+| M38 | `ca` | `Authenticate with tag or mobile app` | `Autentificació no vàlida. Si us plau, provi-ho de nou.` | "Invalid authentication. Please try again": the error replaces the prompt; `single-auth-prompt-rfid-mobile-ca` shows no other text | High |
+| M38 | `cs` | `Follow on mobile` | `Pokračujte na mobilu` | "Continue on mobile" | Medium |
+| M38 | `da` | `Charge` (history column) | `Oplader` | "Charger" | Medium |
+| M37 | `et` | `Choose the charging side` | `Valige laadimiskaabel` | "Choose the charging cable" | Confirmed |
+| M38 | `et` | `To stop charging, read the same identifier as at the start` | `…kasutage sama viisi, mida kasutasite laadimise alguses` | "Use the same method": another card of the same type looks acceptable | Medium |
+| M21 | `fi` | `Energy` (history column) | `Teho` | "Power", next to `Huipputeho` (peak power) | Confirmed |
+| M38 | `fi` | `First 1h, … Beyond 1h, 0,63 € / min` | `…Sen jälkeen 1h, 0,63 € / min` | "After that 1 h": reads as one more hour only | Medium |
+| M38 | `fi` `fr` | `kWh reading is only informative` | `kWh lukema on informatiivinen`, `…est informative` | "Only" missing, which weakens the disclaimer | Medium |
+| M38 | `fr` | `Reading card / tag, keep over reader` | `…maintenez le lecteur en place` | "Keep the reader in place" | High |
+| M38 | `fr` `it` | `Stopping` | `Arrêter`, `Fermare` | "Stop", a command that reads like a button | Medium |
+| M38 | `is` | `Ensure cable is connected properly to the charger` | `…tengdur við bílinn` | "…connected to the car" | High |
+| M38 | `is` | `Waiting for vehicle... Retrying soon.` | `Biður eftir bílnum…` | Typo: `Biður` (asks) for `Bíður` (waits) | Medium |
+| M38 | `it` | `Waiting for vehicle... Retrying soon.` | `…Riprovare presto.` | "Try again soon": an instruction to the driver | High |
+| M38 | `it` | `Preparing to charge` | `Prepararsi a caricare` | "Get ready to charge": an instruction | Medium |
+| M38 | `lb` | `To stop charging, read the same identifier as at the start` | `…muss den selwechten Benotzer sech identifizéieren ewéi am Ufank` | "The same user must identify": the user's other card fails | Medium |
+| M38 | `lt` | `Authorized to stop charging, click stop to proceed` | `Pateikite prieigos kortelę arba spauskite STOP, kad sustabdyti įkrovimą` | "Present the access card or press STOP": asks for the card again after authorization | High |
+| M38 | `lt` | `Invalid authentication Try another method` | `Prieigos kortelė negaliojanti. Pabandykite dar kartą` | "Access card invalid. Try again": blames an RFID card after a bank-card decline | High |
+| M38 | `lt` | `Follow on mobile` | `Sekite instrukcijas mobiliajame telefone` | "Follow the instructions on your phone" | High |
+| M38 | `lt` | `Reading card / tag, keep over reader` | `Nuskaitoma prieigos kortelė` | "Access card being read"; keep over the reader is missing | Medium |
+| M38 | `lt` | `Power supply fuse:` | `Matinimo tinklo saugiklis:` | Typo: `Matinimo` for `Maitinimo` (power supply) | Medium |
+| M38 | `lv` | `Grid limits` | `Režģa ierobežojumi` | "Lattice limits"; the power grid is `tīkls` | High |
+| M38 | `lv` | `Shared power` | `Dalīta vara` | "Shared authority"; electrical power is `jauda` | High |
+| M38 | `lv` | `RFID tag or card` | `RFID atzīme vai karte` | "RFID mark or card" | High |
+| M38 | `lv` | `Charger max` | `Lādētājs maks` | "Charger wallet": `maks` without a dot means wallet | Medium |
+| M38 | `lv` | `€ (EUR) Pricing` | `€ (EUR) Cenu noteikšana` | "Price setting", not a price list | Medium |
+| M38 | `pl` | `Authenticate with mobile app or pay with card` | `Autoryzacja z aplikacją mobilną lub kartą` | "Pay" missing; the card can read as the RFID card | Medium |
+| M38 | `ro` | `Timeout communicating with EV` | `Pauză de comunicare cu EV` | "Communication break" | High |
+| M38 | `ru` | `Pin temperature:` | `Температура датчика` | "Sensor temperature" | High |
+| M38 | `sk` | `Authenticate with tag or pay with card`, `Authenticate with tag, mobile app or pay with card` | `Overenie kartou alebo platba kartou`, `Overenie kartou, cez mobilnú aplikáciou alebo platba kartou` | "Card … or pay with card": the tag is gone | High |
+| M38 | `sk` | `RFID tag or card` | `RFID karta` | "RFID card": tags not mentioned | Medium |
+| M38 | `sl` | `Reading card / tag, keep over reader` | `Bralna kartica / oznaka, imejte pred čitalnikom` | "Reader card / tag": a kind of card, not "reading" | High |
+| M38 | `sl` | `Charge` (history column) | `Napolni` | "Charge!", a command | Medium |
+| M38 | `sl` | `Shared power` | `Skupna moč` | Usually "total power" | Medium |
+
+Possible, not counted: `Grid limits` as "network" (`nl` `Netwerklimieten`, `da` `Netværksbegrænset`); `da` `Max kraft` and `Delt kraft` ("force" rather than electrical power); the history `Time` column as elapsed time (`es` `Tiempo`, `fr` and `ca` `Temps`, `it` `Tempo`), next to `Duration`; `Charger max` as plain "maximum power" (`ru` `максимальная мощность`, `bg` `Максимална мощност`); `hr` `Tvornički rad` ("factory work") for `Factory mode`; `is` VAT line with two translations merged into one sentence.
+
+Method: the rendered texts of every capture report in `output/reports/` (1999 reports, every scenario captured through Q27) were aligned with `en` by scenario and DOM locator. That gave 80 translatable texts per language, leaving out numbers, codes, station data, and native language names. Four language-model reviewers, one per language family, compared each text with `en` and reported only changes of meaning, not style. The localization files were not read, and keys that no capture shows were not reviewed. High is reviewer confidence 7 to 10, Medium is 6. A native speaker has not checked them yet.
+
 ## Root causes
 
 The 34 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D43) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
@@ -182,7 +266,7 @@ The 34 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D
 | Absolutely positioned text with a margin on one side only | M33 |
 | Component styles that do not apply as intended (equal specificity decided by injection order, a selector without the `app-` prefix) | M31, M32 |
 | Panel logic | D14, M7, M8, M15, M16, M22, M25, M26, M27, M29 |
-| Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14, M17, M18, M19, M20, M21, M30 |
+| Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14, M17, M18, M19, M20, M21, M30, M37, M38 |
 | Product design | D43 (watermark over the live screen), M4, M5, M28 |
 
 ## Panel-ui layout patterns
