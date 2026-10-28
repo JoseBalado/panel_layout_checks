@@ -2,6 +2,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
+import { customerImageResponse, customerImageUrl } from './customer-images.js';
 import { updateScenarioFindings } from './findings.js';
 import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from './layout.js';
 import { publishMessage, readRetainedMessages } from './mqtt.js';
@@ -480,6 +481,40 @@ async function showChooseSide(page) {
     console.log('Choose-side screen shown');
 }
 
+// Every expected position shows its placeholder; every other configured position is not shown.
+async function verifyCustomerImages(page) {
+    const positions = Object.keys(scenario.customerImages);
+    const urls = Object.fromEntries(positions.map((position) => [position, customerImageUrl(position, scenario.customerImages[position])]));
+    const expected = scenario.expectedCustomerImages;
+    const shown = () =>
+        page.evaluate(
+            (entries) =>
+                entries
+                    .filter(([, url]) =>
+                        [...document.images].some(
+                            (image) =>
+                                image.getAttribute('src') === url &&
+                                image.complete &&
+                                image.naturalWidth > 0 &&
+                                image.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+                        )
+                    )
+                    .map(([position]) => position),
+            Object.entries(urls)
+        );
+    const matches = (actual) => actual.length === expected.length && expected.every((position) => actual.includes(position));
+    let actual = await shown();
+    // Panel-ui inserts an image only after its download, and the prompt updates its instructions with a 1 s audit time.
+    for (let attempt = 0; !matches(actual) && attempt < 20; attempt += 1) {
+        await delay(250);
+        actual = await shown();
+    }
+    if (!matches(actual)) {
+        throw new Error(`expected customer images ${JSON.stringify(expected)}, shown ${JSON.stringify(actual)}`);
+    }
+    console.log(`Customer images verified: shown ${JSON.stringify(actual)} of ${JSON.stringify(positions)}`);
+}
+
 async function waitForImagesToSettle(page) {
     try {
         await page.waitForFunction(() => [...document.images].every((image) => image.complete), { timeout: 5_000 });
@@ -952,6 +987,18 @@ try {
         await page.emulateTimezone(scenario.timezone);
     }
     await page.evaluateOnNewDocument(installCanvasTextRecorder);
+    if (scenario.customerImages) {
+        // The playlist's cloudUrl points at a reserved domain; answer it with the generated placeholder.
+        await page.setRequestInterception(true);
+        page.on('request', (request) => {
+            const response = customerImageResponse(request.url());
+            if (response) {
+                request.respond({ ...response, headers: { 'Access-Control-Allow-Origin': '*' } });
+            } else {
+                request.continue();
+            }
+        });
+    }
     await page.goto(panelUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.waitForFunction(() => document.body?.innerText.trim().length > 0, { timeout: 15_000 });
 
@@ -983,6 +1030,9 @@ try {
         }
         await waitForImagesToSettle(page);
         await validateScenarioLayout(page);
+        if (scenario.customerImages && !captureOnly) {
+            await verifyCustomerImages(page);
+        }
         if (scenario.reservations && !captureOnly) {
             await verifyReservations(page);
         }

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CUSTOMER_IMAGE_POSITIONS, parseCustomerImageSize } from './customer-images.js';
 import { formatPublishCommand, publishMessage } from './mqtt.js';
 import {
     AUTHORIZATION_EVENTS,
@@ -277,6 +278,36 @@ function validateStationState(scenario) {
         (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance)
     ) {
         throw new Error(`${name}: expectedTranslations are verified on a static capture only`);
+    }
+    validateCustomerImages(scenario);
+}
+
+// Q28: placeholder images at playlist image positions; screenshot.js verifies which of them are shown.
+function validateCustomerImages(scenario) {
+    const { customerImages, expectedCustomerImages, name } = scenario;
+    if (customerImages === undefined && expectedCustomerImages === undefined) {
+        return;
+    }
+    if (
+        typeof customerImages !== 'object' ||
+        customerImages === null ||
+        Array.isArray(customerImages) ||
+        Object.keys(customerImages).length === 0 ||
+        Object.entries(customerImages).some(
+            ([position, size]) => !CUSTOMER_IMAGE_POSITIONS.includes(position) || !parseCustomerImageSize(size)
+        )
+    ) {
+        throw new Error(`${name}: customerImages must map playlist image positions (${CUSTOMER_IMAGE_POSITIONS.join(', ')}) to sizes such as "180x325"`);
+    }
+    if (
+        !Array.isArray(expectedCustomerImages) ||
+        new Set(expectedCustomerImages).size !== expectedCustomerImages.length ||
+        expectedCustomerImages.some((position) => customerImages[position] === undefined)
+    ) {
+        throw new Error(`${name}: expectedCustomerImages must list the customerImages positions the capture shows, possibly none`);
+    }
+    if (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance) {
+        throw new Error(`${name}: customerImages are verified on a static capture only`);
     }
 }
 

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { customerImagePlaylistItems } from './customer-images.js';
 
 const FIXTURE_DIRECTORY = 'projects/tools/panel-screenshot/recordedStates';
 const FIXTURE_FILES = {
@@ -869,7 +870,8 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     }
 
     // Every fixture playlist position is English-only operator content that replaces the panel's translated content.
-    const playlist = { lastModified: fixture.playlist?.lastModified };
+    // A scenario's customer images are placeholders at image positions only (no operator texts, decision 2026-10-06).
+    const playlist = { lastModified: fixture.playlist?.lastModified, ...customerImagePlaylistItems(scenario.customerImages) };
 
     const publications = [
         { topic: PLAYLIST_TOPIC, message: JSON.stringify(playlist), retain: true },

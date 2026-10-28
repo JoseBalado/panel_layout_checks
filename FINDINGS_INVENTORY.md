@@ -2,28 +2,28 @@
 
 Classified detector findings (D rows), manual findings (M rows), translation and wording findings, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
-## Summary (Q13, 2026-10-16, updated through Q27)
+## Summary (Q13, 2026-10-16, updated through Q28a)
 
 
-Every reported detector finding in `findings/*.md` (1180 in 104 scenarios, 1973 captures, on 2026-10-28) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
+Every reported detector finding in `findings/*.md` (1232 in 112 scenarios, 2149 captures, on 2026-10-28) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
 
-Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33. Q26 (2026-10-27) added 16 from the cost and Eichrecht scenarios: 13 repeat `single-charging` (D4, D5, D13, D16) and 3 form D44 and D45; its manual findings are M34 and M35. Q26b (2026-10-27) added no detector finding; its one manual finding is M36. Q27 (2026-10-28) added 56 from the choose-side scenarios: 6 repeat `triple-ready` (D18) and 50 form D46 and D47; its one manual finding is M37.
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33. Q26 (2026-10-27) added 16 from the cost and Eichrecht scenarios: 13 repeat `single-charging` (D4, D5, D13, D16) and 3 form D44 and D45; its manual findings are M34 and M35. Q26b (2026-10-27) added no detector finding; its one manual finding is M36. Q27 (2026-10-28) added 56 from the choose-side scenarios: 6 repeat `triple-ready` (D18) and 50 form D46 and D47; its one manual finding is M37. Q28a (2026-10-28) added 52 from the customer-image scenarios: 2 repeat `triple-ready` (D1) and 50 form D48 and D49; its manual findings are M39 and M40.
 
 | Verdict | Meaning | Detector findings | At Q13 |
 | --- | --- | --- | --- |
-| Real, text hidden or unreadable | The driver loses information | 395 | 283 |
-| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 193 | 68 |
+| Real, text hidden or unreadable | The driver loses information | 397 | 283 |
+| Real, truncated or clipped | Text is cut by its box, a box or image in front of it, or the screen edge | 218 | 68 |
 | Real, visible collision | Text or image runs into another element, still readable | 68 | 34 |
-| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 341 | 185 |
+| Real, cosmetic | Wrong but harmless: spill into empty space, a touch, or a cut-off image edge | 366 | 185 |
 | Not visible | Geometrically true, but ink on near-white or alpha-1 pixels, or on image pixels hidden under an opaque box; kept reported by decision (2026-10-12, 2026-10-28) | 173 | 57 |
 | Stress fixture | `reference-charging` only, outside the 25-language baseline | 10 | 8 |
-| Total | | 1180 | 635 |
+| Total | | 1232 | 635 |
 
 ## Detector findings
 
 | # | Finding | Scenarios | Languages | Count | Found by | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long` | All 25 | 250 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
+| D1 | AC supplementary note `3.6 - 22` / `kW` covered by the middle `plug_type2_middle_smaller.png` icon; `- 22` is hidden (checked visually in Q13) | `triple-ready`, `triple-charging`, `triple-unavailable-ccs`, `triple-hw-failure-ccs-medium`, `-long`; `triple-ready-customer-image` (`en` only) | All 25 | 252 (2 per capture) | Detector | Real, text hidden. Language independent; fixture-dependent, no triple full stack to confirm |
 | D2 | `InvalidAuth` `(detail)` line drawn black on the black square of `notif_image_user_invalid.png` | `single-auth-invalid`, `single-auth-emv-declined` | `bg` `ca` `es` `hr` `is` `lb` `lt` `pl` `ro` `ru` `sl` | 22 | Detector (rule added in 5c) | Real, text unreadable |
 | D3 | Charging heading wraps below its 59 px slot into the power value and `icon_power.png`, partly hidden behind the icon; `hu` also touches the battery | `triple-charging` | `hu` `lb` `nl` `ru` | 9 | Detector | Real, text hidden |
 | D4 | Mobile-QR hint 4th line `telefone` hidden behind `button_bottom_right.png` | `single-charging`, `single-charging-limit-shared`, `-charger`, `-grid`, `-queue`, `single-charging-eichrecht` | `lt` | 6 (1 per scenario) | Detector | Real, text hidden |
@@ -70,8 +70,10 @@ Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 
 | D45 | Eichrecht line runs past its column under the charging page's battery; the ascenders of `ti` reach the white rim of the `400 VDC` badge | `single-charging-eichrecht` | `fr` | 1 | Detector (Q26) | Real, cosmetic: fully readable |
 | D46 | The choose-side bar (`div.choose-charging-side`, black, 95 px high) sits at `bottom: 95px` on the triple layout, above the soft buttons, and hides the power-range row (`20 - 40 kW`, `3.6 - 22 kW`) and the lower part of the plug images of all three columns while it is shown. Only `3.6 - 22` is reported (`text-covered`): its line box reaches above the bar; the two `20 - 40 kW` notes are fully covered and therefore skipped. On the dual layout the bar sits at `bottom: 0` between the soft buttons and hides nothing | `triple-choose-side` | All 25 | 25 | Detector (Q27) | Real, text hidden: the connector data the driver chooses by is covered while the bar asks to choose; language independent |
 | D47 | `Choose the charging side` text touches `plug_type2_middle_smaller.png` (about 1400 pixels in `en`), but the image lies under the bar's opaque black background; nothing touches on screen. The Q5d rule skips only opaque images between image and text, not an opaque `background-color` box | `triple-choose-side` | All 25 | 25 | Detector (Q27) | Not visible: detector false positive, kept reported by decision (2026-10-28) |
+| D48 | An opaque `connectCableImage` of the built-in image's size (650 x 336) is covered at its bottom-right corner (85 x 39 px) by the STOP button `button_bottom_right.png`. The built-in `image_connect_ccs2_auth.png` has the same size but a transparent corner, so an operator image drawn to the built-in size loses its corner | `single-auth-connect-cable-customer-image` | All 25 | 25 | Detector (Q28a) | Real, cosmetic: a cut-off image edge; language independent |
+| D49 | An `authorizationImage` 720 px wide, the maximum `#authorizationImageContainer` allows (`max-width: 720px`), leaves the instruction text 272 px instead of its 580 px: in the 1024 px row the image and its 32 px margin cannot shrink, so flex shrinks the text box, and its `-37 px` margin moves the text past the left screen edge. Every language loses the start of its lines (`en` `uthenticate with`). Only images up to about 449 px wide keep the text at 580 px; the 2022 operator image (186 x 350) fits, with 0 findings in 25 languages | `single-auth-prompt-rfid-mobile-emv-customer-image` | All 25 | 25 | Detector (Q28a) | Real, truncated or clipped: the container's maximum does not fit beside the text |
 
-D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b, D42 and D43 on 2026-10-27 by Q24, D44 and D45 the same day by Q26, D46 and D47 on 2026-10-28 by Q27. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
+D25 to D28 were added on 2026-10-22, D29 to D32 the same day by Q18, D33 on 2026-10-23 by Q20c, D34 the same day by Q22, D35 to D41 on 2026-10-26 by Q23b, D42 and D43 on 2026-10-27 by Q24, D44 and D45 the same day by Q26, D46 and D47 on 2026-10-28 by Q27, D48 and D49 the same day by Q28a. Row numbers are kept stable because the evidence sections refer to them, so the new rows are not in verdict order.
 
 Not counted above: findings ignored by rule (minor diacritic overflow, shadow-only contact, `allowed-image-pair`), each reviewed when its rule was added.
 
@@ -85,7 +87,7 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M4 | Operator customer image spans both sides and invites charging while one side is unavailable; its text is baked into the image | `dual-unavailable` with the operator playlist | All | Manual (design review) | Design issue; not in current captures, which publish no playlist |
 | M5 | Plug-type icon hidden on the unavailable side; only the grey tab identifies the connector | Dual and triple unavailable | All | Manual (design review) | Design issue |
 | M6 | `Maintenance` heading clipped at the screen edge when an operator customer image is shown | `dual-unavailable` with the operator playlist | `bg` `pl` `ca` | Detector before Q10, matched with the dual full stack 2026-10-05 | Real, clipped; same root cause as D10 (heading without width limit); not in current captures |
-| M7 | `showMiddleImage` in `triple-panel.component.ts` is always false, so the triple layout never shows the customer image | Triple layout | All | Manual (code review) | Panel bug, logic |
+| M7 | `showMiddleImage` in `triple-panel.component.ts` is always false, so the triple layout never shows the customer image | Triple layout | All | Manual (code review); confirmed by capture in Q28a: `triple-ready-customer-image` is pixel-identical to `triple-ready` | Panel bug, logic |
 | M8 | Authorization simple notifications (`AuthorizationReadingCard`, `AuthorizationNotEnabled`) are never rendered (`switchMap` with an async function) | Main screen | All | Manual (step 3 experiment) | Panel bug; blocks that coverage |
 | M9 | Near misses without a finding: `lt` and `hu` fill the triple middle column, `pl` ends 2 px before the right screen edge, `es` (492 px) and `nl` (482 px) are closest to the 512 px station-maintenance limit | Triple unavailable, `single-maintenance` | `lt` `hu` `pl` `es` `nl` | Manual (measurements) | Risk: a slightly longer translation would clip or wrap |
 | M10 | **Catalan native name misspelled: `Catalá` (U+00E1, acute accent) in `PANEL_LOCALES`; Catalan writes `Català` (U+00E0, grave accent)** | Language menu (`charger-config/src/locales.ts` line 29) | All (native names are not translated) | Manual (Q17 review), confirmed by code point | **Real, wrong text shown to every driver who opens the language menu** |
@@ -117,10 +119,12 @@ Not counted above: findings ignored by rule (minor diacritic overflow, shadow-on
 | M36 | A declined EMV start, which the terminal sends when the pre-authorization is declined, changes nothing in the session: sessmgr's `handleDeclinedStart` only asks for the card again, so the panel keeps showing `Pay with card`. Only a `read_card` `NOT_OK`, which Valina sends in some error cases, shows `InvalidAuth (CardNotAccepted)` | EMV prompt (`emvPayment.ts` lines 739, 778, and 2207) | All | Manual (Q26b full stack, evsim `EMV_DECLINE_CARD` `READ` and `PREAUTH`) | Design issue: the panel gives no feedback for a declined card; only the terminal's own display can |
 | M37 | `et` `instructions.choose_the_charging_side` is `Valige laadimiskaabel` (choose the charging cable), not the charging side | Choose-side bar | `et` | Manual (Q27 review), confirmed in `et.json` | Real, wording: wrong meaning |
 | M38 | **Translation meaning review: in all 24 translated languages, shown texts say something different from `en`. 5 texts are wrong in 3 to 22 languages each, for example 22 languages tell a driver whose card was declined to "try again" instead of "try another method", and 13 turn `Authorization hold` into a waiting or refused status. 35 more are single texts, for example `ca` shows the invalid-authentication error instead of the tag-or-app prompt** (tables in "Wrong meaning (M21, M37, M38)" below) | Authorization prompts and overlays, charging graph limit labels, charging details, history, pricing, factory mode, cable and locking messages | All 24 but `en` | Language-model review of every captured text (2026-10-28) | Probable, wording: wrong meaning; needs a native-speaker check |
+| M39 | Only `appImage` is scaled to its box (`max-width`/`max-height: 100%`, `object-fit: contain`); every other customer image position shows the operator image at its natural size, and the containers' `max-width`/`max-height` do not clip or scale it. The operator's image size alone decides whether it fits: the 2022 operator ready image (186 x 350) already exceeds the single ready slot (180 x 325) without harm, a wider `authorizationImage` clips the prompt text (D49), and an opaque `connectCableImage` loses its corner under STOP (D48) | `readyImage`, `readyImageFreeMode`, `connectCableImage`, `authorizationImage` (and `authToStopImage`, `infoScreenImage`, `pricingImage`, `screensaver`, not yet captured) | All | Manual (Q28a code review and captures) | Design issue: no size limit for operator content |
+| M40 | With a dual ready image, the centre divider shrinks to a 50 px stub above the image (`.panel-divider` is `fxFlex` and gets only the height the image and its 123 px bottom margin leave) | `dual-ready-customer-image` | All | Manual (Q28a review) | Real, cosmetic; possibly intended |
 
 D7, D10, D14, and D25 were first found manually and are now reported by the detector; they are counted once, as detector findings.
 
-M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25, M34 and M35 the same day by Q26, M36 the same day by Q26b, M37 on 2026-10-28 by Q27, M38 the same day from a translation meaning review of the capture reports. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
+M10 to M16 were added on 2026-10-22 from the Q16d, Q16f, and Q17 reviews, and M17 to M24 the same day from the Q18 review. M25 and M26 were added on 2026-10-23 from the Q21 code review, M27 and M28 the same day by Q22, M29 and M30 on 2026-10-26 by Q23a. M31 and M32 were added on 2026-10-27 by Q24, M33 the same day by Q25, M34 and M35 the same day by Q26, M36 the same day by Q26b, M37 on 2026-10-28 by Q27, M38 the same day from a translation meaning review of the capture reports, M39 and M40 the same day by Q28a. The detector findings of Q15c to Q17 were grouped into D rows on the same day (see the verdict table above). From Q18 on, each step adds its new findings to this inventory when it classifies them; Q34 checks the totals against `findings/*.md`.
 
 ## Translation and wording
 
@@ -253,7 +257,7 @@ Method: the rendered texts of every capture report in `output/reports/` (1999 re
 
 ## Root causes
 
-The 34 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D43) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
+The 36 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D43, D48, D49) and the manual findings trace back to a few causes, most already in "Panel-ui layout patterns":
 
 | Cause | Findings |
 | --- | --- |
@@ -262,12 +266,13 @@ The 34 real detector groups (D1 to D18, D25 to D27, D29, D30, D32 to D40, D42, D
 | Heading without a width limit or shrink rule | D8, D9, D10, D12, D42, M6, M9, M24 |
 | Element placed over or near an image or button without clearance | D1, D5, D13, D17, D18, D25, D33 to D39, M23 (label and value without a gap) |
 | Canvas text centred without `maxWidth` or a clamp | D26 |
+| Operator image shown at its natural size, without a size limit or scaling | D48, D49, M39 |
 | Contrast not checked for text on images | D2 |
 | Absolutely positioned text with a margin on one side only | M33 |
 | Component styles that do not apply as intended (equal specificity decided by injection order, a selector without the `app-` prefix) | M31, M32 |
 | Panel logic | D14, M7, M8, M15, M16, M22, M25, M26, M27, M29 |
 | Translation and wording | M1, M2, M3, M10, M11, M12, M13, M14, M17, M18, M19, M20, M21, M30, M37, M38 |
-| Product design | D43 (watermark over the live screen), M4, M5, M28 |
+| Product design | D43 (watermark over the live screen), M4, M5, M28, M40 |
 
 ## Panel-ui layout patterns
 
@@ -281,6 +286,7 @@ Panel-ui is not badly designed. It is a pixel-exact layout for one fixed 1024 x 
 | Soft buttons on top of everything | `app-soft-buttons`, `z-index: 10000`; also over the full-screen power-switch-off alert (M32) | Buttons must always be visible and tappable | Anything that spills into the bottom area disappears under them |
 | Opaque white band in the button image | `button_bottom_right.png`, above the visible grey button | Blends the button into the white background | Hidden text looks like empty space, so it is easy to miss (`single-charging` `lt`) |
 | Headings without a width limit or shrink rule | `states.maintenance` in dual/triple unavailable; the factory-mode watermark (D42) | The reason line below has a shrink rule; the heading was assumed short | Clipped at the column or screen edge |
+| Customer images at their natural size | `connectCableImage`, `authorizationImage`, `readyImage` (only `appImage` is scaled) | The operator prepares the image for the slot | An image of the container's maximum size, or opaque where the built-in image is transparent, pushes text off the screen or lies under a soft button (D48, D49) |
 | Canvas text centred without `maxWidth` or a clamp | `ChargingDetails` limitation label on a short first segment (Q16f) | Centring over the segment matches the mockup | A long label on a segment near the canvas edge runs off the screen |
 
 The main gap is process rather than code:

@@ -2423,6 +2423,60 @@ Manual finding:
 
 Totals: 104 scenarios, 1973 captures, 1180 findings (56 new).
 
+### Customer images (Q28a, 2026-10-28)
+
+Q28 was split (user, 2026-10-28): Q28a covers the image positions of the ready, connect-cable, and prompt screens; Q28b the screensaver top bar and the remaining positions. User decisions the same day: placeholders of each position's slot size plus one capture with the real operator image size, and a synthetic triple worst case for the screensaver (Q28b).
+
+Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Where the image comes from | Retained `kempower/config/playlist`; a dev build loads `cloudUrl`, production `/customer_images/<url>`. An image is inserted only after `new Image()` has loaded it | `providers/playlist.service.ts` `getImageForPosition$`, `handlePreloadForCustomImages` |
+| Which ready image | `readyImage` when `AuthCtrlr.Enabled`, else `readyImageFreeMode`; both ready scenarios run without authorization, so `readyImageFreeMode` | `single-ready.component.ts` `readyImageSrc`, `dual-panel.component.ts` lines 78 to 85 |
+| Triple | `showMiddleImage` requires `AuthCtrlr.Enabled` and its negation, so it is always false (M7) | `triple-panel.component.ts` line 93 |
+| Prompt | `authorizationImage` replaces the built-in images, the `app-hint-arrow`, and the phone with `appImage`; the instruction text stays translated and gets `.custom-instruction-text` (580 px); `.auth-container.custom` becomes a 1024 x 400 row | `active.component.html` lines 56 to 103, `.scss` lines 9 to 13, 174, 281 |
+| Connect cable | `connectCableImage` replaces `image_connect_<plug>[_auth].png` (650 x 336) | `active.component.ts` line 482 |
+| Size limits | Containers: single ready 180 x 325, dual `max-width: 140px`, triple 181 x 120, `#authorizationImageContainer` `max-width: 720px`, `max-height: 354px`, `appImage` box 180 x 283. Only `appImage` scales its `img` (`object-fit: contain`); the others show the natural size (M39) | The component `.scss` files |
+| Real operator image sizes | The 2022 fixture playlist's `kp_drop_in_qr.png` (used as `readyImage`, `readyImageFreeMode`, and `authorizationImage`) is 186 x 350; `kp_info.png` (`infoScreenImage`) 960 x 400. Read from the PNG headers at the fixture's `cloudUrl` | `recordedStates/dual_ready.json` |
+
+Implementation:
+
+| Part | Change |
+| --- | --- |
+| `customerImages` scenario field | `{ "<position>": "<width>x<height>" }`; `src/scenario.js` adds the positions to the published playlist with `cloudUrl` `https://customer-images.invalid/<position>-<size>.svg` (reserved domain, never resolved) |
+| Placeholder | `src/customer-images.js` generates an opaque SVG of that size: grey fill, diagonals, border, the position and size as a label. Opaque is the worst case: any text over it is reported |
+| Serving | `src/screenshot.js` turns on Puppeteer request interception for these scenarios and answers the placeholder URLs; every other request continues. No file server, and charger-node-mono stays untouched |
+| Verification | `expectedCustomerImages` lists the positions the capture must show; before a static capture every listed placeholder must be a loaded, visible `img` and every other configured one absent, else the capture fails |
+| Validation | `src/index.js`: known positions, valid sizes, `expectedCustomerImages` a subset, static capture only |
+| Tests | `test/customer-images.test.js` (4 tests); every customer-image scenario publishes exactly the messages of its base scenario except the playlist; the playlist test checks the image items. 120 tests |
+
+Scenarios, each a `baseState` copy of its base:
+
+| Scenario | Images | Shown | Languages | Why |
+| --- | --- | --- | --- | --- |
+| `single-ready-customer-image` | `readyImage`, `readyImageFreeMode` 180 x 325 | `readyImageFreeMode` | 25 | The image narrows the space beside the translated status |
+| `single-ready-customer-image-real-size` | Both 186 x 350 | `readyImageFreeMode` | 25 | Real operator size, larger than the slot |
+| `dual-ready-customer-image` | Both 140 x 325 | `readyImageFreeMode` | 25 | Layout2 moves the columns and shrinks the font when the image is shown |
+| `triple-ready-customer-image` | Both 181 x 120 | None | `en` | Never shown (M7); the capture is pixel-identical to `triple-ready` `en` (0 differing pixels) |
+| `single-auth-connect-cable-customer-image` | `connectCableImage` 650 x 336 | It | 25 | Heading above the image |
+| `single-auth-prompt-rfid-mobile-emv-customer-image` | `authorizationImage` 720 x 354, `appImage` 180 x 283 | `authorizationImage` | 25 | Container maximum; the longest prompt text (`auth_with_tag_or_mobile_app_or_credit_card`) beside it |
+| `single-auth-prompt-rfid-mobile-emv-customer-image-real-size` | `authorizationImage` 186 x 350, `appImage` | `authorizationImage` | 25 | Added after the 720 px capture clipped the text in `en`: tests the translated text at its intended 580 px |
+| `single-auth-prompt-mobile-customer-image` | `appImage` 180 x 283 | It | 25 | Inside the phone image |
+
+Results: 176 captures, every placeholder verified, 52 findings.
+
+| Scenario | Findings | Review |
+| --- | --- | --- |
+| Single ready, both sizes | 0 | Status word fits beside the image in every language; the 186 x 350 image overflows its slot by 6 x 25 px without touching anything |
+| Dual ready | 0 | Status words fit; the divider shrinks to a 50 px stub above the image (M40). The plug images are cut at the screen edges as in `dual-ready` |
+| Triple ready | 2 (`en`) | The `triple-ready` D1 pair |
+| Connect cable | 25 | `image-overlap` of the STOP button over the image corner (D48); `Connect cable` stays on one line in every language (`fi` longest) |
+| Prompt, 720 px | 25 | `text-clipping` at the left screen edge in every language (D49) |
+| Prompt, 186 x 350 | 0 | All 25 texts fit the 580 px box; `ru` uses 4 lines. `de` `it` show English (M12) |
+| Mobile prompt | 0 | Same text layout as `single-auth-prompt-mobile`; the image is scaled into the phone |
+
+Manual findings: M39 (only `appImage` is scaled; the operator's image size decides the fit) and M40 (dual divider stub).
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

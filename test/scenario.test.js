@@ -47,11 +47,36 @@ test('publishes the station config without operator playlist content and with ex
         const config = (topic) => publications.find((publication) => publication.topic === topic);
         const state = JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
 
-        assert.deepEqual(Object.keys(JSON.parse(config('kempower/config/playlist').message)), ['lastModified'], scenario.name);
+        const playlist = JSON.parse(config('kempower/config/playlist').message);
+        assert.deepEqual(Object.keys(playlist), ['lastModified', ...Object.keys(scenario.customerImages ?? {})], scenario.name);
+        for (const [position, size] of Object.entries(scenario.customerImages ?? {})) {
+            assert.deepEqual(
+                playlist[position],
+                { type: 'image', url: `customer_images/${position}-${size}.svg`, cloudUrl: `https://customer-images.invalid/${position}-${size}.svg` },
+                scenario.name
+            );
+        }
         assert.equal(config('kempower/config/TariffCostCtrlr').retain, true, scenario.name);
         assert.deepEqual(JSON.parse(config('kempower/config/TariffCostCtrlr').message), state.settings.TariffCostCtrlr, scenario.name);
         assert.equal(config('kempower/config/tariffs').retain, true, scenario.name);
         assert.equal(config('kempower/config/tariffs').message === '', !scenario.tariffCurrency && !scenario.tariff, scenario.name);
+    }
+});
+
+test('publishes the messages of its base scenario for every customer-image scenario, except the playlist', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenarios = configuration.scenarios.filter(({ customerImages }) => customerImages);
+    assert.ok(scenarios.length > 0);
+    const comparable = (publications) =>
+        publications
+            .filter(({ topic }) => !['kempower/config/playlist', 'kempower/onlinestatus/0'].includes(topic))
+            .map((publication) => refreshDueTimes(publication, 0));
+    for (const scenario of scenarios) {
+        const base = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        const [publications, basePublications] = await Promise.all(
+            [scenario, base].map((source) => createScenarioPublications({ language: 'en', repositoryRoot, scenario: source }))
+        );
+        assert.deepEqual(comparable(publications), comparable(basePublications), scenario.name);
     }
 });
 
@@ -710,8 +735,14 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenarios = configuration.scenarios.filter(
-        ({ authorizationRequired, authorizationTimeOut, chargingState, forcedPage, reservations, switchTo }) =>
-            authorizationRequired && !switchTo && !forcedPage && !authorizationTimeOut && !reservations && chargingState === 'CableDetected'
+        ({ authorizationRequired, authorizationTimeOut, chargingState, customerImages, forcedPage, reservations, switchTo }) =>
+            authorizationRequired &&
+            !switchTo &&
+            !forcedPage &&
+            !authorizationTimeOut &&
+            !reservations &&
+            !customerImages &&
+            chargingState === 'CableDetected'
     );
     assert.equal(scenarios.length, 9);
 
@@ -939,8 +970,8 @@ test('counts the authorization down under every prompt method set from the publi
 test('starts an authorized session waiting for the cable, with the connect-cable countdown', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const expected = { 'single-auth-connect-cable': 180, 'single-auth-connect-cable-countdown': 59 };
-    const scenarios = configuration.scenarios.filter(({ name, baseState }) =>
-        [name, baseState].includes('single-auth-connect-cable')
+    const scenarios = configuration.scenarios.filter(
+        ({ name, baseState, customerImages }) => [name, baseState].includes('single-auth-connect-cable') && !customerImages
     );
     assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
 
