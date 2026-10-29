@@ -589,6 +589,38 @@ test('composes triple charging from the triple structure and charging connector 
     assert.equal(chargingState.session.session.SoC, 19);
 });
 
+test('charges each dual connector that has a charging power and keeps the other ready', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const sessionsOf = async (name) => {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        return Object.fromEntries(
+            publications
+                .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+                .map(({ message }) => JSON.parse(message).session)
+                .map((session) => [session.connectorId, session])
+        );
+    };
+
+    const left = await sessionsOf('dual-charging-left');
+    assert.equal(left[1].session.isCharging, true);
+    assert.equal(left[1].session.active, true);
+    assert.equal(left[1].session.powerkW, 38);
+    assert.equal(left[1].session.SoC, 19);
+    assert.equal(left[1].plugType, 'CCS');
+    assert.equal(left[2].session.isCharging, undefined);
+    assert.equal(left[2].session.active, false);
+
+    const both = await sessionsOf('dual-charging-both');
+    assert.deepEqual(
+        [1, 2].map((connectorId) => [both[connectorId].session.isCharging, both[connectorId].session.powerkW, both[connectorId].session.SoC]),
+        [
+            [true, 38, 19],
+            [true, 21, 87],
+        ]
+    );
+});
+
 test('charges the triple AC connector with a sessmgr-like AC session when it has a charging power', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'popup-charging-details-triple-ac');

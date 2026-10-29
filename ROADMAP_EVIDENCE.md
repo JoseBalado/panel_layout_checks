@@ -2611,6 +2611,41 @@ Results: 100 captures, 0 detector findings. Reviewed on 5 x 5 contact sheets and
 
 `de` and `it` show the English `CHARGING ENDED` here as in `single-ended` (M12). Manual findings M42 and M43.
 
+### Mirrored and simultaneous dual charging (Q30a, 2026-10-29)
+
+Q30 was split on 2026-10-29 (user, about 2 hours available): Q30a covers the dual combinations and the dual screensaver, Q30b the triple combinations. All of Q30a is synthetic; no tester has confirmed that a dual charger runs a session on the left connector alone or on both connectors at once, so its findings are labelled `synthetic, hardware support unconfirmed`.
+
+Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Does the dual panel support each combination | Yes: each side has its own `app-dual-charging` and `app-dual-ended`, hidden unless `leftState` or `rightState` is `charging` or `ended` | `dual-panel.component.html` lines 56 to 82 and 144 to 170 |
+| Fixture | `dual_charging.json` has connector 1 ready (`ChaDeMo`, configured as CCS2 by the scenarios) and connector 2 the recorded CCS charging session; `dual_ready.json` has both ready | `recordedStates` |
+| Screensaver arrows | Decorative: the whole `#screensaver-background` closes the screensaver on `touchstart` | `screensaver.component.html` lines 1, 4, 34 |
+
+Implementation:
+
+| Part | Change |
+| --- | --- |
+| Dual charging | `src/scenario.js`: on a `dual-charging` base, each connector with a `chargingPowerKw` charges. A charging left connector gets the recorded CCS session (`createChargingStateOn`, no fields removed, as on the triple's CHAdeMO); a right connector without one gets `dual_ready.json`'s connector 2 ready state. Publications of the 5 existing `dual-charging`-based scenarios are unchanged in `en` and `hu` (compared field by field, apart from the generation timestamp) |
+| `expectedVisibleText` | Checked inside one `app-dual-charging`, so `dual-charging-both` checks the synthetic left side (`38`, `19`); the right side is checked by the unit test and the review |
+| Tests | One test for left-only and both-charging sessions. 122 tests |
+
+Scenarios:
+
+| Scenario | Connectors | Languages | Why |
+| --- | --- | --- | --- |
+| `dual-charging-left` | Left 38 kW, SoC 19; right ready | 25 | `states.charging` and the ready texts on the other sides than in `dual-charging` |
+| `dual-charging-both` | Left 38 kW, SoC 19; right 21 kW, SoC 87 | 25 | Two charging sides side by side |
+| `dual-charging-both-screensaver` | As `dual-charging-both`, `screensaver` 1024 x 520, `ScreensaverTimeS: 1` | 25 | Two 40 px `states.charging` texts in the top bar; Q28b estimated about 1150 px in `hu` |
+
+Results: 75 captures, every placeholder verified, 1 detector finding. Reviewed `en` of each, `hu` and `lt` of the main page, and every language's top-bar text and icon bounds from the reports.
+
+| Scenario | Findings | Review |
+| --- | --- | --- |
+| Left charging, both charging | 0 | Each side renders as the right side does in `dual-charging`; the `hu` heading wraps to two lines on both sides without touching the power line. The left top-bar badge has no number because the fixture's connector 1 `Number` is empty, as in `dual-charging` |
+| Both-charging screensaver | 1 (`hu`) | `Töltés folyamatban 87%` ends at x = 1070, so `87%` is cut and the right arrow is off screen (D53; about 1160 px needed with the arrows and 24 px padding). In `nl` the texts end at x = 1000 but the right arrow is at x = 1010 to 1067, 14 px visible (M44). In the other 23 languages the right arrow ends at x = 1000, inside the 24 px padding |
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

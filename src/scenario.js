@@ -798,6 +798,23 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
             return configureChargingState(chargingState, scenario, language);
         });
         systemStructure = fixture.systemStructure;
+    } else if (shape === 'dual-charging') {
+        const readyFixturePath = path.join(repositoryRoot, FIXTURE_DIRECTORY, 'dual_ready.json');
+        const readyFixture = JSON.parse(await readFile(readyFixturePath, 'utf8'));
+        const chargingState = findSingleCcsState(fixture);
+        const readyCcsState = findSingleCcsState(readyFixture);
+        if (!chargingState || !readyCcsState) {
+            throw new Error(`single CCS state was not found in fixture: ${fixturePath} or ${readyFixturePath}`);
+        }
+        // Every connector configured with a charging power charges (the left one only synthetically, Q30a); the others are ready.
+        states = fixture.states.map((state) => {
+            const charging = connectorConfiguration(scenario, state.session.connectorId)?.chargingPowerKw !== undefined;
+            if (state === chargingState) {
+                return configureChargingState(charging ? state : readyCcsState, scenario, language);
+            }
+            return configureChargingState(charging ? createChargingStateOn(state, chargingState, []) : state, scenario, language);
+        });
+        systemStructure = fixture.systemStructure;
     } else if (shape === 'single-ready' || shape === 'single-maintenance') {
         const sourceState = findSingleCcsState(fixture);
         if (!sourceState) {
