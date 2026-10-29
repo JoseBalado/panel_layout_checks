@@ -731,6 +731,56 @@ test('creates a stopped single session for the connected-cable ended screen', as
     assert.equal(state.settings.DisplayCtrlr.MobileQrOnEndedView, false);
     assert.equal(state.settings.TariffCostCtrlr.ShowChargingCostInPanel, false);
     assert.equal(state.settings.ReceiptCtrlr.Enabled, false);
+    assert.equal(state.settings.ReceiptCtrlr.OverrideQRWithReceiptLink, false);
+    assert.equal(state.settings.ReceiptCtrlr.ReceiptUrl, '');
+});
+
+test('creates the post-unplug ended states with the receipt and mobile QR settings panel-ui reads', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const base = configuration.scenarios.find(({ name }) => name === 'single-ended');
+    const stateOf = async (name) => {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        return JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
+    };
+    // panel-ui ended.component: showQrCode needs MobileQrCodeEnabled, MobileQrOnEndedView, and online or simulated;
+    // showReceiptQrCode needs ReceiptCtrlr Enabled, OverrideQRWithReceiptLink, a ReceiptUrl, and cableDisconnectedTimestamp.
+    const expected = new Map([
+        ['single-ended-mobile-qr', { unplugged: false, mobileQr: true, receipt: false }],
+        ['single-ended-unplugged', { unplugged: true, mobileQr: false, receipt: false }],
+        ['single-ended-unplugged-receipt', { unplugged: true, mobileQr: true, receipt: true }],
+        ['single-ended-unplugged-mobile-qr', { unplugged: true, mobileQr: true, receipt: false }],
+    ]);
+
+    for (const [name, { unplugged, mobileQr, receipt }] of expected) {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const { session: { session }, settings } = await stateOf(name);
+
+        assert.equal(scenario.baseState, base.name, name);
+        assert.equal(scenario.online, undefined, name);
+        assert.equal(session.simulated, false, name);
+        assert.equal(session.chargingState, 'Stopped', name);
+        assert.equal(session.chargingEndTime, '2026-01-01T12:25:00.000Z', name);
+        assert.equal(session.checkConnection, undefined, name);
+        // Sessmgr ccsSession.ts: unplug sets cableIsConnected false and cableDisconnectedTimestamp; sessionEnded then
+        // publishes ended, endTime, and endReason EVDisconnected while the session is still active.
+        assert.equal(session.cableIsConnected, !unplugged, name);
+        assert.equal(Boolean(session.cableDisconnectedTimestamp), unplugged, name);
+        assert.equal(session.ended, unplugged || undefined, name);
+        assert.equal(Boolean(session.endTime), unplugged, name);
+        assert.equal(session.endReason, unplugged ? 'EVDisconnected' : undefined, name);
+        assert.equal(session.active, true, name);
+        assert.equal(settings.DisplayCtrlr.MobileQrCodeEnabled && settings.DisplayCtrlr.MobileQrOnEndedView, mobileQr, name);
+        assert.equal(
+            Boolean(settings.ReceiptCtrlr.Enabled && settings.ReceiptCtrlr.OverrideQRWithReceiptLink && settings.ReceiptCtrlr.ReceiptUrl),
+            receipt,
+            name
+        );
+        if (receipt) {
+            assert.equal(settings.ReceiptCtrlr.ReceiptUrl, 'https://receipts.chargeye.io/customer/{{txId}}');
+        }
+        assert.equal(settings.TariffCostCtrlr.ShowChargingCostInPanel, false, name);
+    }
 });
 
 test('creates source-backed static states for every CCS pre-charge phase', async () => {
@@ -1400,6 +1450,9 @@ test('merges the connector session fields of the error and cost scenarios last, 
         'single-ended-cost',
         'single-charging-eichrecht',
         'single-ended-eichrecht',
+        'single-ended-unplugged',
+        'single-ended-unplugged-receipt',
+        'single-ended-unplugged-mobile-qr',
     ]);
     const states = (list) =>
         list.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ message }) => JSON.parse(message));

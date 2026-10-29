@@ -2592,6 +2592,136 @@
             }
         },
         {
+            "name": "single-ended-mobile-qr",
+            "baseState": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 12340,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "expectedVisibleText": ["Scan for receipt"],
+            "mobileQrCode": true,
+            "mobileQrOnEndedView": true,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": false
+        },
+        {
+            "name": "single-ended-unplugged",
+            "baseState": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 12340,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "cableDisconnectedTimestamp": "2026-01-01T12:26:00.000Z",
+                        "cableIsConnected": false,
+                        "endReason": "EVDisconnected",
+                        "endTime": "2026-01-01T12:26:01.000Z",
+                        "ended": true
+                    }
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "mobileQrCode": false,
+            "mobileQrOnEndedView": false,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": false
+        },
+        {
+            "name": "single-ended-unplugged-receipt",
+            "baseState": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 12340,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "cableDisconnectedTimestamp": "2026-01-01T12:26:00.000Z",
+                        "cableIsConnected": false,
+                        "endReason": "EVDisconnected",
+                        "endTime": "2026-01-01T12:26:01.000Z",
+                        "ended": true
+                    }
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "expectedVisibleText": ["receipts.chargeye.io/customer"],
+            "mobileQrCode": true,
+            "mobileQrOnEndedView": true,
+            "overrideQrWithReceiptLink": true,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": true,
+            "receiptUrl": "https://receipts.chargeye.io/customer/{{txId}}",
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": false
+        },
+        {
+            "name": "single-ended-unplugged-mobile-qr",
+            "baseState": "single-ended",
+            "authorizationMethods": [],
+            "chargingEndReason": "Local",
+            "connectors": [
+                {
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "energyWh": 12340,
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW",
+                    "session": {
+                        "cableDisconnectedTimestamp": "2026-01-01T12:26:00.000Z",
+                        "cableIsConnected": false,
+                        "endReason": "EVDisconnected",
+                        "endTime": "2026-01-01T12:26:01.000Z",
+                        "ended": true
+                    }
+                }
+            ],
+            "expectedSelector": "app-ended",
+            "expectedVisibleText": ["Scan for receipt"],
+            "mobileQrCode": true,
+            "mobileQrOnEndedView": true,
+            "productCode": "T500P40C5CS",
+            "receiptEnabled": false,
+            "simulated": false,
+            "startSoc": 21,
+            "showChargingCostInPanel": false
+        },
+        {
             "name": "popup-info",
             "baseState": "single-ready",
             "popup": { "action": "INFO", "selector": "app-info-box.open" },

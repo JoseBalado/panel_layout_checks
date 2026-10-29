@@ -2568,6 +2568,49 @@ Results: 100 captures, every placeholder verified, 26 findings.
 
 Manual finding M41; M39 corrected (`pricingImage` is scaled too).
 
+### Post-unplug ended page (Q29, 2026-10-29)
+
+The ended page after the cable is removed, with no QR, the receipt QR, and the mobile QR; synthetic, no stack. Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| What sessmgr publishes at unplug | `cableIsConnected: false`, `cableDisconnectedTimestamp`, `isCharging: false`; `chargingEndTime` and `internalChargingEndReason` only if not set yet | `ccsSession.ts` lines 2210 to 2236 |
+| What follows | `sessionEnded$` (`EVDisconnected` on unplug) publishes `ended: true`, then `endTime` and `endReason`, then `active: false` with `id: null`, which clears the session | `ccsSession.ts` lines 1196 to 1202 and 2369 to 2488; `authorization.ts` lines 1372 to 1384 |
+| Which state the page shows | The last active one, with `ended`, `endTime`, and `endReason`: app-component keeps the focused state when a new session is neither active nor preparing and the page is `ended`, and returns to the main view after `ENDED_VIEW_FOCUS_TIMEOUT_MS` (30 s), reset at unplug | `app.component.ts` lines 495 to 540, `checkFocusTimeout.ts`, `constants.ts` line 5 |
+| What changes on the page | The end reason and the unlock text get `hidden`; the vehicle image becomes `image_ready_unplug_<type>_no_lock.png`; the plug image is hidden | `ended.component.html` lines 84 to 117 |
+| Receipt QR | `ReceiptCtrlr.Enabled`, `OverrideQRWithReceiptLink`, a `ReceiptUrl`, and `cableDisconnectedTimestamp`; it replaces the battery and the mobile QR. `{{txId}}` is replaced in the code; the label strips templates, empty parameters, the scheme, and trailing slashes and is 10 px | `ended.component.ts` lines 239 to 243, `receipt-link.utils.ts`, `.scss` |
+| Mobile QR | `MobileQrCodeEnabled`, `MobileQrOnEndedView`, and online (or simulated); independent of unplug, so it also shows with the cable connected. The label is the hard-coded `Scan for receipt` (`TODO TRANSLATE AND ACTUAL TEXT`); the code is the mobile status link with `?l=<language>` | `ended.component.ts` line 86, `mobile-link.component.html` lines 6 and 7, `.ts` lines 70 to 90 |
+| Receipt URL | `https://receipts.chargeye.io/customer/{{txId}}`, the most frequent form in charger-node-mono; shown as `receipts.chargeye.io/customer` | charger-node-mono search |
+| Not covered | The Californian pricing branch (`org.openchargealliance.costmsg`): its final-cost message and QR come from the tariff service's final cost, not from configuration | `ended.component.html` lines 27 to 47 |
+
+Implementation:
+
+| Part | Change |
+| --- | --- |
+| Receipt settings | `configureEndedState` reads `receiptUrl` and `overrideQrWithReceiptLink` from the scenario (default `''` and `false`, as before) |
+| Scenarios | `baseState: single-ended` copies; the unplugged ones add the connector `session` fields `cableDisconnectedTimestamp`, `cableIsConnected: false`, `ended: true`, `endTime`, `endReason: EVDisconnected`. The fixture's session `id` is kept for the QR. The QR scenarios are verified with `expectedVisibleText` inside `app-ended` (`Scan for receipt`, the receipt label), because the selector check looks only at the element's own `hidden` class |
+| Tests | One test checks the unplug fields and the QR settings panel-ui reads for the 4 scenarios; the session-field test lists the 3 unplugged ones. 121 tests |
+
+Scenarios:
+
+| Scenario | Content | Languages | Why |
+| --- | --- | --- | --- |
+| `single-ended-mobile-qr` | Mobile QR, cable connected | 25 | The QR column sits between the translated summary and the end-reason and unlock text |
+| `single-ended-unplugged` | No QR | 25 | The translated summary beside the battery |
+| `single-ended-unplugged-receipt` | Receipt QR (mobile QR also enabled, overridden) | 25 | Untranslated label, but beside the translated summary; not sure enough to reduce |
+| `single-ended-unplugged-mobile-qr` | Mobile QR | 25 | As above |
+
+Results: 100 captures, 0 detector findings. Reviewed on 5 x 5 contact sheets and `en` at full size.
+
+| Scenario | Review |
+| --- | --- |
+| Mobile QR, connected | The QR (157 px) and its 2-line label `Scan for receipt` (30 px, 121 px wide) fit between the summary and the right column in all 25; the label is English everywhere and says receipt while the session is still open (M42) |
+| Unplugged | End reason, unlock text, connector badge, and plug gone; the back button and the unlocked vehicle show. Only the left summary is translated; no overlap in any language (`bg` longest) |
+| Receipt | The receipt QR replaces battery and mobile QR; the label `receipts.chargeye.io/customer` is 141 px wide and 10 px high under the code (M43) |
+| Mobile QR, unplugged | As the connected one without the right-hand text; the code differs per language (`l=` parameter) |
+
+`de` and `it` show the English `CHARGING ENDED` here as in `single-ended` (M12). Manual findings M42 and M43.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

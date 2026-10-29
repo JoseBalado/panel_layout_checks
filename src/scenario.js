@@ -695,8 +695,8 @@ function configureEndedState(state, scenario, language) {
     settings.ReceiptCtrlr = {
         ...settings.ReceiptCtrlr,
         Enabled: scenario.receiptEnabled,
-        OverrideQRWithReceiptLink: false,
-        ReceiptUrl: '',
+        OverrideQRWithReceiptLink: scenario.overrideQrWithReceiptLink ?? false,
+        ReceiptUrl: scenario.receiptUrl ?? '',
         ShowReceiptOnMobileStatus: false,
     };
 
