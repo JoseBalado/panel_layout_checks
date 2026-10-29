@@ -2527,6 +2527,47 @@ Results: 127 captures, every placeholder verified, 10 findings. The page under t
 
 Two charging sides on dual (Q30) put two 40 px `states.charging` texts in the bar; `hu` would need about 1150 px, so Q30 should add a screensaver capture.
 
+### Remaining customer images (Q28c, 2026-10-29)
+
+The `authToStopImage`, `infoScreenImage`, and `pricingImage` positions, split from Q28b. Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| When the authorize-to-stop image shows | On a charger only for a `REMOTE_AUTH` session with no notice; the RFID and EMV card images otherwise. In screenshot mode with `forcedPage=authToStop`, a configured image also replaces the `.reading-tag` card, so the image capture renders as on a charger | `please-auth.component.html` lines 9 to 33 |
+| Does sessmgr ask a remote session | Yes: STOP on an authorized `REMOTE_AUTH` session after `authorizationValidUntil` sets `stopWaitingForAuthentication`, unless `AuthRequiredToStopRemoteStartedSessions` is false (default true), the session started in free mode, or the charger is offline with `AllowStopForRemoteStartedSessionsWhenOffline` | `sessmgr` `chargingstop.ts` lines 225 to 275, `charger-config` `defaults.ts` line 31 |
+| Authorize-to-stop layout | `.please-auth-container` 45 % wide, 500 px high, at left 281; the image row above `components.auth.identify_to_stop_charging` (30 px, bold), no size limit; the card is the background image `notif_bgr_full.png` (565 x 572). Built-in card images are 372 x 256 | `.scss`, PNG headers |
+| Info image | Replaces the translated content (`components.info.title`, the authentication list, the operator `InfoText`, the QR link); the title `components.info.charger` stays. `.customer-image` is a fixed 960 x 400 box at top 72, left 32; the `img` keeps its natural size | `info-box.component.html` lines 8 to 34, `.scss` lines 52 to 58 |
+| Pricing image | `#pricingImage` `max-width: 300px`, `max-height: 400px`, `object-fit: contain`, in a bottom-aligned column beside the price list; `.content` is a 930 px row with a 32 px gap and `.price-container` a fixed 625 px | `pricing-menu.component.html` line 94, `.scss` lines 42 to 70 |
+| Operator sizes | The 2022 fixture playlist uses `kp_drop_in_qr.png` (186 x 350) as `authToStopImage` and `kp_info.png` (960 x 400) as `infoScreenImage`; no fixture has a `pricingImage` | `recordedStates/dual_ready.json` top-level `playlist` |
+
+Implementation:
+
+| Part | Change |
+| --- | --- |
+| Popup verification | `verifyCustomerImages` also runs in `capturePopup`, after the popup is open and its images settled; `src/index.js` now allows `customerImages` on `popup` scenarios |
+| `REMOTE_AUTH` state | `single-auth-to-stop-mobile-customer-image` copies `single-auth-to-stop-rfid` with `sessionAuthorizationMethod: REMOTE_AUTH` and `authorizationMethods: ["mobile"]`; no image-less mobile base was added: its text is the RFID scenario's, and without an image screenshot mode draws the RFID animation where a charger shows an empty image |
+| Tests | The base-comparison test compares an `authToStopImage` scenario with itself without images (a new state, like the screensaver) and a popup scenario with the scenario of the same name without `-customer-image`; the authorize-to-stop test covers `REMOTE_AUTH` and checks that `AuthRequiredToStopRemoteStartedSessions` is not false; the popup and pricing tests list the new scenarios. 120 tests |
+
+Scenarios:
+
+| Scenario | Image | Languages | Why |
+| --- | --- | --- | --- |
+| `single-auth-to-stop-mobile-customer-image` | `authToStopImage` 372 x 256 | 25 | The image decides where the translated text starts |
+| `single-auth-to-stop-mobile-customer-image-real-size` | `authToStopImage` 186 x 350 | 25 | The 2022 operator image, 94 px taller |
+| `popup-info-customer-image` | `infoScreenImage` 960 x 400 | 25 | The translated title wraps above the image in long languages |
+| `popup-pricing-customer-image` | `pricingImage` 300 x 400 | 25 | The image narrows the column of the translated valid-until line |
+
+Results: 100 captures, every placeholder verified, 26 findings.
+
+| Scenario | Findings | Review |
+| --- | --- | --- |
+| Authorize to stop, 372 x 256 | 0 | Image at top 48; the text ends at y 425 at most (3 lines in `bg` `lb` `lt`) |
+| Authorize to stop, 186 x 350 | 0 | The text ends at y 519 in `bg` `lb` `lt`: the descenders cross the card's lower edge (about y 517) by 2 px onto its shadow, 1 px above the battery image (top 520). The card is a background image, so the detector has no box to check against (M41) |
+| Info | 25 | The base's D25 serial line under the first button. The image fills 32 to 992 x 72 to 472; every title ends above it, `bg` wraps to 2 lines and ends at y 64 |
+| Pricing | 1 | The base's D32 (`sk`), its box now 625 px instead of 898. The image column gets 273 px, not 300 (930 − 32 − 625), so the 300 x 400 image shows at 273 x 364. The valid-until line wraps to 2 lines in `es` `fi` `fr` `lb` `ro` (one line in the base) and moves the price rows down 33 px; price text ends at x 688, the image starts at x 721 |
+
+Manual finding M41; M39 corrected (`pricingImage` is scaled too).
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

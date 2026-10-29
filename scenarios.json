@@ -370,6 +370,118 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-auth-to-stop-mobile-customer-image",
+            "baseState": "single-auth-to-stop-rfid",
+            "customerImages": { "authToStopImage": "372x256" },
+            "expectedCustomerImages": ["authToStopImage"],
+            "authorizationMethods": ["mobile"],
+            "authorizationRequired": true,
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-please-auth:not(.hidden) #authToStopImage",
+            "forcedPage": "authToStop",
+            "mobileQrCode": false,
+            "productCode": "T500P40C5CS",
+            "sessionAuthorizationMethod": "REMOTE_AUTH",
+            "simulated": false
+        },
+        {
+            "name": "single-auth-to-stop-mobile-customer-image-real-size",
+            "baseState": "single-auth-to-stop-rfid",
+            "customerImages": { "authToStopImage": "186x350" },
+            "expectedCustomerImages": ["authToStopImage"],
+            "authorizationMethods": ["mobile"],
+            "authorizationRequired": true,
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "expectedSelector": "app-please-auth:not(.hidden) #authToStopImage",
+            "forcedPage": "authToStop",
+            "mobileQrCode": false,
+            "productCode": "T500P40C5CS",
+            "sessionAuthorizationMethod": "REMOTE_AUTH",
+            "simulated": false
+        },
+        {
+            "name": "popup-info-customer-image",
+            "baseState": "single-ready",
+            "customerImages": { "infoScreenImage": "960x400" },
+            "expectedCustomerImages": ["infoScreenImage"],
+            "popup": { "action": "INFO", "selector": "app-info-box.open" },
+            "authorizationMethods": ["rfid", "mobile", "evmac", "emv"],
+            "chargerSerialNumber": "ABC123",
+            "connectorName": "2",
+            "displayController": {
+                "AppName": "Kempower Charge",
+                "InfoQrCodeLink": "https://kempower.com",
+                "InfoText": "Welcome to the Kempower charger panel. For more information, visit our website or contact support.",
+                "SettingsEnabled": true,
+                "ShowSystemInformationBtnAlways": true
+            },
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "satelliteProductCode": "SC5BSL",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "popup-pricing-customer-image",
+            "baseState": "single-ready",
+            "customerImages": { "pricingImage": "300x400" },
+            "expectedCustomerImages": ["pricingImage"],
+            "popup": { "action": "PRICING_MENU", "selector": "app-pricing-menu.open" },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "tariff": {
+                "country_code": "FI",
+                "party_id": "0",
+                "id": "00000000-0000-4000-8000-000000000201",
+                "currency": "EUR",
+                "end_date_time": "2026-12-31T21:59:00Z",
+                "elements": [
+                    {
+                        "price_components": [
+                            { "type": "FLAT", "price": 2, "vat": 25.5, "step_size": 1 },
+                            { "type": "ENERGY", "price": 0.55, "vat": 25.5, "step_size": 1000 },
+                            { "type": "TIME", "price": 0.1, "vat": 25.5, "step_size": 60 },
+                            { "type": "PARKING_TIME", "price": 0.5, "vat": 25.5, "step_size": 60 }
+                        ]
+                    }
+                ]
+            },
+            "tariffCostController": { "ShowTariffsInPanel": true },
+            "timezone": "Europe/Helsinki",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
             "name": "single-ready-screensaver",
             "baseState": "single-ready",
             "matrixLanguages": ["en"],

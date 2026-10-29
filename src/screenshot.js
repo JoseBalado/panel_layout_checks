@@ -924,6 +924,9 @@ async function capturePopup(page) {
         await waitForTranslatedGraphLabel(page);
     }
     await waitForImagesToSettle(page);
+    if (scenario.customerImages) {
+        await verifyCustomerImages(page);
+    }
     const result = await capture(page);
     const elapsed = Date.now() - popupOpenedAt;
     if (!(await page.$(selector))) {

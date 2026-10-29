@@ -310,8 +310,8 @@ function validateCustomerImages(scenario) {
     ) {
         throw new Error(`${name}: expectedCustomerImages must list the customerImages positions the capture shows, possibly none`);
     }
-    if (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance) {
-        throw new Error(`${name}: customerImages are verified on a static capture only`);
+    if (scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance) {
+        throw new Error(`${name}: customerImages are verified on a static or popup capture only`);
     }
     const screensaverTimeS = scenario.displayController?.ScreensaverTimeS;
     if (expectedCustomerImages.includes('screensaver') && !(Number.isInteger(screensaverTimeS) && screensaverTimeS >= 1 && screensaverTimeS <= 3)) {

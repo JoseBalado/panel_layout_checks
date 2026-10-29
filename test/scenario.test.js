@@ -72,11 +72,16 @@ test('publishes the messages of its base scenario for every customer-image scena
             .filter(({ topic }) => !['kempower/config/playlist', 'kempower/onlinestatus/0'].includes(topic))
             .map((publication) => refreshDueTimes(publication, 0));
     for (const scenario of scenarios) {
-        // A screensaver scenario is a new state: it shortens the screensaver timeout, and may end or add sessions.
+        // A screensaver scenario is a new state: it shortens the screensaver timeout, and may end or add sessions. An
+        // authToStopImage scenario is a REMOTE_AUTH session, which no scenario without images has. A popup's base is the
+        // scenario of the same name without the -customer-image suffix.
         const { customerImages, expectedCustomerImages, ...withoutImages } = scenario;
-        const base = customerImages.screensaver
-            ? withoutImages
-            : configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        const baseName = scenario.popup ? scenario.name.replace(/-customer-image$/, '') : scenario.baseState;
+        const base =
+            customerImages.screensaver || customerImages.authToStopImage
+                ? withoutImages
+                : configuration.scenarios.find(({ name }) => name === baseName);
+        assert.ok(base, scenario.name);
         const [publications, basePublications] = await Promise.all(
             [scenario, base].map((source) => createScenarioPublications({ language: 'en', repositoryRoot, scenario: source }))
         );
@@ -890,7 +895,12 @@ test('switches every overlay scenario from the prompt to the sessmgr fields of i
 
 test('creates an authorized charging session waiting for authentication to stop', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const expected = { 'single-auth-to-stop-rfid': 'RFID_TOKEN', 'single-auth-to-stop-emv': 'EMV' };
+    const expected = {
+        'single-auth-to-stop-rfid': 'RFID_TOKEN',
+        'single-auth-to-stop-emv': 'EMV',
+        'single-auth-to-stop-mobile-customer-image': 'REMOTE_AUTH',
+        'single-auth-to-stop-mobile-customer-image-real-size': 'REMOTE_AUTH',
+    };
     const scenarios = configuration.scenarios.filter(
         ({ authorizationEvent, forcedPage }) => forcedPage === 'authToStop' && !authorizationEvent
     );
@@ -909,6 +919,8 @@ test('creates an authorized charging session waiting for authentication to stop'
         assert.equal(settings.AuthCtrlr.Enabled, true);
         assert.equal(settings.AuthCtrlr.RfidAllowLocalStop, false);
         assert.equal(settings.AuthCtrlr.EMVAllowLocalStop, false);
+        // Sessmgr chargingstop.ts asks a REMOTE_AUTH session for authorization unless this is false (default true).
+        assert.notEqual(settings.AuthCtrlr.AuthRequiredToStopRemoteStartedSessions, false);
         assert.equal(session.session.authorizationMethod, expected[scenario.name], scenario.name);
         assert.equal(session.session.authorized, true);
         assert.equal(session.session.authorizationState, 'AUTHORIZED');
@@ -1096,6 +1108,8 @@ test('builds every popup scenario on the unchanged session of its base scenario'
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const popupScenarios = configuration.scenarios.filter(({ popup }) => popup);
     assert.deepEqual(popupScenarios.map(({ name }) => name), [
+        'popup-info-customer-image',
+        'popup-pricing-customer-image',
         'popup-info',
         'popup-settings',
         'popup-language-menu',
@@ -1206,7 +1220,7 @@ test('opens the settings popup over the recorded input current without operator 
 
 test('publishes a pricing tariff with all four price components, and two parking periods in its variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const scenarios = configuration.scenarios.filter(({ name }) => name.startsWith('popup-pricing'));
+    const scenarios = configuration.scenarios.filter(({ name, customerImages }) => name.startsWith('popup-pricing') && !customerImages);
     assert.deepEqual(scenarios.map(({ name }) => name), ['popup-pricing', 'popup-pricing-parking-periods']);
     for (const scenario of scenarios) {
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
