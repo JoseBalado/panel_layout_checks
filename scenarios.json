@@ -1666,6 +1666,210 @@
             "productCode": "C501P80DC5BSD4"
         },
         {
+            "name": "triple-charging-left",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-charging-middle",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 11,
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["11"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-charging-left-right",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 21,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 87,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19", "21", "87"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-charging-middle-right",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 21,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 87,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 11,
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["21", "87", "11"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-charging-left-middle",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 11,
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19", "11"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-charging-all",
+            "baseState": "triple-charging",
+            "displayController": { "ShowPowerRange": true },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 1,
+                    "connectorName": "A",
+                    "maxPowerKw": 40,
+                    "plugType": "ChaDeMo",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 21,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 87,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                {
+                    "chargingPowerKw": 11,
+                    "connectorId": 3,
+                    "connectorName": "C",
+                    "maxPowerKw": 22,
+                    "plugType": "AC",
+                    "supplementaryNote": "3.6 - 22 kW"
+                }
+            ],
+            "expectedVisibleText": ["38", "19", "21", "87", "11"],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
             "name": "dual-unavailable",
             "authorizationMethods": [],
             "connectors": [

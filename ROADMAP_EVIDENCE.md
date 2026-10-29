@@ -2646,6 +2646,44 @@ Results: 75 captures, every placeholder verified, 1 detector finding. Reviewed `
 | Left charging, both charging | 0 | Each side renders as the right side does in `dual-charging`; the `hu` heading wraps to two lines on both sides without touching the power line. The left top-bar badge has no number because the fixture's connector 1 `Number` is empty, as in `dual-charging` |
 | Both-charging screensaver | 1 (`hu`) | `Töltés folyamatban 87%` ends at x = 1070, so `87%` is cut and the right arrow is off screen (D53; about 1160 px needed with the arrows and 24 px padding). In `nl` the texts end at x = 1000 but the right arrow is at x = 1010 to 1067, 14 px visible (M44). In the other 23 languages the right arrow ends at x = 1000, inside the 24 px padding |
 
+### Mirrored and simultaneous triple charging (Q30b, 2026-10-29)
+
+All of Q30b is synthetic; no tester has confirmed that a triple charger runs these combinations, so its findings are labelled `synthetic, hardware support unconfirmed`.
+
+Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Screen positions | Left A (connector 1, ChaDeMo), middle C (connector 3, AC), right B (connector 2, CCS). The existing `triple-charging` therefore covers the right side only, and the middle had been captured only behind the AC charging-details popup. The roadmap row's "right only" was already done; the missing single combination was the middle | First `triple-charging-all` capture; `triple-panel.component.html` |
+| Components | Left and right: `app-triple-charging` (heading 40 px); middle: `app-triple-charging-middle` (heading 35 px). Each position hides its ready, charging, and ended components independently (`leftState`, `middleState`, `rightState`) | `triple-panel.component.html` lines 21 to 214 |
+| Middle heading | `.status`: 35 px, fixed 59 px height, no width limit, so as wide as the 270 px middle column (`.middle`, x = 377 to 647). The `.panel-divider`s (8 px, absolute) sit 12 px inside that column and are drawn in front of it, leaving 230 px | `triple-charging-middle.component.scss` lines 14 to 20; `triple-panel.component.scss` lines 24 to 31 and 122 to 127 |
+| Code change | None: the `triple-charging` branch of `src/scenario.js` already charges every connector with a `chargingPowerKw` (CCS session on A, AC session without the DC-only fields on C) | `src/scenario.js` |
+
+Scenarios, all with `baseState: triple-charging`, 25 languages (new translated texts in `app-triple-charging` on the left and `app-triple-charging-middle`, next to other translated texts):
+
+| Scenario | Charging (A 38 kW SoC 19, C 11 kW, B 21 kW SoC 87) | `expectedVisibleText` |
+| --- | --- | --- |
+| `triple-charging-left` | A | `38`, `19` |
+| `triple-charging-middle` | C | `11` |
+| `triple-charging-left-middle` | A, C | `38`, `19`, `11` |
+| `triple-charging-left-right` | A, B | `38`, `19`, `21`, `87` |
+| `triple-charging-middle-right` | C, B | `21`, `87`, `11` |
+| `triple-charging-all` | A, C, B | all five |
+
+For `triple-*` scenarios `expectedVisibleText` is checked against the whole visible `app-triple-panel`, so the distinct values verify each charging position. One unit test checks that exactly the configured connectors charge, with their power and SoC: 123 tests.
+
+Results: 150 captures, every placeholder verified, 217 detector findings, all reviewed with the reports and the `hu`, `ru`, `nl`, `lb`, and `en` captures of `triple-charging-all` plus a zoomed crop of the middle heading in those four languages.
+
+| Group | Findings | Review |
+| --- | --- | --- |
+| D1, middle ready | 100 (`-left`, `-left-right`, 2 per capture) | As in `triple-ready`. When the middle charges, its plug image is gone and `3.6 - 22 kW` is fully visible |
+| D3, side heading | 63 (9 per charging side) | The left heading mirrors the right one: `hu` `lb` `nl` `ru` wrap under the power icon; `hu` also touches the left battery |
+| D18, D23, ready side | 11 and 3 | As in `triple-ready` on the positions that stay ready |
+| D54, middle heading wraps | 24 (`hu` `lb` `nl`) | Second line under `icon_power.png`: `FOLYA_ATBAN`, `AC__EF`, `GELU_DEN` |
+| D55, middle heading under the dividers | 16 (`hu` `ru`) | `ru` stays on one line (its measured text box, 272 px, is about the 270 px column width, so it does not wrap) and loses part of `И` and `А`; `hu` wraps and loses part of `F` and `N` |
+
+Middle heading width in the other languages (M45): `nl` `LAADPROCES` 228 px, 1 px from each divider; `pl` 216 px, `ca` and `lt` 7 to 12 px clear; all others narrower.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

@@ -684,6 +684,33 @@ test('charges every triple connector that has a charging power and ends the ones
     }
 });
 
+test('charges exactly the configured connectors of the mirrored and simultaneous triple scenarios', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const expected = {
+        'triple-charging-left': { 1: [38, 19] },
+        'triple-charging-middle': { 3: [11, undefined] },
+        'triple-charging-left-right': { 1: [38, 19], 2: [21, 87] },
+        'triple-charging-middle-right': { 2: [21, 87], 3: [11, undefined] },
+        'triple-charging-left-middle': { 1: [38, 19], 3: [11, undefined] },
+        'triple-charging-all': { 1: [38, 19], 2: [21, 87], 3: [11, undefined] },
+    };
+    for (const [name, chargingConnectors] of Object.entries(expected)) {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const sessions = publications
+            .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+            .map(({ message }) => JSON.parse(message).session);
+        assert.deepEqual(sessions.map(({ connectorId }) => connectorId), [1, 2, 3], name);
+        for (const { connectorId, session } of sessions) {
+            const charging = chargingConnectors[connectorId];
+            assert.equal(session.isCharging, Boolean(charging), `${name} connector ${connectorId}`);
+            if (charging) {
+                assert.deepEqual([session.powerkW, session.SoC], charging, `${name} connector ${connectorId}`);
+            }
+        }
+    }
+});
+
 test('removes fixture simulation mode from the production single-charging baseline', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
