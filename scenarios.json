@@ -370,6 +370,163 @@
             "supplementaryNote": "40 kW"
         },
         {
+            "name": "single-ready-screensaver",
+            "baseState": "single-ready",
+            "matrixLanguages": ["en"],
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectorName": "2",
+            "maxPowerKw": 40,
+            "mobileQrCode": false,
+            "plugType": "CCS",
+            "plugTypeDetail": "CCS2",
+            "plugTypeIcon": true,
+            "productCode": "T500P40C5CS",
+            "supplementaryNote": "40 kW"
+        },
+        {
+            "name": "dual-charging-screensaver",
+            "baseState": "dual-charging",
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "dual-charging-screensaver-full-screen",
+            "baseState": "dual-charging",
+            "matrixLanguages": ["en"],
+            "customerImages": { "screensaver": "1024x600" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "dual-ended-screensaver",
+            "baseState": "dual-charging",
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ScreensaverTimeS": 1 },
+            "expectedSelector": "app-dual-ended",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "connectorId": 1,
+                    "connectorName": "",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "supplementaryNote": "40 kW"
+                },
+                {
+                    "chargingEnded": true,
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 82,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "productCode": "T500P40CC5CS"
+        },
+        {
+            "name": "triple-charging-screensaver",
+            "baseState": "triple-charging",
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectors": [
+                { "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "supplementaryNote": "20 - 40 kW" },
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "B",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "soc": 19,
+                    "supplementaryNote": "20 - 40 kW"
+                },
+                { "connectorId": 3, "connectorName": "C", "maxPowerKw": 22, "plugType": "AC", "supplementaryNote": "3.6 - 22 kW" }
+            ],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-screensaver-all-charging",
+            "baseState": "triple-charging",
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectors": [
+                { "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingPowerKw": 38, "connectorId": 2, "connectorName": "B", "maxPowerKw": 40, "plugType": "CCS", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingPowerKw": 22, "connectorId": 3, "connectorName": "C", "maxPowerKw": 22, "plugType": "AC", "soc": 100, "supplementaryNote": "3.6 - 22 kW" }
+            ],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
+            "name": "triple-screensaver-all-ended",
+            "baseState": "triple-charging",
+            "customerImages": { "screensaver": "1024x520" },
+            "expectedCustomerImages": ["screensaver"],
+            "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
+            "authorizationMethods": [],
+            "connectors": [
+                { "chargingEnded": true, "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingEnded": true, "chargingPowerKw": 38, "connectorId": 2, "connectorName": "B", "maxPowerKw": 40, "plugType": "CCS", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingEnded": true, "chargingPowerKw": 22, "connectorId": 3, "connectorName": "C", "maxPowerKw": 22, "plugType": "AC", "soc": 100, "supplementaryNote": "3.6 - 22 kW" }
+            ],
+            "productCode": "C501P80DC5BSD4"
+        },
+        {
             "name": "single-charging",
             "authorizationMethods": [],
             "connectors": [

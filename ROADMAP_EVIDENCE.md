@@ -2477,6 +2477,56 @@ Results: 176 captures, every placeholder verified, 52 findings.
 
 Manual findings: M39 (only `appImage` is scaled; the operator's image size decides the fit) and M40 (dual divider stub).
 
+### Screensaver (Q28b, 2026-10-29)
+
+Q28b was split from the remaining customer-image work (2026-10-29): Q28b covers the screensaver and its top bar; `authToStopImage`, `infoScreenImage`, and `pricingImage` moved to Q28c, because they need verification on popup captures and, for `authToStopImage`, a new `REMOTE_AUTH` base state.
+
+Source reading at the checked-out charger-node-mono:
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| When it shows | `app-screensaver` needs `showScreensaver`, a playlist `screensaver` image, and no maintenance, disabled or unavailable connector, or equipment stop. `showScreensaver` starts `true`; a popup or a page other than the main page (`currentPage` unset or `instructions`) hides it, and returning restarts a `DisplayCtrlr.ScreensaverTimeS` timer (30 s if unset or 0) | `app.component.html` lines 313 to 342, `app.component.ts` `checkScreenSaver`, `startScreenSaverTimer` |
+| Timer in the capture | The language menu is a popup, so selection hides the screensaver; the scenarios set `ScreensaverTimeS: 1`, and the static capture's `verifyCustomerImages` (up to 5 s) waits for the image. No change to `screenshot.js` was needed | Captures |
+| Settings source | `this.settings` is the connector state's `settings`, so the existing `displayController` field sets it | `app.component.ts` line 613 |
+| Top bar | One entry per left, middle, right connector: `states.charging` or `states.ended` plus `SoC %` when set, else `<plug type> <max kW> kW`; an absent connector is an empty span. 40 px, 30 px when all three connectors exist; `white-space: nowrap`, `justify-content: space-between`, 24 px side padding, no width limit or shrink rule; arrows only beside the left and right entries | `screensaver.component.html`, `.ts`, `.scss` |
+| Image | `.customizable-area` 1024 x 520 below the 80 px bar, `align-items: center`, `img` `flex-shrink: 0`, natural size (M39) | `screensaver.component.scss` |
+| Single | Charging leaves the main page, so the screensaver can show only over the ready page; the single connector is on the right | `app.component.ts` lines 600 to 608 |
+| CHAdeMO | The template prints `CHAdeMO` for `plugType === 'CHAdeMO'`; the triple fixture has `ChaDeMo` (an old `CombinedState` type, `ncm/build/.../combinedState.d.ts` line 88), while current sessmgr publishes `CHAdeMO` (`chademoSession.ts` line 1171). The captures show `ChaDeMo 40 kW`. Every panel-ui `CHAdeMO` branch (`single-ready`, `active`, `ended`) is skipped in the triple scenarios; recorded for Q31 | `combinedState.ts` line 266 |
+
+Longest top-bar texts: `states.charging` `hu` `Töltés folyamatban`, `nl` `Laadproces actief`, `ru` `Идет зарядка`; `states.ended` `lt` `Įkrovimas baigtas`. `bg` `Зает` ("occupied") for `states.charging` is already M38.
+
+Implementation:
+
+| Part | Change |
+| --- | --- |
+| Connector `chargingEnded` | `src/scenario.js` `endSession`: the ended fields `configureEndedState` already set (`Stopped`, `chargingEndTime`, `isCharging: false`, power 0, `endSoC`), now also applied to a connector with `chargingEnded: true` (end reason `Local`); `src/index.js` requires a `chargingPowerKw` on that connector |
+| Triple DC charging | On a `triple-charging` base, any connector with a `chargingPowerKw` charges: the CHAdeMO connector gets the recorded CCS session with its DC fields (`createChargingStateOn`), the AC connector the same without them. Before, a charging power on connector 1 was rejected |
+| Validation | A shown `screensaver` needs `displayController.ScreensaverTimeS` of 1 to 3 |
+| Tests | The rejection test was replaced by one for all-charging and all-ended triple sessions; the customer-image test compares a screensaver scenario with itself without images (it changes the timer and may add sessions), the Q28a scenarios still with their base. 120 tests |
+
+Scenarios:
+
+| Scenario | Base | Image | Languages | Why |
+| --- | --- | --- | --- | --- |
+| `single-ready-screensaver` | `single-ready` | 1024 x 520 | `en` | Only `CCS 40 kW`, no translated text |
+| `dual-charging-screensaver` | `dual-charging` | 1024 x 520 | 25 | `states.charging` at 40 px beside the other side's plug and power |
+| `dual-charging-screensaver-full-screen` | `dual-charging` | 1024 x 600 | `en` | An operator image made for the whole screen; geometric, language independent |
+| `dual-ended-screensaver` | `dual-charging`, connector 2 `chargingEnded`, SoC 82 | 1024 x 520 | 25 | `states.ended` (`expectedSelector` `app-dual-ended`) |
+| `triple-charging-screensaver` | `triple-charging` | 1024 x 520 | 25 | 30 px, one charging connector |
+| `triple-screensaver-all-charging` | `triple-charging`, all three charging, SoC 100 | 1024 x 520 | 25 | Synthetic worst case (user, 2026-10-28); SoC on AC is not realistic for IEC 61851 AC |
+| `triple-screensaver-all-ended` | `triple-charging`, all three ended, SoC 100 | 1024 x 520 | 25 | Same, with `states.ended`; per language the longer of the two is the worst case |
+
+Results: 127 captures, every placeholder verified, 10 findings. The page under the screensaver produced no finding.
+
+| Scenario | Findings | Review |
+| --- | --- | --- |
+| Single, dual charging, dual ended, triple charging | 0 | Every text fits; widest `hu` `Töltés folyamatban 19%` (477 px at 40 px on dual), `lt` `Įkrovimas baigtas 82%` |
+| Triple all charging | 3 (`hu` `nl` `ru`) | The bar runs past the right edge; the third text is cut and the right arrow is off screen (D50) |
+| Triple all ended | 1 (`lt`) | Same (D50) |
+| Full screen | 6 (`en`) | The image starts 40 px above its area and covers the lower half of the four top-bar texts (D51) and both arrows (D52) |
+
+Two charging sides on dual (Q30) put two 40 px `states.charging` texts in the bar; `hu` would need about 1150 px, so Q30 should add a screensaver capture.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

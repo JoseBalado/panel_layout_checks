@@ -72,7 +72,11 @@ test('publishes the messages of its base scenario for every customer-image scena
             .filter(({ topic }) => !['kempower/config/playlist', 'kempower/onlinestatus/0'].includes(topic))
             .map((publication) => refreshDueTimes(publication, 0));
     for (const scenario of scenarios) {
-        const base = configuration.scenarios.find(({ name }) => name === scenario.baseState);
+        // A screensaver scenario is a new state: it shortens the screensaver timeout, and may end or add sessions.
+        const { customerImages, expectedCustomerImages, ...withoutImages } = scenario;
+        const base = customerImages.screensaver
+            ? withoutImages
+            : configuration.scenarios.find(({ name }) => name === scenario.baseState);
         const [publications, basePublications] = await Promise.all(
             [scenario, base].map((source) => createScenarioPublications({ language: 'en', repositoryRoot, scenario: source }))
         );
@@ -611,14 +615,36 @@ test('charges the triple AC connector with a sessmgr-like AC session when it has
     assert.ok(Date.parse(byConnector[3].timestamp) > Date.parse(acSession.chargingStartTime));
 });
 
-test('rejects a CCS charging power on a triple connector without the recorded CCS session', async () => {
+test('charges every triple connector that has a charging power and ends the ones marked chargingEnded', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
-    const scenario = structuredClone(configuration.scenarios.find(({ name }) => name === 'triple-charging'));
-    scenario.connectors[0].chargingPowerKw = 30;
-    await assert.rejects(
-        createScenarioPublications({ language: 'en', repositoryRoot, scenario }),
-        /recorded CCS charging session belongs to connector 2, not 1/
-    );
+    const sessions = async (name) => {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        return Object.fromEntries(
+            publications
+                .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+                .map(({ message }) => JSON.parse(message).session)
+                .map((session) => [session.connectorId, session])
+        );
+    };
+    const charging = await sessions('triple-screensaver-all-charging');
+    assert.deepEqual(Object.values(charging).map(({ plugType }) => plugType), ['ChaDeMo', 'CCS', 'AC']);
+    for (const { session } of Object.values(charging)) {
+        assert.equal(session.isCharging, true);
+        assert.equal(session.SoC, 100);
+    }
+    assert.ok('voltage' in charging[1].session);
+    assert.equal('voltage' in charging[3].session, false);
+
+    const ended = await sessions('triple-screensaver-all-ended');
+    for (const { session } of Object.values(ended)) {
+        assert.equal(session.isCharging, false);
+        assert.equal(session.chargingState, 'Stopped');
+        assert.equal(session.chargingEndReason, 'Local');
+        assert.ok(session.chargingEndTime);
+        assert.equal(session.powerkW, 0);
+        assert.equal(session.endSoC, 100);
+    }
 });
 
 test('removes fixture simulation mode from the production single-charging baseline', async () => {

@@ -270,12 +270,13 @@ function findSingleCcsState(fixture) {
     );
 }
 
-// An AC charging session on a recorded AC connector, built from the recorded CCS charging session.
-function createAcChargingState(acState, ccsChargingState) {
-    const chargingState = structuredClone(acState);
+// A charging session on another recorded connector (AC, or the triple's CHAdeMO), built from the recorded CCS charging
+// session without the fields that connector's session type does not publish.
+function createChargingStateOn(readyState, ccsChargingState, removedFields) {
+    const chargingState = structuredClone(readyState);
     chargingState.session.timestamp = ccsChargingState.session.timestamp;
     chargingState.session.session = structuredClone(ccsChargingState.session.session);
-    for (const field of DC_ONLY_SESSION_FIELDS) {
+    for (const field of removedFields) {
         delete chargingState.session.session[field];
     }
     return chargingState;
@@ -675,6 +676,9 @@ function configureChargingState(state, scenario, language) {
     if (scenario.simulated !== undefined) {
         configuredState.session.session.simulated = scenario.simulated;
     }
+    if (connector.chargingEnded) {
+        endSession(configuredState.session.session, 'Local', configuredState.session.session.startSoC);
+    }
     if (configuredState.session.session.isCharging && configuredState.session.session.active === undefined) {
         configuredState.session.session.active = true;
     }
@@ -696,28 +700,33 @@ function configureEndedState(state, scenario, language) {
         ShowReceiptOnMobileStatus: false,
     };
 
-    Object.assign(configuredState.session.session, {
+    endSession(configuredState.session.session, scenario.chargingEndReason, scenario.startSoc);
+    return configuredState;
+}
+
+// A session stopped from the panel with the cable still connected, as sessmgr publishes it.
+function endSession(session, chargingEndReason, startSoC) {
+    Object.assign(session, {
         active: true,
         alarms: [],
         cableDisconnectedTimestamp: undefined,
         cableIsConnected: true,
-        chargingEndReason: scenario.chargingEndReason,
+        chargingEndReason,
         chargingEndSource: 'panel',
         chargingEndTime: '2026-01-01T12:25:00.000Z',
         chargingStartTime: '2026-01-01T12:00:00.000Z',
         chargingState: 'Stopped',
         chargingStateChangeTimestamp: '2026-01-01T12:25:00.000Z',
-        endSoC: configuredState.session.session.SoC,
+        endSoC: session.SoC,
         endTime: undefined,
-        internalChargingEndReason: scenario.chargingEndReason,
+        internalChargingEndReason: chargingEndReason,
         isCharging: false,
         isPreparing: false,
         powerkW: 0,
         powerW: 0,
-        startSoC: scenario.startSoc,
+        startSoC,
         stopAvailable: false,
     });
-    return configuredState;
 }
 
 function configureAuthorizeToStopState(state, scenario, language) {
@@ -781,10 +790,10 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
                 return configureChargingState(state, scenario, language);
             }
             if (state.session.plugType === 'AC') {
-                return configureChargingState(createAcChargingState(state, chargingState), scenario, language);
+                return configureChargingState(createChargingStateOn(state, chargingState, DC_ONLY_SESSION_FIELDS), scenario, language);
             }
             if (connectorId !== chargingState.session.connectorId) {
-                throw new Error(`${scenario.name}: the recorded CCS charging session belongs to connector ${chargingState.session.connectorId}, not ${connectorId}`);
+                return configureChargingState(createChargingStateOn(state, chargingState, []), scenario, language);
             }
             return configureChargingState(chargingState, scenario, language);
         });

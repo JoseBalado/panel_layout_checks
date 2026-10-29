@@ -182,6 +182,10 @@ function validateConfiguration(configuration) {
             throw new Error(`${scenario.name}: the system information popup is not translated, so it needs matrixLanguages`);
         }
         for (const connector of scenario.connectors ?? []) {
+            if (connector.chargingEnded !== undefined && (connector.chargingEnded !== true || connector.chargingPowerKw === undefined)) {
+                // The ended session is built from the connector's charging session.
+                throw new Error(`${scenario.name}: connector ${connector.connectorId} chargingEnded must be true, on a connector with a chargingPowerKw`);
+            }
             if (
                 connector.powerLimitation !== undefined &&
                 (!POWER_LIMITATIONS.includes(connector.powerLimitation) ||
@@ -308,6 +312,11 @@ function validateCustomerImages(scenario) {
     }
     if (scenario.popup || scenario.switchTo || scenario.authorizationEvent || scenario.initializing || scenario.bootGraceMaintenance) {
         throw new Error(`${name}: customerImages are verified on a static capture only`);
+    }
+    const screensaverTimeS = scenario.displayController?.ScreensaverTimeS;
+    if (expectedCustomerImages.includes('screensaver') && !(Number.isInteger(screensaverTimeS) && screensaverTimeS >= 1 && screensaverTimeS <= 3)) {
+        // Language selection hides the screensaver and restarts its timer (default 30 s); the capture waits up to 5 s.
+        throw new Error(`${name}: a shown screensaver needs displayController.ScreensaverTimeS of 1 to 3 seconds`);
     }
 }
 
