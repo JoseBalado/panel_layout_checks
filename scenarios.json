@@ -739,6 +739,7 @@
                 }
             ],
             "expectedVisibleText": ["38", "19"],
+            "mobileQrCode": true,
             "productCode": "T500P40C5CS",
             "simulated": false
         },

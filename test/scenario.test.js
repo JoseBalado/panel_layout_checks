@@ -768,14 +768,114 @@ test('charges exactly the configured connectors of the mirrored and simultaneous
     }
 });
 
-test('removes fixture simulation mode from the production single-charging baseline', async () => {
+test('filters single charging to the recorded CCS session on connector 2 with explicit metadata and no simulation mode', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
-    const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
-    const statePublication = publications.find(({ topic }) => topic.startsWith('kempower/panel/state/'));
-    const state = JSON.parse(statePublication.message);
+    const publications = await createScenarioPublications({ language: 'de', repositoryRoot, scenario });
 
-    assert.equal(state.session.session.simulated, false);
+    const structure = JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/system_structure').message);
+    const statePublications = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/'));
+    const [{ session, settings }] = statePublications.map(({ message }) => JSON.parse(message));
+
+    assert.deepEqual(
+        structure.outputs.map(({ symbol, connectors }) => [
+            symbol,
+            connectors.map(({ satellite, connector, type }) => [satellite, connector, type]),
+        ]),
+        [['output_S1_C2', [[1, 2, 'ccs']]]]
+    );
+    assert.deepEqual(structure.static_routing.data, [{ from: ['pmc_1B'], to: 'output_S1_C2' }]);
+    assert.deepEqual(
+        statePublications.map(({ topic, retain }) => [topic, retain]),
+        [['kempower/panel/state/1/2', false]]
+    );
+    assert.deepEqual(
+        {
+            connectorId: session.connectorId,
+            satelliteId: session.satelliteId,
+            available: session.available,
+            disabled: session.disabled,
+            hwFailure: session.hwFailure,
+            plugType: session.plugType,
+            plugTypeDetail: session.plugTypeDetail,
+            maxPowerkW: session.maxPowerkW,
+            maxPowerkWPresent: session.maxPowerkWPresent,
+        },
+        {
+            connectorId: 2,
+            satelliteId: 1,
+            available: true,
+            disabled: false,
+            hwFailure: false,
+            plugType: 'CCS',
+            plugTypeDetail: 'CCS2',
+            maxPowerkW: 40,
+            maxPowerkWPresent: 40,
+        }
+    );
+    assert.deepEqual(
+        {
+            active: session.session.active,
+            simulated: session.session.simulated,
+            authorized: session.session.authorized,
+            cableIsConnected: session.session.cableIsConnected,
+            isCharging: session.session.isCharging,
+            isPreparing: session.session.isPreparing,
+            chargingState: session.session.chargingState,
+            chargingEndTime: session.session.chargingEndTime,
+            powerkW: session.session.powerkW,
+            powerW: session.session.powerW,
+            maxPowerkW: session.session.maxPowerkW,
+            SoC: session.session.SoC,
+            startSoC: session.session.startSoC,
+            powerLimitation: session.session.powerLimitation,
+        },
+        {
+            active: true,
+            simulated: false,
+            authorized: true,
+            cableIsConnected: true,
+            isCharging: true,
+            isPreparing: false,
+            chargingState: 'Charging',
+            chargingEndTime: undefined,
+            powerkW: 38,
+            powerW: 38000,
+            maxPowerkW: 38,
+            SoC: 19,
+            startSoC: 19,
+            powerLimitation: 'Vehicle',
+        }
+    );
+    assert.deepEqual(
+        {
+            Number: settings.DisplayMessageCtrlr.Number,
+            SupplementaryNote: settings.DisplayMessageCtrlr.SupplementaryNote,
+        },
+        { Number: '2', SupplementaryNote: '40 kW' }
+    );
+    assert.equal(settings.DisplayCtrlr.DefaultUiLanguage, 'de');
+    assert.equal(settings.DisplayCtrlr.MobileQrCodeEnabled, true);
+    assert.deepEqual(
+        JSON.parse(publications.find(({ topic }) => topic === 'kempower/config/DisplayCtrlr').message),
+        settings.DisplayCtrlr
+    );
+    assert.equal(publications.find(({ topic }) => topic === 'kempower/config/productcode').message, 'T500P40C5CS');
+});
+
+test('applies the scenario mobile QR setting to a charging state and otherwise keeps the fixture value', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const scenario = configuration.scenarios.find(({ name }) => name === 'single-charging');
+    const mobileQrCodeEnabled = async (changedScenario) => {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario: changedScenario });
+        const state = JSON.parse(publications.find(({ topic }) => topic.startsWith('kempower/panel/state/')).message);
+        return state.settings.DisplayCtrlr.MobileQrCodeEnabled;
+    };
+    const { mobileQrCode, ...withoutMobileQrCode } = scenario;
+
+    assert.equal(mobileQrCode, true);
+    assert.equal(await mobileQrCodeEnabled({ ...scenario, mobileQrCode: false }), false);
+    assert.equal(await mobileQrCodeEnabled(withoutMobileQrCode), true);
 });
 
 test('changes only the power limitation, and the power of the queued session, in the single-charging limitation scenarios', async () => {

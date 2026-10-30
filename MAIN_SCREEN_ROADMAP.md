@@ -16,11 +16,11 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q32 (2026-10-30): simple notices rendered by holding panel-ui's own notice through `window.ng` after the real sessmgr event; M8 confirmed in the current source. 4 scenarios (`start_charging`, `choose_connector`, `reading_card`, `disconnect_plug`) in 25 languages, no detector finding; `reading_card` spills below its dark box in 11 languages (M46). See "Simple notifications through window.ng (Q32, 2026-10-30)" |
-| Next step | Q33, the first row of the work queue; it needs the local single stack |
-| Findings | Grouped through Q32: D1 to D55 and M1 to M46 in FINDINGS_INVENTORY.md |
+| Last completed step | Q33 (2026-10-30): `single-charging` publication test (its mobile QR is now explicit; all 140 scenarios publish unchanged); `single-ended` `en` matches a session stopped on the single stack (0 differing pixels with the stack's values); a `REMOTE`-disabled single connector gives a retained unavailable charger status, 35 s of logo screen, then `CONNECTORS_UNAVAILABLE DISABLED REMOTE`. The 2026-10-02 `REMOTE`-only match came from a stale retained session of another connector (M47). See "Single-stack checks (Q33, 2026-10-30)" |
+| Next step | Q34, the first row of the work queue; no stack needed |
+| Findings | Grouped through Q33: D1 to D55 and M1 to M47 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
-| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. No local stack is running |
+| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the single stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. Q33 restored the config (91 topics). The single stack started for Q33 may still run; its sessmgr remembers Q33's fake `1/1` session until restarted, so restart it before any charger-status check |
 
 ## Work queue
 
@@ -37,8 +37,7 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack; with connector 1/2 `REMOTE`-disabled, record `kempower/chargerstatus` and capture the panel after 35 s (Q25 open question: the 2026-10-02 match with the reason `REMOTE` alone fits only an available charger status) | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q32) with every finding not yet in it, and check its totals against `findings/*.md`. Translation meaning: align the capture reports' texts with `en` again and review only texts not reviewed in M38 (2026-10-28), with the same method; add the results to "Wrong meaning (M21, M37, M38)" | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q33) with every finding not yet in it, and check its totals against `findings/*.md`. Translation meaning: align the capture reports' texts with `en` again and review only texts not reviewed in M38 (2026-10-28), with the same method; add the results to "Wrong meaning (M21, M37, M38)" | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
@@ -92,7 +91,7 @@ The start scripts live in `~/Documents/Documentation/Kempower/charger_applicatio
 
 | Start script | Structure script | Connectors | Can reproduce |
 | --- | --- | --- | --- |
-| `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance (compared), charging, ended, and pre-charge states through evsim. EMV payments need a forwarder: its NCM (OCPP 2.0.1) does not pass sessmgr's `emv/queue/request/*` to the terminal, so republish them to `emv/request/*` (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
+| `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance, and ended (all compared), charging and pre-charge states through evsim. EMV payments need a forwarder: its NCM (OCPP 2.0.1) does not pass sessmgr's `emv/queue/request/*` to the terminal, so republish them to `emv/request/*` (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
 | `start_all_apps_dual_2.0.sh`, `start_all_apps_dual_1.6.sh`, `start_all_apps_dual_2.0CE_template.sh` | `defaultMovableStructure2CCS.sh` | Two CCS2, `1/1` and `1/2` | Dual ready, unavailable, and charging (all compared with `start_all_apps_dual_2.0.sh`) |
 | None | `devCStation2CCS1AC.sh` | Two CCS and one AC | Not equivalent to the CHAdeMO, CCS2, and AC triple fixture; AC simulation is unverified |
 
@@ -114,3 +113,5 @@ Outside screenshot mode, panel-ui reads station settings from retained `kempower
 | 8 | Undo step 4, then `node src/fullstack.js restore` | Republishes the backup, clears topics that did not exist before, verifies every topic, and deletes the backup |
 
 To compare session fields instead of pixels, record sessmgr while the stack runs: `mosquitto_sub -t kempower/1/2/session -F '%j' > output/fullstack/session-1-2.jsonl`.
+
+A panel STOP press is `{"source":"PANEL","action":"STOP:2"}` on `kempower/1/0/input/event` (sessmgr's hard-key stop, reason `Local`). Sessmgr's charger status counts every retained `kempower/+/+/session`, even of connectors the stack does not have (M47): before a charger-status or maintenance check, `mosquitto_sub -t 'kempower/+/+/session' --retained-only -W 2 -F '%t'` must list only the stack's connectors.

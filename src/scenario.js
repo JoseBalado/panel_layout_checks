@@ -700,6 +700,9 @@ function configureChargingState(state, scenario, language) {
     if (scenario.showTariffsInPanel !== undefined) {
         configuredState.settings.TariffCostCtrlr.ShowTariffsInPanel = scenario.showTariffsInPanel;
     }
+    if (scenario.mobileQrCode !== undefined) {
+        displayController.MobileQrCodeEnabled = scenario.mobileQrCode;
+    }
     configuredState.session.actualEVSEId = connector.connectorId;
     configuredState.session.plugType = connector.plugType;
     configuredState.session.plugTypeDetail = connector.plugTypeDetail;

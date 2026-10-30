@@ -2783,6 +2783,64 @@ Translation meaning: `reading_card` was reviewed in M38 (from `single-auth-readi
 
 Code: `simpleNotice` (`{ event, text }`) in `scenarios.json`; `createSimpleNoticePublication` in `src/scenario.js`; `validateSimpleNotice` in `src/index.js` (event and text lists, `AuthorizationReadingCard` only with RFID authorization, `AuthorizationNotEnabled` only without authorization, no other capture phase); `captureSimpleNotice` in `src/screenshot.js`; a publication test in `test/scenario.test.js`.
 
+### Single-stack checks (Q33, 2026-10-30)
+
+Stack: `start_all_apps_single_2.0.sh`, started by the user through a VS Code task (for the `sudo` password). `node src/fullstack.js backup` saved 91 topics before the work and `restore` republished and verified them at the end. Panel-ui and sessmgr at `c848354ac`. Languages: `en` only; the step adds no translated text and checks sessmgr data, and the translated text of these pages is already captured in 25 languages. Recordings and probe screenshots: `output/fullstack/q33-*`.
+
+#### `single-charging` publication test
+
+| Item | Result |
+| --- | --- |
+| Test | `filters single charging to the recorded CCS session on connector 2 ...` replaces the test that checked only `simulated: false`: one `output_S1_C2` CCS output, the `pmc_1B` route, one not retained `kempower/panel/state/1/2`, connector fields, the charging session (`active`, `authorized`, `cableIsConnected`, `isCharging`, `Charging`, 38 kW, SoC 19, `Vehicle`), connector name and note, language, product code |
+| Fixture value found | The reviewed baseline shows the mobile QR (`Follow on mobile`) only because the fixture has `MobileQrCodeEnabled: true`; `configureChargingState` never set it (rule 3 of "Risk and policy for fixture reuse") |
+| Change | `single-charging` has `"mobileQrCode": true`; `configureChargingState` applies a scenario's `mobileQrCode` when it is defined. A second test checks that `false` is applied and that an undefined value keeps the fixture's |
+| Check | The publications of all 140 scenarios (`en`, timestamps masked) are identical before and after the change |
+
+#### `single-ended` against a stopped session
+
+| Step | Action |
+| --- | --- |
+| Config | `node src/fullstack.js apply --scenario single-ended --language en` |
+| Recording | `kempower/1/2/session` and `kempower/chargerstatus` into `q33-ended-session.log` |
+| Session | evsim `plugin`; about 2 min at 38 kW (evsim keeps SoC 19); then the panel's STOP input `{"source":"PANEL","action":"STOP:2"}` on `kempower/1/0/input/event`, sessmgr's hard-key stop (`chargingstop.ts` line 149, reason `Local`) |
+| Captures | `npm run screenshot:full -- --scenario single-ended --language en`, the synthetic capture with `--analyze` (0 findings, findings file unchanged), `compare` |
+
+Result: 42 869 differing pixels, x 42 to 665, y 187 to 589. Only the live values differ (energy, duration, SoC, the start-SoC marker), plus the stack's `Demo mode - Simulation` label (its sessions are `simulated: true`). Heading, check mark, the reason `STOP button pressed on Charger`, the unplug guidance, and the illustration are identical. A temporary scenario (removed afterwards) with the stack's values (`energyWh` 1045, SoC and start SoC 19, its start and end times, `simulated: true`) gave 0 differing pixels.
+
+Session fields panel-ui reads that still differ, none visible:
+
+| Field | Stack | Synthetic | Why it is not visible |
+| --- | --- | --- | --- |
+| `authorized`, `authorizationState` | `false`, `NOT_AUTHORIZED` (free mode) | `true`, `AUTHORIZED` (recording) | The ended page does not read them |
+| `cableIsLocked` | `false` | `true` | Read only by `app-active` |
+| `chargingEndSource`, `seccEndReason` | `sessionmanager.chargingStop`, `LocalStopRequested` | `panel`, none | Read only when `chargingEndReason` is missing or `DeAuthorized` (`ended.component.ts` line 252) |
+| `estimatedAddedRangeKm` | 5 | 0 | Shown only with `showDetails` and a mileage forecast |
+| `paymentDetails`, `totalCostCents` | Empty summary, 0 | Recorded tariff, 5 | `ShowChargingCostInPanel` is false |
+
+Decision: the synthetic session stays unchanged; the comparison is the missing validation of `single-ended`.
+
+#### `REMOTE`-disabled connector and the boot grace period (Q25 open question)
+
+| Run | Observation |
+| --- | --- |
+| Disable `kempower/1/2/request/disable` `{"reason":"REMOTE"}` at 11:29:25.94 | 2.1 s later sessmgr published, retained, `available: false`, `unavailableReason: [CONNECTORS_UNAVAILABLE]`, `connectorsUnavailableReasons: [DISABLED]` (`q33-remote-disable.log`) |
+| Fresh page (no screenshot mode) 5 s after the disable, sampled at 3 to 60 s | Up to 34 s the logo screen (`#kp-logoScreen` without `app-ready`) covers the maintenance page, which is already rendered beneath with `REMOTE`. From 37 s: `MAINTENANCE UNDERWAY`, the wrench, and `CONNECTORS_UNAVAILABLE DISABLED REMOTE` on one line (`q33-remote-30s.png`, `q33-remote-40s.png`) |
+| Panel already running 40 s, then the disable | +1.12 s: wrench and `REMOTE`; +2.19 s: `CONNECTORS_UNAVAILABLE DISABLED REMOTE`; no logo screen |
+| The 2026-10-02 command today: `npm run screenshot:full -- --scenario single-maintenance --language en` | Captures the logo screen after 5 s: `waitForScenario` accepts the maintenance element beneath it. Disable and capture chained in one command: also the logo screen |
+
+Cause of the 2026-10-02 result: sessmgr's charger status takes every `kempower/+/+/session` on the broker, retained ones included, with no check against `system_structure` (`chargerstatus.ts` line 28). With a retained `kempower/1/1/session` copied from 1/2 with `available: true`, the charger status stayed `available: true` (`connectorsUnavailableReasons: [DISABLED]`), a fresh page showed no logo screen and `REMOTE` alone, and the 2026-10-02 comparison repeated exactly: `full-single-maintenance-en` against `single-maintenance-en`, 87 differing pixels at x 902 to 912, y 15 to 28 (the date's seconds). What the broker held on 2026-10-02 cannot be recovered; the `popup-system-information*` scenarios, added later, now clear foreign retained sessions. New manual finding M47.
+
+Cleanup: the fake retained `kempower/1/1/session` was cleared (`mosquitto_pub -r -n`), 1/2 re-enabled, the charger status is `available: true`, and only `kempower/1/2/session` is retained. Sessmgr keeps the 1/1 entry in memory until it restarts (its `scan` never removes a connector), so restart the stack before another charger-status check.
+
+Consequences:
+
+| Item | Result |
+| --- | --- |
+| `single-maintenance` | Shows what a running single station shows for about 1 s after the disable. The steady state is the boot-grace branch with `CONNECTORS_UNAVAILABLE DISABLED REMOTE`; the heading is the same, and the 38-character line fits on one line, so `single-maintenance-boot-grace` (150 characters, 2 lines) bounds its layout. No new scenario |
+| `single-maintenance-boot-grace` | Its trigger, an unavailable charger status after 35 s, is confirmed on the real stack |
+| `dual-unavailable` (2026-10-05) | Not affected: the other connector stays available, so the charger status is legitimately available |
+| Procedure | Before a charger-status check on a stack, list foreign retained sessions: `mosquitto_sub -t 'kempower/+/+/session' --retained-only -W 2 -F '%t'` |
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
