@@ -473,7 +473,7 @@ for (const [name, expectedReasons] of [
     ['triple-hw-failure-ccs-medium', ['PARTIALLY_OK', 'RUNTIME_PMC_ERROR']],
     ['triple-hw-failure-ccs-long', ['PARTIALLY_OK', 'RUNTIME_PMC_ERROR', 'RT_PMC_TEMPERATURE_SENSOR_BROKEN']],
 ]) {
-    test(`marks only the right CCS connector of ${name} as a hardware failure`, async () => {
+    test(`marks only the right CCS connector of ${name} as a hardware failure disabled by SYSTEMSTATE`, async () => {
         const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
         const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
@@ -483,10 +483,11 @@ for (const [name, expectedReasons] of [
             .map(({ message }) => JSON.parse(message).session);
 
         assert.deepEqual(
-            states.map(({ connectorId, available, disabled, hwFailure, hwFailureReasons, unavailableReason }) => ({
+            states.map(({ connectorId, available, disabled, disabledReason, hwFailure, hwFailureReasons, unavailableReason }) => ({
                 connectorId,
                 available,
                 disabled,
+                disabledReason,
                 hwFailure,
                 hwFailureReasons,
                 unavailableReason,
@@ -496,15 +497,17 @@ for (const [name, expectedReasons] of [
                     ? {
                           connectorId,
                           available: false,
-                          disabled: false,
+                          disabled: true,
+                          disabledReason: 'SYSTEMSTATE',
                           hwFailure: true,
                           hwFailureReasons: expectedReasons,
-                          unavailableReason: ['HW_FAILURE'],
+                          unavailableReason: ['DISABLED', 'HW_FAILURE'],
                       }
                     : {
                           connectorId,
                           available: true,
                           disabled: false,
+                          disabledReason: undefined,
                           hwFailure: false,
                           hwFailureReasons: [],
                           unavailableReason: [],
@@ -539,7 +542,7 @@ test('normalizes triple ready while preserving its recorded topology and routing
     );
     assert.deepEqual(
         states.map(({ session }) => session.plugType),
-        ['ChaDeMo', 'CCS', 'AC']
+        ['CHAdeMO', 'CCS', 'AC']
     );
     assert.deepEqual(
         states.map(({ session }) => session.plugTypeDetail),
@@ -645,9 +648,10 @@ test('charges the triple AC connector with a sessmgr-like AC session when it has
         { number: 3, current: 16, voltage: 230, powerW: 3667 },
     ]);
     assert.equal(acSession.currentReservation, 16);
-    for (const field of ['SoC', 'startSoC', 'voltage', 'current', 'pin1temp', 'pin2temp', 'powerLimitation']) {
+    for (const field of ['SoC', 'startSoC', 'voltage', 'current', 'pin1temp', 'pin2temp', 'powerLimitation', 'vehicleMacAddress']) {
         assert.equal(field in acSession, false, field);
     }
+    assert.equal(acSession.evPresent, true);
     assert.ok(acSession.chargingStartTime);
     assert.ok(Date.parse(byConnector[3].timestamp) > Date.parse(acSession.chargingStartTime));
 });
@@ -665,13 +669,17 @@ test('charges every triple connector that has a charging power and ends the ones
         );
     };
     const charging = await sessions('triple-screensaver-all-charging');
-    assert.deepEqual(Object.values(charging).map(({ plugType }) => plugType), ['ChaDeMo', 'CCS', 'AC']);
+    assert.deepEqual(Object.values(charging).map(({ plugType }) => plugType), ['CHAdeMO', 'CCS', 'AC']);
     for (const { session } of Object.values(charging)) {
         assert.equal(session.isCharging, true);
         assert.equal(session.SoC, 100);
     }
     assert.ok('voltage' in charging[1].session);
     assert.equal('voltage' in charging[3].session, false);
+    for (const field of ['voltageCategory', 'pin1temp', 'vehicleMacAddress', 'isTlsSession', 'evPresent']) {
+        assert.equal(field in charging[1].session, false, field);
+    }
+    assert.equal(charging[2].session.voltageCategory, '400V');
 
     const ended = await sessions('triple-screensaver-all-ended');
     for (const { session } of Object.values(ended)) {
@@ -682,6 +690,26 @@ test('charges every triple connector that has a charging power and ends the ones
         assert.equal(session.powerkW, 0);
         assert.equal(session.endSoC, 100);
     }
+});
+
+test('publishes the isPreparing sessmgr derives for triple connectors', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const sessionsOf = async (name) => {
+        const scenario = configuration.scenarios.find((candidate) => candidate.name === name);
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        return Object.fromEntries(
+            publications
+                .filter(({ topic }) => topic.startsWith('kempower/panel/state/'))
+                .map(({ message }) => JSON.parse(message).session)
+                .map((session) => [session.connectorId, session])
+        );
+    };
+    const preparing = (sessions) => Object.values(sessions).map((session) => [session.isPreparing, session.session.isPreparing]);
+
+    assert.deepEqual(preparing(await sessionsOf('triple-ready')), [[false, false], [false, false], [false, false]]);
+    assert.deepEqual(preparing(await sessionsOf('triple-check-connection-chademo')), [[true, true], [false, false], [false, false]]);
+    assert.deepEqual(preparing(await sessionsOf('triple-locking-failed-ac')), [[false, false], [false, false], [true, true]]);
+    assert.deepEqual(preparing(await sessionsOf('triple-charging-all')), [[false, false], [false, false], [false, false]]);
 });
 
 test('charges exactly the configured connectors of the mirrored and simultaneous triple scenarios', async () => {
@@ -1535,7 +1563,15 @@ test('merges the connector session fields of the error and cost scenarios last, 
             }
             return state;
         });
-        assert.deepEqual(states(publications), expectedStates, scenario.name);
+        // Triple states derive isPreparing from the merged fields (tested separately).
+        const comparable = (list) =>
+            (scenario.baseState ?? scenario.name).startsWith('triple-')
+                ? list.map(({ session: { isPreparing: _top, session: { isPreparing: _inner, ...inner }, ...outer }, ...state }) => ({
+                      ...state,
+                      session: { ...outer, session: inner },
+                  }))
+                : list;
+        assert.deepEqual(comparable(states(publications)), comparable(expectedStates), scenario.name);
     }
 
     const startFailed = configuration.scenarios.find(({ name }) => name === 'single-ended-start-failed');

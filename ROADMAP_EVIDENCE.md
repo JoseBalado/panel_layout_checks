@@ -2684,6 +2684,37 @@ Results: 150 captures, every placeholder verified, 217 detector findings, all re
 
 Middle heading width in the other languages (M45): `nl` `LAADPROCES` 228 px, 1 px from each divider; `pl` 216 px, `ca` and `lt` 7 to 12 px clear; all others narrower.
 
+### Triple payload check (Q31a, 2026-10-30)
+
+Q31 was split on 2026-10-30: the payload fixes changed the left connector of almost every triple capture, so the 455-capture rerun moved to Q31b. Q31a compared every field of the 22 `triple-*` scenarios' publications with the sessmgr publishers, fixed the mismatches, and checked all 22 in `en`. Charger-node-mono at `c848354ac`; no stack running.
+
+Method: the 22 scenarios' `kempower/panel/state/1/<connector>` messages were generated in `en` and deduplicated into 23 distinct connector payloads (ready, charging, ended, unavailable, hardware failure, check connection, per plug type). For each field, sessmgr `src` was searched for its publisher and panel-ui `src/app` for its readers.
+
+Fields that differed from sessmgr:
+
+| Field | Published before | Sessmgr | Panel-ui effect | Action |
+| --- | --- | --- | --- | --- |
+| `plugType` of connector 1 | `ChaDeMo` (fixture spelling, kept by every scenario) | `CHAdeMO`: `getConnectorType()` maps the system structure type `chademo` (`controllers/lib/getConnectorType.ts` line 7; `chademoSession.ts` line 1171) | `triple-ready.component.html` line 76 prints the default branch `ChaDeMo` instead of `CHAdeMO`; `plug-icon.component.html` line 18 shows no plug image at all, so the left column had no `plug_transparent_chademo.png`; line 8 (voltage badge from `voltageCategory`) was skipped for the line 24 branch (same `400v_side.png` here); screensaver text `ChaDeMo 40 kW`; `active.component.ts` lines 521 and 558 (CHAdeMO instruction texts) were skipped | All 22 scenarios use `CHAdeMO` |
+| `disabled`, `disabledReason` on a hardware failure | `false`, absent; `unavailableReason` `[HW_FAILURE]` | `disabler.ts` line 289 requests the `SYSTEMSTATE` disable whenever the connector is `hwFailure` or `hwInitializing`; line 366 joins the reasons with `,` | The reason line (`dual-ready-base.component.ts` line 147) lists `disabledReason` codes first: `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR` (42 characters, 20 px) and `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (75 characters, 16 px) | `triple-hw-failure-ccs-medium` and `-long` set `disabledReason: SYSTEMSTATE`; `unavailableReason` is now `[DISABLED, HW_FAILURE]` as `connectorstatus.ts` orders it |
+| `isPreparing`, top level and in the session | Fixture values: AC ready `session.isPreparing: true`; check-connection CHAdeMO `false` | `connectorstatus.ts` line 145 (`mapIsPreparing`) publishes the same value in both places: active and (not authorized, not deauthorized, not unplugged, or a preparing `chargingState`) | Read for focus and navigation only (`app.component.ts` line 521, `utils/checkFocusTimeout.ts` line 22); no change in the `en` captures | Triple states derive both from the merged session (`withSessmgrIsPreparing` in `src/scenario.js`): AC ready `false`, CHAdeMO check connection and AC locking failed `true` |
+| CCS-only fields on the CHAdeMO and AC charging copies | `pin1temp` `pin2temp` `voltageCategory` `vehicleMacAddress` `vehicleRunId` `isTlsSession` `requestedTls` `pmcId` `pluggedIntoDummySocket` (AC already lacked the pins and `voltageCategory`), `evPresent` on CHAdeMO | Only `ccsSession.ts` publishes them (pin temperatures line 1815, `voltageCategory` line 1892, SECC fields); `evPresent` also `acSession.ts`, not `chademoSession.ts` | None on the triple overview: `app-triple-charging` and `app-triple-ended` (`triple-panel.component.html` lines 54 to 80) take only power, times, SoC, plug type, and cable state | Removed (`CHADEMO_REMOVED_SESSION_FIELDS`, `AC_REMOVED_SESSION_FIELDS`) |
+
+Fields that match or have no effect, unchanged:
+
+| Field | Finding |
+| --- | --- |
+| CHAdeMO ready `startAvailable: true` | Matches: `chademoSession.ts` line 211 sets it when the CHAdeMO status is `READY` (the idle status of `lib/chademo.ts`), no session has started, and `authorizedToPrecharge` |
+| `actualEVSEId` | Matches: sessmgr uses the output id of the connector (`index.ts` line 186); the triple structure's outputs 1, 2, 3 hold connectors 1, 2, 3. Not read by panel-ui |
+| `plugTypeDetail` `CCS2` on connector 2 of the ready scenarios | Sessmgr copies `plug_type_detail` from the system structure (`connectorstatus.ts` line 222), which the triple fixture lacks, so a charger with this structure publishes none. Panel-ui renders an absent value as `CCS2` text and `plug_transparent_ccs2.png`, so the capture is the same; the `triple-charging` scenarios already leave it out |
+| `evMaximumVoltage` `evMaximumCurrent` `evMaximumPower` `targetVoltage` `targetCurrent` `timeToFull` `timeToBulk` `energyCapacity` `evCommunicationStandard` `evCommunicationready` in charging sessions | No current sessmgr file publishes them; they come from the 2023 recording in `dual_charging.json` and are in every CCS charging scenario. Panel-ui takes `timeToFull` from `evDataService`, not the session. Left as recorded |
+| Recorded metadata (`timestamp`, `seqNo`, `bootId`, `controller`, `publishReason`, `publishSource`, `tbc`, `environmentalTemperature`, `maxPowerkW*Actual`, `disabledDescription`) | Not read by panel-ui (`controller` only in the settings box) |
+| AC charging `SoC` 100 in `triple-screensaver-all-charging` and `-all-ended` | Not published by `acSession.ts`; kept as the synthetic worst case the user chose in Q28b |
+| CCS connector | The charging session is `dual_charging.json`'s, which matched the dual stack (2026-10-05); the ready state is the triple fixture's, with the same fields as the dual ready states |
+
+`en` check, 22 captures: the left column now shows `CHAdeMO` and the CHAdeMO plug image, cut at the left screen edge as the CCS2 image is at the right one; the screensaver shows `CHAdeMO 40 kW`. Detector findings changed only in the two hardware-failure scenarios: D15's reason text now starts with `SYSTEMSTATE`; the long one wraps to 3 lines (ink 47 px high, 24 px beyond the 25 px box, was 8 px), the medium one to 2 lines (285 px wide, was 220 px). The `en` left plug image touches nothing. Other languages can reach it with a longer `Available` label or connector name, so all 455 captures are rerun in Q31b.
+
+Tests: the hardware-failure tests expect the `SYSTEMSTATE` disable, the triple tests `CHAdeMO`, a new test checks the derived `isPreparing`, and the session-field merge test ignores the derived `isPreparing` on triple scenarios. 124 tests.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

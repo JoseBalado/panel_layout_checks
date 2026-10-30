@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 

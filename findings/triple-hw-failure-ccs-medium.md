@@ -7,7 +7,7 @@ Each language contains the latest successful analyzed capture. Results are detec
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 220 x 38 px extends 16 px beyond its 310 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR` (text ink 285 x 38 px extends 16 px beyond its 310 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 

@@ -102,6 +102,30 @@ const DC_ONLY_SESSION_FIELDS = [
     'timeToBulk',
     'pmc',
 ];
+// CCS fixture session fields that only sessmgr ccsSession.ts publishes (SECC session, PMC pin temperatures, voltage category).
+const CCS_ONLY_SESSION_FIELDS = [
+    'pin1temp',
+    'pin2temp',
+    'voltageCategory',
+    'vehicleMacAddress',
+    'vehicleRunId',
+    'isTlsSession',
+    'requestedTls',
+    'pmcId',
+    'pluggedIntoDummySocket',
+];
+// chademoSession.ts publishes no evPresent; acSession.ts does.
+const CHADEMO_REMOVED_SESSION_FIELDS = [...CCS_ONLY_SESSION_FIELDS, 'evPresent'];
+const AC_REMOVED_SESSION_FIELDS = [...new Set([...DC_ONLY_SESSION_FIELDS, ...CCS_ONLY_SESSION_FIELDS])];
+// Sessmgr connectorstatus.ts mapIsPreparing.
+const PREPARING_CHARGING_STATES = [
+    'CableDetected',
+    'CheckingCableConnection',
+    'EVDetected',
+    'InsulationTest',
+    'PrepareToCharge',
+    'WaitingCablePlugIn',
+];
 const AC_PHASE_VOLTAGE = 230;
 export const SLAC_NOTICES = ['retry', 'retrying'];
 export const COMM_NOT_READY_REASONS = ['PILOT', 'PILOT_INIT'];
@@ -280,6 +304,19 @@ function createChargingStateOn(readyState, ccsChargingState, removedFields) {
         delete chargingState.session.session[field];
     }
     return chargingState;
+}
+
+// Sessmgr connectorstatus.ts publishes the same isPreparing in the connector status and in its session.
+function withSessmgrIsPreparing(state) {
+    const session = state.session.session;
+    const isPreparing =
+        !!session.active &&
+        ((!session.authorized && !session.deauthorizedReason && !session.cableDisconnectedTimestamp) ||
+            PREPARING_CHARGING_STATES.includes(session.chargingState));
+    return {
+        ...state,
+        session: { ...state.session, isPreparing, session: { ...session, isPreparing } },
+    };
 }
 
 // Balanced three-phase meter values as sessmgr emeterAC.ts publishes them; currentReservation is the offered current.
@@ -790,10 +827,14 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
                 return configureChargingState(state, scenario, language);
             }
             if (state.session.plugType === 'AC') {
-                return configureChargingState(createChargingStateOn(state, chargingState, DC_ONLY_SESSION_FIELDS), scenario, language);
+                return configureChargingState(createChargingStateOn(state, chargingState, AC_REMOVED_SESSION_FIELDS), scenario, language);
             }
             if (connectorId !== chargingState.session.connectorId) {
-                return configureChargingState(createChargingStateOn(state, chargingState, []), scenario, language);
+                return configureChargingState(
+                    createChargingStateOn(state, chargingState, CHADEMO_REMOVED_SESSION_FIELDS),
+                    scenario,
+                    language
+                );
             }
             return configureChargingState(chargingState, scenario, language);
         });
@@ -869,6 +910,10 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
         systemStructure = fixture.systemStructure;
     }
     states = states.map((state) => applySessionFields(state, scenario));
+    if (shape.startsWith('triple-')) {
+        // The recorded triple fixture has isPreparing values that current sessmgr would not publish.
+        states = states.map(withSessmgrIsPreparing);
+    }
     if (scenario.factoryMode) {
         // Sessmgr lib/factoryMode.ts is charger wide, so every connector status carries it.
         states = states.map((state) => ({ ...state, session: { ...state.session, factoryMode: true } }));

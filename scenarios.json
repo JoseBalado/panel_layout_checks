@@ -109,7 +109,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -171,7 +171,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -266,7 +266,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -596,7 +596,7 @@
             "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
             "authorizationMethods": [],
             "connectors": [
-                { "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "supplementaryNote": "20 - 40 kW" },
+                { "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "CHAdeMO", "supplementaryNote": "20 - 40 kW" },
                 {
                     "chargingPowerKw": 38,
                     "connectorId": 2,
@@ -618,7 +618,7 @@
             "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
             "authorizationMethods": [],
             "connectors": [
-                { "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "CHAdeMO", "soc": 100, "supplementaryNote": "20 - 40 kW" },
                 { "chargingPowerKw": 38, "connectorId": 2, "connectorName": "B", "maxPowerKw": 40, "plugType": "CCS", "soc": 100, "supplementaryNote": "20 - 40 kW" },
                 { "chargingPowerKw": 22, "connectorId": 3, "connectorName": "C", "maxPowerKw": 22, "plugType": "AC", "soc": 100, "supplementaryNote": "3.6 - 22 kW" }
             ],
@@ -632,7 +632,7 @@
             "displayController": { "ShowPowerRange": true, "ScreensaverTimeS": 1 },
             "authorizationMethods": [],
             "connectors": [
-                { "chargingEnded": true, "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "ChaDeMo", "soc": 100, "supplementaryNote": "20 - 40 kW" },
+                { "chargingEnded": true, "chargingPowerKw": 38, "connectorId": 1, "connectorName": "A", "maxPowerKw": 40, "plugType": "CHAdeMO", "soc": 100, "supplementaryNote": "20 - 40 kW" },
                 { "chargingEnded": true, "chargingPowerKw": 38, "connectorId": 2, "connectorName": "B", "maxPowerKw": 40, "plugType": "CCS", "soc": 100, "supplementaryNote": "20 - 40 kW" },
                 { "chargingEnded": true, "chargingPowerKw": 22, "connectorId": 3, "connectorName": "C", "maxPowerKw": 22, "plugType": "AC", "soc": 100, "supplementaryNote": "3.6 - 22 kW" }
             ],
@@ -1642,7 +1642,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -1676,7 +1676,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "soc": 19,
                     "supplementaryNote": "20 - 40 kW"
                 },
@@ -1708,7 +1708,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -1741,7 +1741,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "soc": 19,
                     "supplementaryNote": "20 - 40 kW"
                 },
@@ -1775,7 +1775,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -1810,7 +1810,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "soc": 19,
                     "supplementaryNote": "20 - 40 kW"
                 },
@@ -1844,7 +1844,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "soc": 19,
                     "supplementaryNote": "20 - 40 kW"
                 },
@@ -1906,7 +1906,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -1941,7 +1941,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -1976,12 +1976,13 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
                     "connectorId": 2,
                     "connectorName": "B",
+                    "disabledReason": "SYSTEMSTATE",
                     "hwFailureReasons": ["PARTIALLY_OK", "RUNTIME_PMC_ERROR"],
                     "maxPowerKw": 40,
                     "plugType": "CCS",
@@ -2011,12 +2012,13 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
                     "connectorId": 2,
                     "connectorName": "B",
+                    "disabledReason": "SYSTEMSTATE",
                     "hwFailureReasons": ["PARTIALLY_OK", "RUNTIME_PMC_ERROR", "RT_PMC_TEMPERATURE_SENSOR_BROKEN"],
                     "maxPowerKw": 40,
                     "plugType": "CCS",
@@ -2124,7 +2126,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -2307,7 +2309,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW",
                     "session": {
                         "active": true,
@@ -2355,7 +2357,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -3689,7 +3691,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
@@ -3729,7 +3731,7 @@
                     "connectorId": 1,
                     "connectorName": "A",
                     "maxPowerKw": 40,
-                    "plugType": "ChaDeMo",
+                    "plugType": "CHAdeMO",
                     "supplementaryNote": "20 - 40 kW"
                 },
                 {
