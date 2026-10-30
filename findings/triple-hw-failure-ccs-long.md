@@ -21,7 +21,7 @@ Ignored by rule: 2 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -35,7 +35,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Tilgjengelig` and image `400v_side.png` (visible image contact: 14 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -50,7 +50,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -64,7 +64,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -78,7 +78,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -92,7 +92,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -106,7 +106,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -120,7 +120,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Beschikbaar` and image `400v_side.png` (visible image contact: 64 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -135,7 +135,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -150,7 +150,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 **4 automatic findings**
 
 - `text-clipping`: text `Сервизно обслужване`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -164,7 +164,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -178,7 +178,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -192,7 +192,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -206,7 +206,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -220,7 +220,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -234,7 +234,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Tilgængelig` and image `400v_side.png` (visible image contact: 19 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -250,7 +250,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 **4 automatic findings**
 
 - `text-clipping`: text `Manteniment en curs`
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -264,7 +264,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -278,7 +278,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -292,7 +292,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -306,7 +306,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -320,7 +320,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 
@@ -334,7 +334,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **4 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `Raspoloživo` and image `400v_side.png` (visible image contact: 120 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
@@ -349,7 +349,7 @@ Ignored by rule: 3 `allowed-image-pair`.
 
 **3 automatic findings**
 
-- `text-overflow`: text `PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 31 px extends 8 px beyond its 326 x 25 px box and reaches no other text or image)
+- `text-overflow`: text `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR RT_PMC_TEMPERATURE_SENSOR_BROKEN` (text ink 326 x 47 px extends 24 px beyond its 326 x 25 px box and reaches no other text or image)
 - `text-icon-intersection`: text `3.6 - 22` and image `plug_type2_middle_smaller.png` (visible image contact: 1189 painted pixels, max alpha 255/255)
 - `text-icon-intersection`: text `kW` and image `plug_type2_middle_smaller.png` (visible image contact: 273 painted pixels, max alpha 255/255)
 

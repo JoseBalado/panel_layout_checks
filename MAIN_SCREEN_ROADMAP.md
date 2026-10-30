@@ -16,9 +16,9 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q31a (2026-10-30): triple payloads compared field by field with sessmgr. Fixed: connector 1 `plugType` `ChaDeMo` to `CHAdeMO` (before, the left column had no plug image and read `ChaDeMo`), the `SYSTEMSTATE` disable on `triple-hw-failure-ccs-*`, sessmgr's `isPreparing`, and CCS-only fields removed from the CHAdeMO and AC charging copies. `en` of all 22 triple scenarios: only D15's reason text changed (see "Triple payload check (Q31a, 2026-10-30)"). `findings/` of the other 24 languages still show the old payloads |
-| Next step | Q31b, the first row of the work queue; no stack needed |
-| Findings | Grouped through Q30b: D1 to D55 and M1 to M45 in FINDINGS_INVENTORY.md |
+| Last completed step | Q31b (2026-10-30): all 455 triple captures rerun with the Q31a payloads. Only D15's reason text changed (24 languages); the CHAdeMO plug image, name, and screensaver text add no finding and were reviewed in 25 languages. Inventory recount corrected D18 (43 to 42) and D23 (5 to 6, Q27's choose-side contact); total still 1486 (see "Triple rerun after the payload fixes (Q31b, 2026-10-30)") |
+| Next step | Q32, the first row of the work queue; no stack needed |
+| Findings | Grouped through Q31b: D1 to D55 and M1 to M45 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
 | Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the last stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. No local stack is running |
 
@@ -37,10 +37,9 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q31b | Rerun all 22 triple scenarios (455 captures, background run with the log in `output/`) after the Q31a payload fixes; review the left column (CHAdeMO plug image next to `Available`, the connector name, and the 400 V badge), the screensaver text, the CHAdeMO check-connection screen, and the hardware-failure reason lines; update D-row counts and texts (D1, D9, D15, D18, D38 to D40 ...), COVERAGE.md (`ChaDeMo` spelling), and the totals | Every changed finding explained; inventory and coverage match `findings/*.md` | Pending |
 | Q32 | Simple notifications: experiment with setting `authSimpleNotice` through `ng.getComponent` in dev mode; if it renders, capture `AuthorizationReadingCard` and `AuthorizationNotEnabled` in 25 languages | Experiment result recorded; captures reviewed if it works | Pending |
 | Q33 | Open items from COVERAGE.md: `single-charging` publication test, `single-ended` compared with a stopped evsim session on the single stack; with connector 1/2 `REMOTE`-disabled, record `kempower/chargerstatus` and capture the panel after 35 s (Q25 open question: the 2026-10-02 match with the reason `REMOTE` alone fits only an available charger status) | Test passes; differences explained, config restored | Pending |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q30b) with every finding not yet in it, and check its totals against `findings/*.md`. Translation meaning: align the capture reports' texts with `en` again and review only texts not reviewed in M38 (2026-10-28), with the same method; add the results to "Wrong meaning (M21, M37, M38)" | Coverage complete; inventory ready for the panel-ui team | Pending |
+| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q31b) with every finding not yet in it, and check its totals against `findings/*.md`. Translation meaning: align the capture reports' texts with `en` again and review only texts not reviewed in M38 (2026-10-28), with the same method; add the results to "Wrong meaning (M21, M37, M38)" | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
@@ -63,7 +62,7 @@ When in doubt, take all 25: a capture costs about 6 s; the review is the real co
 
 | Previously blocked | Reason it was blocked | Plan now |
 | --- | --- | --- |
-| `triple-*` full-stack comparisons | No local triple stack | Synthetic triple payloads checked field by field against the sessmgr publishers (Q31a done, rerun Q31b); a real comparison is added only if a triple stack becomes available |
+| `triple-*` full-stack comparisons | No local triple stack | Synthetic triple payloads checked field by field against the sessmgr publishers and rerun (Q31a, Q31b done); a real comparison is added only if a triple stack becomes available |
 | Post-unplug receipt | No representative receipt configuration | Done in Q29: receipt and mobile-QR configuration built from the fields panel-ui reads (see "Post-unplug ended page (Q29, 2026-10-29)") |
 | Mirrored or simultaneous multi-charging | No tester confirmation | Published synthetically (Q30a dual, Q30b triple, both done); findings are labeled `synthetic, hardware support unconfirmed` |
 | Simple notifications | Panel bug: the notice is hidden in the same task it is shown | Synthetic MQTT cannot help, because the panel never renders the notice. Try setting the component state in the browser (Angular dev mode, `ng.getComponent`) so the real template and translations render (Q32); the panel bug stays a manual finding |
@@ -96,7 +95,7 @@ The start scripts live in `~/Documents/Documentation/Kempower/charger_applicatio
 | --- | --- | --- | --- |
 | `start_all_apps_single_2.0.sh` | `defaultMovableStructure.sh` | One CCS2, `1/2` | Single ready, maintenance (compared), charging, ended, and pre-charge states through evsim. EMV payments need a forwarder: its NCM (OCPP 2.0.1) does not pass sessmgr's `emv/queue/request/*` to the terminal, so republish them to `emv/request/*` (see "EMV declined on the full stack (Q26b, 2026-10-27)") |
 | `start_all_apps_dual_2.0.sh`, `start_all_apps_dual_1.6.sh`, `start_all_apps_dual_2.0CE_template.sh` | `defaultMovableStructure2CCS.sh` | Two CCS2, `1/1` and `1/2` | Dual ready, unavailable, and charging (all compared with `start_all_apps_dual_2.0.sh`) |
-| None | `devCStation2CCS1AC.sh` | Two CCS and one AC | Not equivalent to the ChaDeMo, CCS2, and AC triple fixture; AC simulation is unverified |
+| None | `devCStation2CCS1AC.sh` | Two CCS and one AC | Not equivalent to the CHAdeMO, CCS2, and AC triple fixture; AC simulation is unverified |
 
 Static states (ready, unavailable, maintenance) can be compared pixel for pixel. Charging, ended, and pre-charge states contain live or short-lived values, so their comparison must exclude those regions or pause the simulator.
 

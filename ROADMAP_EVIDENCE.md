@@ -2715,6 +2715,30 @@ Fields that match or have no effect, unchanged:
 
 Tests: the hardware-failure tests expect the `SYSTEMSTATE` disable, the triple tests `CHAdeMO`, a new test checks the derived `isPreparing`, and the session-field merge test ignores the derived `isPreparing` on triple scenarios. 124 tests.
 
+### Triple rerun after the payload fixes (Q31b, 2026-10-30)
+
+All 22 triple scenarios (the 20 `triple-*` plus `popup-charging-details-triple` and `-triple-ac`) were rerun with the Q31a payloads: 455 captures, one panel-ui instance, no failure. Languages: each scenario's own matrix set (25, or `en` for the customer-image and popup scenarios, `en` `fi` for the reserved one); all 25 because a longer `Available` label or connector name could reach the new CHAdeMO plug image. No stack running.
+
+Detector result against the committed findings:
+
+| Scenario | Change |
+| --- | --- |
+| `triple-hw-failure-ccs-medium`, `-long` | D15's reason text in the 24 languages not done in Q31a: `SYSTEMSTATE PARTIALLY_OK RUNTIME_PMC_ERROR` (ink 285 x 38 px, was 220 x 38) and `SYSTEMSTATE ... RT_PMC_TEMPERATURE_SENSOR_BROKEN` (ink 326 x 47 px, 24 px beyond the box, was 31 px and 8 px). Same as `en`; 48 lines, no finding added or removed |
+| The other 20 | Identical in all languages: the CHAdeMO plug image, the `CHAdeMO` name, and the derived `isPreparing` add or remove no finding |
+
+Visual review (one crop sheet per region, 25 languages each):
+
+| Region | Result |
+| --- | --- |
+| Left column of `triple-ready` (x 0 to 390) | `plug_transparent_chademo.png` sits at the left edge, cut by the screen as the CCS2 image is on the right, clear of `CHAdeMO`, `40 kW`, and `20 - 40 kW` in every language. `Available` in `no` `nl` `da` `hr` touches the 400 VDC badge as before (D18). The same column is pixel-identical in `triple-charging`, `-unavailable-ac`, `-unavailable-ccs`, both hardware-failure scenarios, and `-ready-customer-image`. `triple-charging-middle` and `-middle-right` differ only at x 379 or more in `ru` and `hu`, the middle heading (D55) |
+| `triple-choose-side` | The banner covers the plug image's lower edge as it covers the other columns (D46); nothing new |
+| `triple-ready-reserved` (`en`, `fi`) | `RESERVED`/`VARATTU`, the name, and the 3 reservation lines clear of the plug image |
+| `triple-charging-screensaver` top bar | `CHAdeMO 40 kW` in all 25; the longest right text (`hu` `Töltés folyamatban 19%`) still leaves a gap to `AC 22 kW` |
+| `triple-check-connection-chademo` | Unchanged: the same generic heading and `image_error_chademo.png`; D38 to D40 as before in every language |
+| Hardware-failure reason lines | Untranslated codes, identical in all 25; 2 and 3 centred lines above the wrench icon, touching neither it nor the `Maintenance` heading |
+
+Inventory check: summing the D rows against `findings/*.md` showed D18 at 43 but 42 badge contacts in the findings, and D23 at 5 but 6. Q27 had counted `triple-choose-side`'s `nl` `Beschikbaar` contact with `plug_transparent_ccs2.png` (alpha 1/255) as D18. Corrected: D18 42, D23 6 (with `triple-choose-side`), verdict totals `Real, cosmetic` 379 and `Not visible` 177; the total stays 1486 findings in 136 files. D1 (352) and D15 (50) recounted and unchanged. COVERAGE.md now spells `CHAdeMO` and gives the hardware-failure reasons as 42 and 75 characters.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
