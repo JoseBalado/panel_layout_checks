@@ -131,6 +131,9 @@ export const SLAC_NOTICES = ['retry', 'retrying'];
 export const COMM_NOT_READY_REASONS = ['PILOT', 'PILOT_INIT'];
 // Sessmgr authorization-events.ts payloads; the panel shows each event as a notice on the authorize-to-stop popup.
 export const AUTHORIZATION_EVENTS = ['WrongAuthorizationToken', 'AuthorizationRefreshed', 'AuthorizedAndStopping'];
+// The card-read events sessmgr sends, and the texts app.component.ts shows for them in app-simple-notification.
+export const SIMPLE_NOTICE_EVENTS = ['AuthorizationReadingCard', 'AuthorizationNotEnabled'];
+export const SIMPLE_NOTICE_TEXTS = ['instructions.reading_card', 'instructions.start_charging', 'instructions.choose_connector', 'instructions.disconnect_plug'];
 // Sessmgr authorization.ts AUTHORIZATION_VALID_GRACE_PERIOD_MS: a refreshed authorization is valid for 10 s.
 const AUTHORIZATION_VALID_GRACE_PERIOD_SECONDS = 10;
 
@@ -655,6 +658,18 @@ function createChooseSidePublication(states) {
     };
 }
 
+// What sessmgr lib/authorization-events.ts publishes for a card read: AuthorizationReadingCard from the connector that read it,
+// AuthorizationNotEnabled without a connector.
+function createSimpleNoticePublication(states, { event }) {
+    const { satelliteId, connectorId } = states[0].session;
+    return {
+        topic: `kempower/${satelliteId}/0/authorizationevent`,
+        message: JSON.stringify(event === 'AuthorizationReadingCard' ? { type: event, kpConId: connectorId } : { type: event }),
+        retain: false,
+        phase: 'simpleNotice',
+    };
+}
+
 function configureSwitchedState(state, scenario) {
     const { session: switchedFields } = scenario.switchTo;
     if (!switchedFields || Object.keys(switchedFields).length === 0) {
@@ -1021,6 +1036,9 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     }
     if (scenario.chooseSide) {
         publications.push(createChooseSidePublication(states));
+    }
+    if (scenario.simpleNotice) {
+        publications.push(createSimpleNoticePublication(states, scenario.simpleNotice));
     }
 
     if (scenario.sessionHistory) {

@@ -76,6 +76,7 @@ const authorizationEventPublications = publications.filter(({ phase }) => phase 
 const initializingPublications = publications.filter(({ phase }) => phase === 'initializing');
 const bootGraceMaintenancePublications = publications.filter(({ phase }) => phase === 'bootGraceMaintenance');
 const chooseSidePublications = publications.filter(({ phase }) => phase === 'chooseSide');
+const simpleNoticePublications = publications.filter(({ phase }) => phase === 'simpleNotice');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -479,6 +480,78 @@ async function showChooseSide(page) {
     }
     await page.waitForSelector('.choose-charging-side:not(.hidden)', { visible: true, timeout: 5_000 });
     console.log('Choose-side screen shown');
+}
+
+// Panel-ui hides a simple notice in the same task that shows it (M8: its switchMap(async ...) emits the timer Observable instead
+// of waiting for it). The real event still goes through panel-ui's filter and text choice; window.ng only makes
+// authSimpleNotice ignore the { visible: false } that follows, which panel-ui would assign 5 or 10 s later without the bug.
+async function captureSimpleNotice(page) {
+    const { event, text: key } = scenario.simpleNotice;
+    const text = await translate(key);
+    const held = await page.evaluate(() => {
+        const app = window.ng?.getComponent?.(document.querySelector('app-root'));
+        if (!app) {
+            return false;
+        }
+        let notice = app.authSimpleNotice;
+        window.panelLayoutCheckHiddenNotices = [];
+        Object.defineProperty(app, 'authSimpleNotice', {
+            configurable: true,
+            enumerable: true,
+            get: () => notice,
+            set: (value) => {
+                if (notice?.visible && value?.visible === false) {
+                    window.panelLayoutCheckHiddenNotices.push(performance.now() - window.panelLayoutCheckNoticeShownAt);
+                    return;
+                }
+                notice = value;
+                if (value?.visible) {
+                    window.panelLayoutCheckNoticeShownAt = performance.now();
+                }
+            },
+        });
+        return true;
+    });
+    if (!held) {
+        throw new Error('the app component is not reachable; panel-ui must be the development build (window.ng)');
+    }
+    for (const publication of simpleNoticePublications) {
+        publishMessage({ ...configuration.mqtt, ...publication });
+    }
+    await page.waitForFunction(() => window.panelLayoutCheckNoticeShownAt !== undefined, { timeout: 5_000 });
+    const shown = await page.evaluate(() => {
+        const app = window.ng.getComponent(document.querySelector('app-root'));
+        window.ng.applyChanges(app);
+        return app.authSimpleNotice;
+    });
+    if (shown.type !== event || shown.text !== key) {
+        throw new Error(`panel-ui chose ${JSON.stringify(shown)} for ${event}, expected ${key}`);
+    }
+    const isShown = () =>
+        page.evaluate(
+            (expected) =>
+                [...document.querySelectorAll('app-simple-notification .simple-notification-text')].some(
+                    (element) =>
+                        element.checkVisibility({ visibilityProperty: true }) &&
+                        element.textContent.replace(/\s+/g, ' ').trim() === expected.replace(/\s+/g, ' ').trim()
+                ),
+            text
+        );
+    if (!(await isShown())) {
+        throw new Error(`the simple notice ${JSON.stringify(text)} did not render`);
+    }
+    await waitForImagesToSettle(page);
+    const result = await capture(page);
+    if (!(await isShown())) {
+        throw new Error('the simple notice disappeared during the capture');
+    }
+    const hidden = await page.evaluate(() => window.panelLayoutCheckHiddenNotices);
+    console.log(
+        `Simple notice verified: ${event} shows ${key} ${JSON.stringify(text)}; panel-ui tried to hide it ${
+            hidden.length > 0 ? `${hidden.length} time(s), first after ${hidden[0].toFixed(1)} ms` : 'never'
+        }`
+    );
+    return result;
 }
 
 // Every expected position shows its placeholder; every other configured position is not shown.
@@ -1027,6 +1100,8 @@ try {
         result = await captureInitializing(page);
     } else if (bootGraceMaintenancePublications.length > 0) {
         result = await captureBootGraceMaintenance(page);
+    } else if (simpleNoticePublications.length > 0) {
+        result = await captureSimpleNotice(page);
     } else {
         if (chooseSidePublications.length > 0) {
             await showChooseSide(page);

@@ -409,6 +409,35 @@ test('publishes the choose-side request not retained, with every unauthorized co
     }
 });
 
+test('publishes the simple-notice card-read event not retained, as sessmgr sends it', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    const events = [];
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const notices = publications.filter(({ phase }) => phase === 'simpleNotice');
+        assert.equal(notices.length, scenario.simpleNotice ? 1 : 0, scenario.name);
+        if (!scenario.simpleNotice) {
+            continue;
+        }
+
+        const [publication] = notices;
+        const { event } = scenario.simpleNotice;
+        assert.equal(publication.topic, 'kempower/1/0/authorizationevent');
+        assert.equal(publication.retain, false);
+        const connectorId = (scenario.connectors ?? [{ connectorId: 2 }])[0].connectorId;
+        assert.deepEqual(
+            JSON.parse(publication.message),
+            event === 'AuthorizationReadingCard' ? { type: event, kpConId: connectorId } : { type: event }
+        );
+        const states = publications.filter(({ topic }) => topic.startsWith('kempower/panel/state/')).map(({ message }) => JSON.parse(message));
+        for (const state of states) {
+            assert.equal(state.settings.AuthCtrlr.Enabled, event === 'AuthorizationReadingCard', scenario.name);
+        }
+        events.push(event);
+    }
+    assert.deepEqual([...new Set(events)].sort(), ['AuthorizationNotEnabled', 'AuthorizationReadingCard']);
+});
+
 test('builds the maintenance reason line as panel-ui does', () => {
     const status = { unavailableReason: ['CONNECTORS_UNAVAILABLE'], connectorsUnavailableReasons: ['HW_FAILURE'] };
     // A connector that is not disabled adds no codes of its own.
@@ -903,13 +932,14 @@ test('creates source-backed static states for every CCS pre-charge phase', async
 test('creates an unauthorized cable-first session for every authentication prompt variant', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const scenarios = configuration.scenarios.filter(
-        ({ authorizationRequired, authorizationTimeOut, chargingState, customerImages, forcedPage, reservations, switchTo }) =>
+        ({ authorizationRequired, authorizationTimeOut, chargingState, customerImages, forcedPage, reservations, simpleNotice, switchTo }) =>
             authorizationRequired &&
             !switchTo &&
             !forcedPage &&
             !authorizationTimeOut &&
             !reservations &&
             !customerImages &&
+            !simpleNotice &&
             chargingState === 'CableDetected'
     );
     assert.equal(scenarios.length, 9);

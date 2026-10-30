@@ -5,6 +5,8 @@ import { CUSTOMER_IMAGE_POSITIONS, parseCustomerImageSize } from './customer-ima
 import { formatPublishCommand, publishMessage } from './mqtt.js';
 import {
     AUTHORIZATION_EVENTS,
+    SIMPLE_NOTICE_EVENTS,
+    SIMPLE_NOTICE_TEXTS,
     COMM_NOT_READY_REASONS,
     createScenarioPublications,
     POWER_LIMITATIONS,
@@ -257,6 +259,7 @@ function validateStationState(scenario) {
             );
         }
     }
+    validateSimpleNotice(scenario);
     for (const connector of scenario.connectors ?? [scenario]) {
         const { commNotReadyReasons } = connector;
         if (
@@ -284,6 +287,42 @@ function validateStationState(scenario) {
         throw new Error(`${name}: expectedTranslations are verified on a static capture only`);
     }
     validateCustomerImages(scenario);
+}
+
+// Q32: sessmgr sends AuthorizationReadingCard only while authorization is enabled and AuthorizationNotEnabled only while it is
+// not; panel-ui picks the text from the event and its own state, and screenshot.js verifies that choice against text.
+function validateSimpleNotice(scenario) {
+    const { simpleNotice, name } = scenario;
+    if (simpleNotice === undefined) {
+        return;
+    }
+    const { event, text } = simpleNotice ?? {};
+    const rfidEnabled = scenario.authorizationMethods.some((method) => method.toLowerCase() === 'rfid');
+    if (
+        !SIMPLE_NOTICE_EVENTS.includes(event) ||
+        !SIMPLE_NOTICE_TEXTS.includes(text) ||
+        (event === 'AuthorizationReadingCard' && !rfidEnabled) ||
+        (event === 'AuthorizationNotEnabled' && scenario.authorizationMethods.length > 0)
+    ) {
+        throw new Error(
+            `${name}: simpleNotice needs an event (${SIMPLE_NOTICE_EVENTS.join(', ')}; AuthorizationReadingCard with rfid authorization, AuthorizationNotEnabled without authorization) and a text (${SIMPLE_NOTICE_TEXTS.join(', ')})`
+        );
+    }
+    if (
+        scenario.popup ||
+        scenario.switchTo ||
+        scenario.authorizationEvent ||
+        scenario.reservations ||
+        scenario.initializing ||
+        scenario.bootGraceMaintenance ||
+        scenario.chooseSide ||
+        scenario.expectedTranslations ||
+        scenario.customerImages
+    ) {
+        throw new Error(
+            `${name}: simpleNotice is captured on its own, without popup, switchTo, authorizationEvent, reservations, initializing, bootGraceMaintenance, chooseSide, expectedTranslations, or customerImages`
+        );
+    }
 }
 
 // Q28: placeholder images at playlist image positions; screenshot.js verifies which of them are shown.
@@ -543,6 +582,7 @@ async function main() {
                 authorizationEvent: ', published after language selection',
                 bootGraceMaintenance: `, published after language selection; then initReason ${publication.initReason} through window.ng`,
                 chooseSide: ', published after language selection',
+                simpleNotice: ', published after language selection; the notice is held through window.ng',
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
                 initializing: ', published after language selection',
                 sessionHistory: ', published after the popup opens',

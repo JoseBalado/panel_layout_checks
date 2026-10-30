@@ -2739,6 +2739,50 @@ Visual review (one crop sheet per region, 25 languages each):
 
 Inventory check: summing the D rows against `findings/*.md` showed D18 at 43 but 42 badge contacts in the findings, and D23 at 5 but 6. Q27 had counted `triple-choose-side`'s `nl` `Beschikbaar` contact with `plug_transparent_ccs2.png` (alpha 1/255) as D18. Corrected: D18 42, D23 6 (with `triple-choose-side`), verdict totals `Real, cosmetic` 379 and `Not visible` 177; the total stays 1486 findings in 136 files. D1 (352) and D15 (50) recounted and unchanged. COVERAGE.md now spells `CHAdeMO` and gives the hardware-failure reasons as 42 and 75 characters.
 
+### Simple notifications through window.ng (Q32, 2026-10-30)
+
+Panel-ui never shows its simple notice (M8, "Panel bug: simple notifications are never shown"). This step renders the real `app-simple-notification` template, CSS, and translations anyway. No stack running.
+
+What can reach the notice, from the current source (`app.component.ts` lines 925 to 998, sessmgr `lib/authorization-events.ts`):
+
+| Event, as sessmgr sends it | Panel state | Text | Scenario (base) |
+| --- | --- | --- | --- |
+| `{ type: AuthorizationNotEnabled }`: RFID read while `AuthCtrlr.Enabled` is false | Single, connector focused | `instructions.start_charging` | `single-notice-start-charging` (`single-ready`) |
+| Same | Dual or triple, no connector focused | `instructions.choose_connector` | `dual-notice-choose-connector` (`dual-ready`) |
+| `{ type: AuthorizationReadingCard, kpConId }`: card read without `validated`, authorization enabled, not authorized | Not ended | `instructions.reading_card` | `single-notice-reading-card` (`single-auth-prompt-rfid`) |
+| Any event that passes the filter | Focused session has `chargingEndTime` | `instructions.disconnect_plug` | `single-notice-disconnect-plug` (`single-ended`, `AuthorizationNotEnabled`) |
+| `AuthorizationChooseConnector` | Would show `choose_connector` | Never sent (no caller) | None |
+
+Triple without focus gives the same `choose_connector` text in the same fixed box at the top of the screen, so no triple scenario was added. `AuthorizationNotEnabled` also sets `showRfidIndicator` for 3 s; it feeds the `showSideNotice` input of the dual and triple panels, which neither template uses, so nothing renders. The touch block that `disableScreen(0, true)` raises (`.screen-overlay`) is transparent.
+
+Experiment and method:
+
+| Question | Result |
+| --- | --- |
+| Can `window.ng` show the notice? | Yes. Before publishing the event, the capture replaces the app component's `authSimpleNotice` with an accessor that ignores a `{ visible: false }` assignment while a notice is shown. The real event then runs panel-ui's filter and text choice, and the notice stays. Setting the text directly was rejected: it would skip panel-ui's choice of text |
+| Is M8 still in the current source? | Yes: in every one of the 100 captures, panel-ui's hide followed the show by about 0.1 ms, in the same task |
+| Is panel-ui's text choice checked? | The capture fails unless `authSimpleNotice` has the scenario's `event` and `text`, and verifies the translated text in the DOM before and after the capture. All 100 passed on the first attempt |
+| Is a held notice realistic? | Yes, for 5 s (10 s for `choose_connector`) on a charger without the bug. For `reading_card` the same card read also shows the `ReadingTag` overlay for 2 s (see "Sessmgr fields per state (step 2, 2026-10-06)"); the capture shows the notice after that overlay, over the prompt |
+
+Languages: all 25 for every scenario, because each adds a translated text in a fixed 650 x 40 px box (28 px font). 100 captures, no failure.
+
+Detector result: no finding in any of the 100 captures. Ignored by rule only, as on the base screens (`allowed-image-pair`, `minor-overflow`).
+
+Visual review (the notice band, y 0 to 125, cropped from each PNG and stacked per scenario; full captures for `en` of each scenario and the wrapped `ca`, `hu`, `fr`, and `et`):
+
+| Scenario | Result |
+| --- | --- |
+| `single-notice-start-charging` | One line in all 25; longest `is` `Vinsamlegast settu hleðslu í gang` (450 px of 626). The dark box covers the top-centre button and the left part of the connector tab, not the `2` |
+| `dual-notice-choose-connector` | One line in all 25; longest `de` (441 px). The box covers both connector tabs' inner ends; the left tab's empty name and the right `2` stay clear |
+| `single-notice-reading-card` | Wraps to 2 lines (76 px) in 11 languages: `it` `fr` `es` `ru` `ro` `hu` `lb` `ca` `et` `sl` `hr`. `.simple-notification-container` has a fixed `height: 40px` with `overflow: visible`, so the dark box ends at y 90 and the second line's ink runs on to y 102 (`ca` `es` `hr` `hu` `it` `ro` `ru` `sl`) or 109 (`et` `fr` `lb`): white text on the white page, readable only where it crosses the top-centre button's shadow. It does not reach the prompt heading below. New manual finding M46 |
+| `single-notice-disconnect-plug` | One line in all 25; longest `is` (558 px) |
+
+Why the detector misses M46: the text element (`.simple-notification-text`) has no fixed height and grows to 76 px, so there is no `text-overflow`; only its parent paints the dark background. This is the case Q24b describes (text in its background's colour); the Q24b row now names M46.
+
+Translation meaning: `reading_card` was reviewed in M38 (from `single-auth-reading-tag`). `start_charging`, `choose_connector`, and `disconnect_plug` appear in no earlier capture; Q34's review of texts not reviewed in M38 includes them. Seen in passing, not classified: `se` `laddningshandske` (choose connector, disconnect plug) and `bg` `адаптера` (disconnect plug).
+
+Code: `simpleNotice` (`{ event, text }`) in `scenarios.json`; `createSimpleNoticePublication` in `src/scenario.js`; `validateSimpleNotice` in `src/index.js` (event and text lists, `AuthorizationReadingCard` only with RFID authorization, `AuthorizationNotEnabled` only without authorization, no other capture phase); `captureSimpleNotice` in `src/screenshot.js`; a publication test in `test/scenario.test.js`.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
