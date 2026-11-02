@@ -134,6 +134,8 @@ export const AUTHORIZATION_EVENTS = ['WrongAuthorizationToken', 'AuthorizationRe
 // The card-read events sessmgr sends, and the texts app.component.ts shows for them in app-simple-notification.
 export const SIMPLE_NOTICE_EVENTS = ['AuthorizationReadingCard', 'AuthorizationNotEnabled'];
 export const SIMPLE_NOTICE_TEXTS = ['instructions.reading_card', 'instructions.start_charging', 'instructions.choose_connector', 'instructions.disconnect_plug'];
+// The message formats message.component.ts renders; it shows any other format as "not supported".
+export const DISPLAY_MESSAGE_FORMATS = ['UTF8', 'HTML'];
 // Sessmgr authorization.ts AUTHORIZATION_VALID_GRACE_PERIOD_MS: a refreshed authorization is valid for 10 s.
 const AUTHORIZATION_VALID_GRACE_PERIOD_SECONDS = 10;
 
@@ -670,6 +672,36 @@ function createSimpleNoticePublication(states, { event }) {
     };
 }
 
+// The retained message list NCM controllers/displayMessage.ts publishes per EVSE on OCPP SetDisplayMessage. An empty list is
+// what NCM publishes when no message is set, so the capture restores it instead of an empty payload, which panel-ui cannot parse.
+// endInSeconds becomes endDateTime, refreshed at publication; ofSession ties the message to the connector's session.
+function createDisplayMessagePublication(states, { displayMessage }) {
+    const { satelliteId, connectorId, session } = states[0].session;
+    const dueTimes = {};
+    const messages = displayMessage.messages.map(({ endInSeconds, ofSession, ...message }, index) => {
+        if (endInSeconds !== undefined) {
+            dueTimes[`messages.${index}.endDateTime`] = endInSeconds;
+        }
+        if (ofSession && !session.id) {
+            throw new Error('displayMessage: ofSession needs a connector session with an id');
+        }
+        return {
+            display: { name: '', evse: { id: satelliteId * 10 + connectorId } },
+            ...(ofSession && { transactionId: session.id }),
+            ...message,
+        };
+    });
+    return refreshDueTimes({
+        topic: `kempower/${satelliteId}/${connectorId}/displayMessage`,
+        message: JSON.stringify({ messages }),
+        retain: true,
+        clearAfterCapture: true,
+        clearMessage: JSON.stringify({ messages: [] }),
+        phase: 'displayMessage',
+        ...(Object.keys(dueTimes).length > 0 && { dueTimes }),
+    });
+}
+
 function configureSwitchedState(state, scenario) {
     const { session: switchedFields } = scenario.switchTo;
     if (!switchedFields || Object.keys(switchedFields).length === 0) {
@@ -1042,6 +1074,9 @@ export async function createScenarioPublications({ language, repositoryRoot, sce
     }
     if (scenario.simpleNotice) {
         publications.push(createSimpleNoticePublication(states, scenario.simpleNotice));
+    }
+    if (scenario.displayMessage) {
+        publications.push(createDisplayMessagePublication(states, scenario));
     }
 
     if (scenario.sessionHistory) {

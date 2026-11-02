@@ -9,6 +9,7 @@ import {
     SIMPLE_NOTICE_TEXTS,
     COMM_NOT_READY_REASONS,
     createScenarioPublications,
+    DISPLAY_MESSAGE_FORMATS,
     POWER_LIMITATIONS,
     SESSION_HISTORY_SLOTS,
     SLAC_NOTICES,
@@ -260,6 +261,7 @@ function validateStationState(scenario) {
         }
     }
     validateSimpleNotice(scenario);
+    validateDisplayMessage(scenario);
     for (const connector of scenario.connectors ?? [scenario]) {
         const { commNotReadyReasons } = connector;
         if (
@@ -321,6 +323,62 @@ function validateSimpleNotice(scenario) {
     ) {
         throw new Error(
             `${name}: simpleNotice is captured on its own, without popup, switchTo, authorizationEvent, reservations, initializing, bootGraceMaintenance, chooseSide, expectedTranslations, or customerImages`
+        );
+    }
+}
+
+// Q35: display messages as NCM publishes them. After the modal, 'close' shows the top-bar button that reopens it, and 'reopen'
+// presses that button, which on an RFID session asks for the start identifier when a message requires authentication.
+function validateDisplayMessage(scenario) {
+    const { displayMessage, name } = scenario;
+    if (displayMessage === undefined) {
+        return;
+    }
+    const { messages, then } = displayMessage ?? {};
+    if (
+        !Array.isArray(messages) ||
+        messages.length === 0 ||
+        messages.some(
+            ({ id, message, endInSeconds } = {}) =>
+                !Number.isInteger(id) ||
+                !DISPLAY_MESSAGE_FORMATS.includes(message?.format) ||
+                typeof message?.content !== 'string' ||
+                (endInSeconds !== undefined && !(endInSeconds > 0))
+        ) ||
+        new Set(messages.map(({ id }) => id)).size !== messages.length
+    ) {
+        throw new Error(
+            `${name}: displayMessage.messages must be a non-empty array of messages with unique integer ids, a message of format ${DISPLAY_MESSAGE_FORMATS.join(' or ')} with string content, and an optional positive endInSeconds`
+        );
+    }
+    if (then !== undefined && !['close', 'reopen'].includes(then)) {
+        throw new Error(`${name}: displayMessage.then must be close or reopen, or left out`);
+    }
+    if (
+        then === 'reopen' &&
+        (scenario.forcedPage !== 'authToStop' ||
+            scenario.sessionAuthorizationMethod !== 'RFID_TOKEN' ||
+            !messages.some(({ authenticationRequired, ofSession }) => authenticationRequired === true && ofSession === true))
+    ) {
+        // panel.component.ts shows please-auth in screenshot mode only with forcedPage=authToStop.
+        throw new Error(
+            `${name}: displayMessage.then reopen needs forcedPage authToStop, an RFID_TOKEN session, and a message with authenticationRequired and ofSession`
+        );
+    }
+    if (
+        scenario.popup ||
+        scenario.switchTo ||
+        scenario.authorizationEvent ||
+        scenario.reservations ||
+        scenario.initializing ||
+        scenario.bootGraceMaintenance ||
+        scenario.chooseSide ||
+        scenario.simpleNotice ||
+        scenario.expectedTranslations ||
+        scenario.customerImages
+    ) {
+        throw new Error(
+            `${name}: displayMessage is captured on its own, without popup, switchTo, authorizationEvent, reservations, initializing, bootGraceMaintenance, chooseSide, simpleNotice, expectedTranslations, or customerImages`
         );
     }
 }
@@ -582,6 +640,7 @@ async function main() {
                 authorizationEvent: ', published after language selection',
                 bootGraceMaintenance: `, published after language selection; then initReason ${publication.initReason} through window.ng`,
                 chooseSide: ', published after language selection',
+                displayMessage: ', published after language selection',
                 simpleNotice: ', published after language selection; the notice is held through window.ng',
                 history: `, history step at ${publication.ageSeconds / 60} simulated minutes after language selection`,
                 initializing: ', published after language selection',

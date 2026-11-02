@@ -1312,8 +1312,12 @@ export async function measureLayout(options = {}) {
     }
 
     function isOpaqueColor(color) {
+        return colorAlpha(color) >= 1;
+    }
+
+    function colorAlpha(color) {
         const [, , , alpha = 1] = (color.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
-        return alpha >= 1;
+        return alpha;
     }
 
     // Thin opaque CSS-painted lines: a background or border 1 to 12 px thick and at least 30 px long, such as a panel divider.
@@ -1534,6 +1538,26 @@ export async function measureLayout(options = {}) {
         return false;
     }
 
+    // A modal such as app-display-message dims the whole screen with a translucent backdrop and draws its panel as a CSS box;
+    // like an image popup, that panel hides the screen behind it on purpose.
+    function isInModalBackdrop(element) {
+        for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+            const rect = ancestor.getBoundingClientRect();
+            const alpha = colorAlpha(globalThis.getComputedStyle(ancestor).backgroundColor);
+            if (
+                rect.left <= 0 &&
+                rect.top <= 0 &&
+                rect.right >= globalThis.innerWidth &&
+                rect.bottom >= globalThis.innerHeight &&
+                alpha > 0 &&
+                alpha < 1
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     const boxElements = [];
     const opaqueBoxes = findOpaqueBoxes();
     for (const text of textElements) {
@@ -1550,7 +1574,7 @@ export async function measureLayout(options = {}) {
                 !region ||
                 box.element.contains(textElement) ||
                 textElement.contains(box.element) ||
-                (box.kind === 'image' && !isOnSameScreen(box.element, textElement)) ||
+                ((box.kind === 'image' || isInModalBackdrop(box.element)) && !isOnSameScreen(box.element, textElement)) ||
                 !paintsAbove(box, textElement)
             ) {
                 continue;

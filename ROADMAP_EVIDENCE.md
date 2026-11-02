@@ -2893,6 +2893,62 @@ M38 (commit `fda1eae`, after Q27) covered the 104 scenarios that existed then; n
 
 Classified with M38's thresholds (High 7 to 10, Medium 6, lower "Possible, not counted"): 5 rows `M38 (Q34)` in "Wrong meaning" (`bg`, `hu`, `lv`, `no`, `se`; High 3, Medium 2), 5 items under "Possible, not counted", 2 harmless reports left out. Q32's passing notes (`se` `laddningshandske`, `bg` `адаптера`) are now classified. The `et` text for `Please choose a connector` is the one M37 confirmed for `choose_the_charging_side`; as a connector name it got confidence 3 and is not counted.
 
+### Display messages (Q35, 2026-11-02)
+
+Display messages from OCPP `SetDisplayMessage`, inventoried in Q21 ("State inventory (Q21, 2026-10-23)"). No stack running; panel-ui development build.
+
+What reaches the display-message UI, from the current source:
+
+| Element | Source | Behaviour |
+| --- | --- | --- |
+| Message list | NCM `controllers/displayMessage.ts` publishes `{ messages: MessageInfoType[] }` retained on `kempower/<sat>/<connector>/displayMessage` for each EVSE, and `{"messages":[]}` when none is set | `providers/display-messages.service.ts` reads `kempower/<sat>/+/displayMessage` directly from MQTT (also in screenshot mode) and every 1 s filters by `transactionId` (an active session's `id` or `remoteTransactionId`), `startDateTime`, `endDateTime`, and `message.language` |
+| Modal (`app-display-message`) | `app.component.html` | Opens when a new active message arrives (highest id first). Full-screen `#000000dd` backdrop, white 900 x 560 px panel from y 20 (the same for every message length), counter at `top: 10px`, arrows with more than one message, title (`customData.title`, then HTML through `innerHTML`; without a title HTML goes into an iframe), operator actions (`customData.actions`) or `buttons.ok`, `mm:ss` countdown to `closeDateTime` or `endDateTime`, close button |
+| Top-bar button (`app-show-display-message-button`) | `top-buttons.component.html` | Shown while messages are active: `customData.shortTitle` when exactly one message is active, otherwise the hard-coded `Messages (n)` (M49). A touch reopens the modal with an authorization check |
+| Reauthorization notice | `panel.component.ts` lines 114 to 130, `please-auth.component.ts` | Reopening a message with `authenticationRequired` and a `transactionId` of an RFID session hides the modal and shows `components.auth.same_identifier_to_show_message` with the RFID card image for 8 s. On arrival the same message opens without a check (M50) |
+
+Scenarios (`displayMessage: { messages, then }`):
+
+| Scenario | Base | Messages | Capture | Languages |
+| --- | --- | --- | --- | --- |
+| `single-display-message` | `single-charging` | 1 UTF8 message of 493 characters (OCPP 2.0.1 allows 512), `endDateTime` 600 s ahead | Modal with `Ok` and countdown `09:59` | All 25 |
+| `single-display-message-actions` | `single-charging` | The OCPP backend simulator's lounge message (HTML, `title` `Your lounge access code`, `shortTitle`, actions `Close` and primary `Send the code to my phone`) as id 2, a short UTF8 message as id 1 | Modal with title, actions, and arrows | `en` |
+| `single-display-message-button` | `single-charging` | 1 UTF8 message without `customData` | Close button touched; top-bar `Messages (1)` | All 25 |
+| `single-display-message-reauth` | `single-auth-to-stop-rfid` | The lounge message with `authenticationRequired` and the RFID session's `transactionId` | Close, then the top-bar button touched; notice verified in the capture language before and after the capture | All 25 |
+
+Questions and experiments:
+
+| Question | Result |
+| --- | --- |
+| When is the message published? | After the language selection: the modal opens on arrival and covers the language button. It is retained, as NCM publishes it, and cleared after the capture |
+| What does the capture restore? | `{"messages":[]}`, NCM's own empty list, which every retained `displayMessage` topic on the broker held before Q35. An empty payload would make panel-ui's `JSON.parse` throw |
+| Why did the first capture show no countdown? | The component starts the countdown at its first 1 s timer tick; the capture now waits for `.countdown p` when the shown message has an end time |
+| Does the reauthorization notice render as on a charger? | Yes. In screenshot mode `panel.component.ts` shows please-auth only with `forcedPage=authToStop` (`hidePleaseAuth`); outside it shows because `reauthorization` is set. The notice, text choice (`authorizationKind` `displaymessage`), and card image are panel-ui's own; nothing is set through `window.ng`. All 25 captures verified the notice within 0.63 s, no retry |
+| Is the counter ever visible? | No. A one-line message (temporary text, not kept) gives the same 560 px panel from y 20, so the counter (ink y 19 to 39) is always behind it (D56). It reads `0 / n` (M48) |
+| Does a message with `authenticationRequired` ask for the identifier when it arrives? | No: `display-message.component.ts` lines 105 to 110 open a new message as authorized (M50) |
+
+Detector change: the panel is the first popup drawn as a CSS box (`div.container`, `background-color`); the rule that skips popups over another screen covered only decorative images. A CSS box inside a full-screen translucent backdrop (an ancestor covering the viewport with a background alpha between 0 and 1) now gets the same component rule (`isInModalBackdrop` in `src/layout.js`): the dimmed charging page behind the modal (6 findings per capture before the change) is not reported, but the modal's own counter is. Checked: the 3 existing CSS-box rows give the same findings after the change (`triple-choose-side` `cs` for D46, `triple-charging-all` `hu` for D55, `popup-info-customer-image` `cs` for D25), and every earlier `div.container` finding came from the new scenarios. New unit test in `test/layout.test.js`.
+
+Languages: `single-display-message` all 25, because `buttons.ok` is translated (`Okei` `et`, `Labi` `lv`, `OK` or `ОК` elsewhere) and the dimmed charging page shows beside the panel. `-button` and `-reauth` all 25: the button sits in the top bar with translated buttons, and the notice is translated in 10 languages. `-actions` `en` only (`matrixLanguages`), because it has only operator text; checked once: the other 24 captured without `--analyze` are pixel-identical to `en` inside the panel (x 63 to 961, y 21 to 579), except 6 pixels of `bg` in the anti-aliased bottom-right corner where the translated `STOP` behind shows through; the rest of each difference is the dimmed charging page. The 24 check captures were deleted.
+
+Detector result: 39 findings in 76 captures. `single-display-message` (25) and `-actions` (1): the counter behind the panel, D56. `-button`: the 13 findings of `single-charging` in the same languages (1 D4, 1 D5, 2 D13, 9 D16; compared after normalizing sizes). `-reauth`: none.
+
+Visual review (the modal's bottom band, the top bar, and the notice text cropped from all 25 PNGs; full captures in `en`):
+
+| Scenario | Result |
+| --- | --- |
+| `single-display-message` | The 493-character text takes 8 lines (36 px) and fits; nothing clipped. `Ok` fits in all 25, longest `et` `Okei` and `lv` `Labi`. Countdown `09:59` in all 25 |
+| `single-display-message-actions` | Title, two HTML paragraphs, and both action buttons fit; the arrows sit at the screen edges over the backdrop. The counter is hidden (D56) |
+| `single-display-message-button` | `Messages (1)` in English in all 25 (M49); it fits left of the top-centre buttons. No new collision |
+| `single-display-message-reauth` | 10 translated (`fi` `se` `fr` `es` `et` `lv` `sl` `hr` `cs` and `en`), English in the 15 listed in M12. 3 lines in most languages, 4 in `et`; nothing reaches the popup edge. The popup covers the end of the top-bar `Lounge access` button behind it, as any popup covers the page |
+
+Translation meaning (method of M38): the 9 translations say what `en` says; `es` `realice la autentificación como al principio` and `et` `kasutage sama viisi` ("use the same way") are less specific than "read the same identifier" but correct. `fr` alone ends with a period. No M38 row.
+
+Not captured: an HTML message without a title (rendered in an iframe), a format other than UTF8 or HTML (`Message format ... not supported!`), the loader after a primary action (10 s), and the counter after an arrow touch. They add no translated text; the counter stays hidden by D56.
+
+Run note: two background matrix jobs were restarted by the runtime after this session's turn ended and ran at the same time as later captures, so some captures found no modal. Both were stopped, the broker's `kempower/1/2/displayMessage` was checked (`{"messages":[]}`), and all 76 captures were taken again one after another.
+
+Code: `displayMessage` in `scenarios.json`; `createDisplayMessagePublication` and `DISPLAY_MESSAGE_FORMATS` in `src/scenario.js`; `validateDisplayMessage` in `src/index.js` (unique integer ids, UTF8 or HTML content, positive `endInSeconds`, `then` `close` or `reopen`, `reopen` only over `forcedPage` `authToStop` with an RFID session and an `authenticationRequired` message of the session, no other capture phase); `captureDisplayMessage` in `src/screenshot.js`; `isInModalBackdrop` in `src/layout.js`; a publication test in `test/scenario.test.js` and a detector test in `test/layout.test.js`.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

@@ -16,11 +16,11 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q34 (2026-11-02), no capture: the D rows sum to the 1486 findings in `findings/*.md` (140 scenarios, 2801 captures), and the verdict totals match; COVERAGE.md and README.md give these totals. M12 recount: 2 more keys shown in English (35), `de` English in 55 scenarios. Meaning review of the 4 texts M38 had not seen (`Ended`, 3 simple notices): 5 rows `M38 (Q34)`. See "Final pass (Q34, 2026-11-02)" |
-| Next step | Q35, the first row of the work queue; no stack needed |
-| Findings | Grouped through Q34: D1 to D55 and M1 to M47 in FINDINGS_INVENTORY.md |
-| Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
-| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the single stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. Q33 restored the config (91 topics). The single stack started for Q33 may still run; its sessmgr remembers Q33's fake `1/1` session until restarted, so restart it before any charger-status check |
+| Last completed step | Q35 (2026-11-02): display messages in 4 scenarios, 76 captures (`single-display-message`, `-button`, `-reauth` in 25 languages, `-actions` in `en`). 39 detector findings: 26 form D56 (the modal hides its own counter), 13 repeat `single-charging`. Manual findings M48 to M50; `same_identifier_to_show_message` moved to the shown M12 keys (36). The detector now skips the screen behind a CSS modal over a translucent backdrop. See "Display messages (Q35, 2026-11-02)" |
+| Next step | None scheduled: the remaining rows (Q5g, Q5h, Q24b) are optional; the user decides whether to schedule one |
+| Findings | Grouped through Q35: D1 to D56 and M1 to M50 in FINDINGS_INVENTORY.md; 1525 detector findings in 144 scenarios, 2877 captures |
+| Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available. In Q35, background matrix jobs were restarted by the runtime after the turn ended and overlapped later captures: before any capture, check that no `src/matrix.js` or `src/screenshot.js` process is still running (`ps -eo pid,args`) |
+| Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the single stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. Every retained `kempower/+/+/displayMessage` holds NCM's empty `{"messages":[]}`, which the display-message scenarios restore. No local stack was running in Q35; if Q33's single stack is started again, restart its sessmgr before any charger-status check (it remembered Q33's fake `1/1` session) |
 
 ## Work queue
 
@@ -37,7 +37,6 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
 | Q24b | Detector check for text drawn in its background's color (the white-on-white power-switch-off heading, M31, has no finding); thresholds must keep the near-white `Not visible` findings from multiplying | M31 and M46 (the second line of the simple notice below its dark box) reported; no new finding elsewhere without a visual check | Optional, not scheduled (2026-10-27) |

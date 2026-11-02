@@ -409,6 +409,43 @@ test('publishes the choose-side request not retained, with every unauthorized co
     }
 });
 
+test('publishes the display message list retained after language selection and restores the empty list NCM publishes', async () => {
+    const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
+    let checked = 0;
+    for (const scenario of configuration.scenarios) {
+        const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
+        const displayMessages = publications.filter(({ phase }) => phase === 'displayMessage');
+        assert.equal(displayMessages.length, scenario.displayMessage ? 1 : 0, scenario.name);
+        if (!scenario.displayMessage) {
+            continue;
+        }
+
+        const [publication] = displayMessages;
+        const state = JSON.parse(publications.find(({ topic }) => topic === 'kempower/panel/state/1/2').message);
+        assert.equal(publication.topic, 'kempower/1/2/displayMessage');
+        assert.equal(publication.retain, true);
+        assert.equal(publication.clearAfterCapture, true);
+        assert.equal(publication.clearMessage, '{"messages":[]}');
+        const { messages } = JSON.parse(publication.message);
+        assert.equal(messages.length, scenario.displayMessage.messages.length);
+        for (const [index, expected] of scenario.displayMessage.messages.entries()) {
+            const message = messages[index];
+            assert.equal(message.id, expected.id);
+            assert.deepEqual(message.message, expected.message);
+            assert.deepEqual(message.display, { name: '', evse: { id: 12 } });
+            assert.equal(message.transactionId, expected.ofSession ? state.session.session.id : undefined);
+            assert.equal('ofSession' in message || 'endInSeconds' in message, false);
+            if (expected.endInSeconds) {
+                assert.equal(publication.dueTimes[`messages.${index}.endDateTime`], expected.endInSeconds);
+                const secondsAhead = (Date.parse(message.endDateTime) - Date.now()) / 1000;
+                assert.ok(secondsAhead > expected.endInSeconds - 5 && secondsAhead <= expected.endInSeconds, scenario.name);
+            }
+        }
+        checked += 1;
+    }
+    assert.ok(checked >= 4);
+});
+
 test('publishes the simple-notice card-read event not retained, as sessmgr sends it', async () => {
     const configuration = JSON.parse(await readFile(path.join(projectDirectory, 'scenarios.json'), 'utf8'));
     const events = [];
@@ -1169,7 +1206,7 @@ test('creates an authorized charging session waiting for authentication to stop'
         'single-auth-to-stop-mobile-customer-image-real-size': 'REMOTE_AUTH',
     };
     const scenarios = configuration.scenarios.filter(
-        ({ authorizationEvent, forcedPage }) => forcedPage === 'authToStop' && !authorizationEvent
+        ({ authorizationEvent, displayMessage, forcedPage }) => forcedPage === 'authToStop' && !authorizationEvent && !displayMessage
     );
     assert.deepEqual(scenarios.map(({ name }) => name).sort(), Object.keys(expected).sort());
 
@@ -1540,7 +1577,8 @@ test('publishes the station data of the system information popup retained, to be
     for (const scenario of configuration.scenarios) {
         const publications = await createScenarioPublications({ language: 'en', repositoryRoot, scenario });
         const cleared = publications.filter(
-            ({ clearAfterCapture, topic }) => clearAfterCapture && !topic.startsWith('kempower/config/reservations/')
+            ({ clearAfterCapture, phase, topic }) =>
+                clearAfterCapture && !topic.startsWith('kempower/config/reservations/') && phase !== 'displayMessage'
         );
         if (scenario.popup?.action !== 'SYS_INFO') {
             assert.deepEqual(cleared, [], scenario.name);

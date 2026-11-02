@@ -1695,6 +1695,166 @@
             "authorizationEvent": "AuthorizedAndStopping"
         },
         {
+            "name": "single-display-message",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "displayMessage": {
+                "messages": [
+                    {
+                        "id": 1,
+                        "priority": "AlwaysFront",
+                        "endInSeconds": 600,
+                        "message": {
+                            "format": "UTF8",
+                            "content": "Planned maintenance: this charging station will be out of service on Thursday 14 November from 08:00 to 12:00 while its power modules are replaced. During that time, please use the chargers on level -2 of the car park, next to the elevators. Charging sessions still running at 08:00 will be stopped automatically and billed up to that moment. We apologise for the inconvenience and thank you for your patience. For help, call our customer service at +358 20 123 4567 or visit help.example.com."
+                        }
+                    }
+                ]
+            },
+            "mobileQrCode": true,
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-display-message-actions",
+            "baseState": "single-charging",
+            "matrixLanguages": ["en"],
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "displayMessage": {
+                "messages": [
+                    {
+                        "id": 1,
+                        "priority": "AlwaysFront",
+                        "endInSeconds": 600,
+                        "message": {
+                            "format": "UTF8",
+                            "content": "Planned maintenance: this charging station will be out of service on Thursday 14 November from 08:00 to 12:00 while its power modules are replaced."
+                        }
+                    },
+                    {
+                        "id": 2,
+                        "priority": "AlwaysFront",
+                        "message": {
+                            "format": "HTML",
+                            "content": "<p>Enjoy our lounge zone with cozy seating and high-speed Wi-Fi while your car powers up!</p> <p>Use this code at the lounge entrance: <b>1234</b></p>",
+                            "customData": {
+                                "title": "Your lounge access code",
+                                "shortTitle": "Lounge access",
+                                "actions": [
+                                    { "id": "ok", "label": "Close" },
+                                    { "id": "sms", "label": "Send the code to my phone", "type": "primary" }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "mobileQrCode": true,
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-display-message-button",
+            "baseState": "single-charging",
+            "authorizationMethods": [],
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "displayMessage": {
+                "messages": [
+                    {
+                        "id": 1,
+                        "priority": "AlwaysFront",
+                        "message": {
+                            "format": "UTF8",
+                            "content": "Planned maintenance: this charging station will be out of service on Thursday 14 November from 08:00 to 12:00 while its power modules are replaced."
+                        }
+                    }
+                ],
+                "then": "close"
+            },
+            "mobileQrCode": true,
+            "productCode": "T500P40C5CS",
+            "simulated": false
+        },
+        {
+            "name": "single-display-message-reauth",
+            "baseState": "single-auth-to-stop-rfid",
+            "authorizationMethods": ["rfid"],
+            "authorizationRequired": true,
+            "connectors": [
+                {
+                    "chargingPowerKw": 38,
+                    "connectorId": 2,
+                    "connectorName": "2",
+                    "maxPowerKw": 40,
+                    "plugType": "CCS",
+                    "plugTypeDetail": "CCS2",
+                    "soc": 19,
+                    "supplementaryNote": "40 kW"
+                }
+            ],
+            "displayMessage": {
+                "messages": [
+                    {
+                        "id": 1,
+                        "priority": "AlwaysFront",
+                        "ofSession": true,
+                        "authenticationRequired": true,
+                        "message": {
+                            "format": "HTML",
+                            "content": "<p>Enjoy our lounge zone with cozy seating and high-speed Wi-Fi while your car powers up!</p> <p>Use this code at the lounge entrance: <b>1234</b></p>",
+                            "customData": {
+                                "title": "Your lounge access code",
+                                "shortTitle": "Lounge access",
+                                "actions": [{ "id": "ok", "label": "Close" }]
+                            }
+                        }
+                    }
+                ],
+                "then": "reopen"
+            },
+            "expectedSelector": "app-please-auth:not(.hidden) img[src$='notif_image_user_rfid.png']",
+            "forcedPage": "authToStop",
+            "mobileQrCode": false,
+            "productCode": "T500P40C5CS",
+            "sessionAuthorizationMethod": "RFID_TOKEN",
+            "simulated": false
+        },
+        {
             "name": "reference-charging",
             "matrixLanguages": ["hu"],
             "authorizationMethods": [],

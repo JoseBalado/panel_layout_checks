@@ -596,6 +596,50 @@ test('reports text inside its box partly hidden behind a decorative image of its
     }
 });
 
+test('skips the screen behind a CSS modal over a translucent backdrop, not text the modal hides of its own or a plain CSS box', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                body { margin: 0; }
+                div { position: absolute; font: 24px sans-serif; white-space: nowrap; }
+                #screen-text { left: 250px; top: 120px; }
+                #divider-text { left: 10px; top: 250px; }
+                #divider { left: 20px; top: 240px; width: 20px; height: 50px; background: #000; z-index: 1; }
+                #backdrop { left: 0; top: 0; width: 600px; height: 300px; background-color: #000000dd; z-index: 2; }
+                #counter { left: 330px; top: 10px; color: #fff; }
+                #modal { left: 200px; top: 25px; width: 380px; height: 265px; background: #fff; }
+                #message { position: static; padding: 20px; }
+            </style>
+            <app-root>
+                <div id="divider-text">Under divider</div>
+                <div id="divider"></div>
+                <app-charging><div id="screen-text">Behind modal</div></app-charging>
+                <app-display-message>
+                    <div id="backdrop">
+                        <div id="counter">0 / 1</div>
+                        <div id="modal"><div id="message">Message</div></div>
+                    </div>
+                </app-display-message>
+            </app-root>
+        `);
+
+        const report = await page.evaluate(measureLayout);
+        const elementsById = new Map(report.elements.map((element) => [element.id, element]));
+        const covered = report.findings
+            .filter(({ type }) => type === 'text-covered')
+            .map(({ elementIds }) => elementIds.map((id) => elementsById.get(id).locator));
+        assert.deepEqual(covered.toSorted(), [
+            ['#counter', '#modal'],
+            ['#divider-text', '#divider'],
+        ]);
+    } finally {
+        await browser.close();
+    }
+});
+
 test('measures clipping and suspicious text/icon intersections without hidden or containment noise', async () => {
     const browser = await puppeteer.launch({ headless: true });
     try {

@@ -77,6 +77,7 @@ const initializingPublications = publications.filter(({ phase }) => phase === 'i
 const bootGraceMaintenancePublications = publications.filter(({ phase }) => phase === 'bootGraceMaintenance');
 const chooseSidePublications = publications.filter(({ phase }) => phase === 'chooseSide');
 const simpleNoticePublications = publications.filter(({ phase }) => phase === 'simpleNotice');
+const displayMessagePublications = publications.filter(({ phase }) => phase === 'displayMessage');
 // log-box.component.ts shows the newest 15 entries, sorted by chargingStartTime as charger-state.ts does.
 const HISTORY_LOG_ROWS = 15;
 const expectedHistorySessionIds = (scenario?.sessionHistory ?? [])
@@ -689,6 +690,65 @@ async function captureAuthorizationEvent(page) {
     }
 }
 
+const DISPLAY_MESSAGE_SELECTOR = 'app-display-message .background';
+const DISPLAY_MESSAGE_BUTTON_SELECTOR = 'app-show-display-message-button .click-area';
+const REAUTHORIZATION_NOTICE_KEY = 'components.auth.same_identifier_to_show_message';
+
+// Runs in the browser.
+function reauthorizationNoticeShown(expected) {
+    const element = document.querySelector('app-please-auth:not(.hidden) #authToStopText');
+    return element?.textContent.trim() === expected && element.checkVisibility();
+}
+
+// The message is published after the language selection, because the modal opens on arrival and covers the language button.
+// 'close' touches the modal's close button and captures the top-bar button left behind; 'reopen' then touches that button,
+// which on an RFID session asks for the start identifier (panel.component.ts hides that notice after 8 s, so it is retried).
+async function captureDisplayMessage(page) {
+    for (const publication of displayMessagePublications) {
+        publishMessage({ ...configuration.mqtt, ...refreshDueTimes(publication) });
+    }
+    await page.waitForSelector(DISPLAY_MESSAGE_SELECTOR, { visible: true, timeout: 5_000 });
+    const { messages, then } = scenario.displayMessage;
+    if (!then) {
+        // display-message.component.ts shows the highest id first and starts its mm:ss countdown at the first 1 s timer tick.
+        const shown = messages.reduce((highest, message) => (message.id > highest.id ? message : highest));
+        if (shown.endInSeconds) {
+            await page.waitForSelector('app-display-message .countdown p', { visible: true, timeout: 3_000 });
+        }
+        await waitForImagesToSettle(page);
+        return capture(page);
+    }
+    await touchElement(page, 'app-display-message .close-button');
+    await page.waitForSelector(DISPLAY_MESSAGE_SELECTOR, { hidden: true, timeout: 5_000 });
+    await page.waitForSelector(DISPLAY_MESSAGE_BUTTON_SELECTOR, { visible: true, timeout: 5_000 });
+    if (then === 'close') {
+        await waitForImagesToSettle(page);
+        return capture(page);
+    }
+    const text = await translate(REAUTHORIZATION_NOTICE_KEY);
+    for (let attempt = 1; ; attempt += 1) {
+        await touchElement(page, DISPLAY_MESSAGE_BUTTON_SELECTOR);
+        await page.waitForFunction(reauthorizationNoticeShown, { timeout: 5_000 }, text);
+        const noticeVisibleAt = Date.now();
+        await waitForImagesToSettle(page);
+        const result = await capture(page);
+        const elapsed = Date.now() - noticeVisibleAt;
+        if ((await page.evaluate(reauthorizationNoticeShown, text)) && !(await page.$(DISPLAY_MESSAGE_SELECTOR))) {
+            console.log(`Reauthorization notice verified visible for the whole capture (${elapsed} ms)`);
+            return result;
+        }
+        if (attempt === 3) {
+            throw new Error(`the reauthorization notice disappeared during the capture in 3 attempts (last ${elapsed} ms)`);
+        }
+        console.warn(`the reauthorization notice disappeared during the capture (attempt ${attempt}, ${elapsed} ms); retrying`);
+        await page.waitForFunction(
+            (expected) => document.querySelector('app-please-auth #authToStopText')?.textContent.trim() !== expected,
+            { timeout: 10_000 },
+            text
+        );
+    }
+}
+
 // The real stack shows the overlay once per trigger, so there is no retry.
 async function captureTriggeredOverlay(page) {
     if (triggerTopic) {
@@ -1043,7 +1103,9 @@ try {
             clearForeignSystemInformation();
         }
         for (const publication of retainedPublications) {
-            publishMessage({ ...configuration.mqtt, ...publication });
+            if (publication.phase !== 'displayMessage') {
+                publishMessage({ ...configuration.mqtt, ...publication });
+            }
         }
         transientPublicationInterval = setInterval(publishTransientMessages, 500);
     }
@@ -1102,6 +1164,8 @@ try {
         result = await captureBootGraceMaintenance(page);
     } else if (simpleNoticePublications.length > 0) {
         result = await captureSimpleNotice(page);
+    } else if (displayMessagePublications.length > 0) {
+        result = await captureDisplayMessage(page);
     } else {
         if (chooseSidePublications.length > 0) {
             await showChooseSide(page);
