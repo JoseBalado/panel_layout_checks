@@ -2949,6 +2949,34 @@ Run note: two background matrix jobs were restarted by the runtime after this se
 
 Code: `displayMessage` in `scenarios.json`; `createDisplayMessagePublication` and `DISPLAY_MESSAGE_FORMATS` in `src/scenario.js`; `validateDisplayMessage` in `src/index.js` (unique integer ids, UTF8 or HTML content, positive `endInSeconds`, `then` `close` or `reopen`, `reopen` only over `forcedPage` `authToStop` with an RFID session and an `authenticationRequired` message of the session, no other capture phase); `captureDisplayMessage` in `src/screenshot.js`; `isInModalBackdrop` in `src/layout.js`; a publication test in `test/scenario.test.js` and a detector test in `test/layout.test.js`.
 
+### Text drawn in its background's color (Q24b, 2026-11-02)
+
+Session start: Q35's run note reported overlapping background jobs, so its 76 captures were taken again one after another; all four `findings/single-display-message*.md` files came out byte-identical to the Q35 commit.
+
+New finding type `text-invisible` for text drawn in its background's color: M31 (white heading on the white alert frame) and M46 (the wrapped second line of the simple notice below its dark box) had no detector finding.
+
+| Attempt | Method | Result |
+| --- | --- | --- |
+| 1 | The capture's screenshot passed to `measureLayout`; a canvas glyph mask of each text element, and a glyph pixel counted when it shows the text color and every non-glyph pixel within 2 px has that color too | M31 and M46 reported, but about 2000 false findings in the full rerun (578 black `kW`, 575 blue `kW`, 174 `%`, 125 `/ min`, countdowns, `STOP`, `€ (EUR)` headings). Cause: the element's line mask is drawn at the line box's left edge with the text trimmed, so `kW` after a leading space landed about 10 px left of the real glyphs, inside the thick strokes of `38` and `kW`. No earlier finding changed |
+| 2 | A second screenshot with every text transparent; a character whose `Range` box changes no pixel was invisible | False findings gone in a 12-scenario `en` sample; M31 reported, but M46 missed in `it` and `fr`: every character of the second line reaches the dark box with its top, where it changes pixels. The long `connectorLockFailed` error text in `triple-check-connection-chademo` was reported where it runs under the `START` button image |
+| 3 (kept) | The text-free screenshot, each character rasterized at its own `Range` box (baseline from the font ascent, as `inkTopIn`), and a glyph pixel counted when the screen shows the text color there (each channel within 40) and no pixel within 1 px changes by more than 32 when the text is removed. Skipped: pixels where the hit test finds an image, canvas, SVG, video, or an element with a background between the point and the text (or misses the text), and pixels in a `text-icon-intersection` of the same text. Reported above 8 pixels | The sample gave M31, M46 in `it` (83 px) and `fr` (290 px), and one black-on-black cable-image contact in `single-ended-error` `en`, which `text-icon-intersection` already reports and is now skipped |
+
+The text-free capture uses `setTextHidden` (`src/layout.js`): a style sheet with transparent `color`, `-webkit-text-fill-color`, text stroke, and SVG text fill, no `text-shadow`, and no transitions, removed right after the screenshot. Animation between the two screenshots can only make text look visible, never invisible. Transparent and `background-clip: text` text is skipped, because removing it changes nothing anyway. Unit tests: white on white and a wrapped line spilling out of a dark box reported; legible text, white on `#ccc`, `38` with ` kW` after a space, a transparent placeholder, text under a white box, and text under an image not reported. Each of the two cover exclusions was removed once to confirm the test fails.
+
+Languages: all 25 for every scenario (2877 captures, the full matrix). The check depends on wrapping and spill, which differ by language, and the pass condition asks for no new finding anywhere without a visual check. The full rerun took about 5.6 hours; a lock directory in `output/` kept a restarted job from overlapping it (the Q35 problem).
+
+Result: no earlier finding changed; 37 new findings.
+
+| Scenario | Languages | Count | Visual check | Row |
+| --- | --- | --- | --- | --- |
+| `single-power-switch-off` | All 25 | 25 | Every glyph pixel of the heading counted in every language (for example 2174 of 2174 in `en`) | D57 (M31) |
+| `single-notice-reading-card` | `it` `fr` `es` `ru` `ro` `hu` `lb` `ca` `et` `sl` `hr`, exactly M46's 11 | 11 | The second line below the dark box; in `it` only `lettore`, partly over the top-centre button's shadow, which is not counted | D58 (M46) |
+| `reference-charging` | `hu` (its only language) | 1 | The long connector name `Connector CCS or something` wraps, and the bottom 3 px of `something` run below the blue toolbar onto the white page (258 of 11312 glyph pixels) | D24 (stress fixture) |
+
+No near-white `Not visible` finding multiplied: dark text on light pixels never shows the background in the text color.
+
+Code: `src/layout.js` (`setTextHidden`, `inspectInvisibleGlyphs`, `characterBoxes`, `isUnderOtherPaint`), `src/screenshot.js` (`captureWithoutText`), `src/findings.js`, tests in `test/layout.test.js` and `test/findings.test.js`, README finding-type table.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.

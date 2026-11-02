@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { customerImageResponse, customerImageUrl } from './customer-images.js';
 import { updateScenarioFindings } from './findings.js';
-import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from './layout.js';
+import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout, setTextHidden } from './layout.js';
 import { publishMessage, readRetainedMessages } from './mqtt.js';
 import { chargingHistoryTimeline, createScenarioPublications, refreshDueTimes, SYSTEM_INFORMATION_TOPIC_FILTERS } from './scenario.js';
 
@@ -597,13 +597,28 @@ async function waitForImagesToSettle(page) {
     }
 }
 
+// The same frame with every text transparent: `text-invisible` compares it with the capture.
+async function captureWithoutText(page, clip) {
+    await page.evaluate(setTextHidden, true);
+    try {
+        return await page.screenshot({ clip });
+    } finally {
+        await page.evaluate(setTextHidden, false);
+    }
+}
+
 async function capture(page) {
     const clip = { x: 0, y: 0, ...configuration.viewport };
     const screenshot = await page.screenshot({ clip });
     if (!analyze) {
         return { screenshot };
     }
-    const measurement = await page.evaluate(measureLayout, { allowedImagePairs });
+    const textlessScreenshot = await captureWithoutText(page, clip);
+    const measurement = await page.evaluate(measureLayout, {
+        allowedImagePairs,
+        screenshot: `data:image/png;base64,${Buffer.from(screenshot).toString('base64')}`,
+        textlessScreenshot: `data:image/png;base64,${Buffer.from(textlessScreenshot).toString('base64')}`,
+    });
     let annotatedScreenshot;
     if (measurement.findings.length > 0) {
         await page.evaluate(drawLayoutAnnotations, measurement.findings);

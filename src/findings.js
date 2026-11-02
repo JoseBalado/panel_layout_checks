@@ -93,6 +93,10 @@ export function renderLanguageFindings(report) {
                     : '';
             const truncation = finding.type === 'text-clipping' && finding.ellipsis ? ' (truncated with an ellipsis)' : '';
             const covered = isCovered ? ` (${finding.hiddenGlyphPixelCount} glyph pixels hidden)` : '';
+            const invisible =
+                finding.type === 'text-invisible'
+                    ? ` (${finding.invisibleGlyphPixelCount} of ${finding.glyphPixelCount} glyph pixels show the text color and do not change when the text is removed, text color ${inlineCode(finding.textColor)})`
+                    : '';
             const canvasCut =
                 finding.type === 'canvas-text-clipping'
                     ? ` (${Object.entries(finding.cut)
@@ -107,7 +111,7 @@ export function renderLanguageFindings(report) {
                   : finding.unreadableOnImage
                     ? ` (text is unreadable on the image: ${pixelEvidence.textColorPixelCount} of its glyph pixels lie on opaque image pixels of the text color)`
                     : ` (visible image contact: ${pixelEvidence.paintedPixelCount} painted pixels, max alpha ${pixelEvidence.maxAlpha}/255)`;
-            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}${covered}${canvasCut}`);
+            lines.push(`- ${inlineCode(finding.type)}: ${elements}${truncation}${inspection}${overflow}${evidence}${imageOverlap}${lineContact}${covered}${invisible}${canvasCut}`);
         }
     }
 

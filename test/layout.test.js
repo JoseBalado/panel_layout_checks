@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import puppeteer from 'puppeteer';
-import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout } from '../src/layout.js';
+import { drawLayoutAnnotations, installCanvasTextRecorder, measureLayout, setTextHidden } from '../src/layout.js';
 
 test('draws a visible rectangle for a narrow finding', async () => {
     const browser = await puppeteer.launch({ headless: true });
@@ -591,6 +591,68 @@ test('reports text inside its box partly hidden behind a decorative image of its
             ({ type, elementIds }) => type === 'text-overflow' && elementsById.get(elementIds[0]).locator === '#spilled-text'
         );
         assert.ok(spilled);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('reports text drawn in the color around it, not legible, light-gray, covered, transparent, or image-covered text', async () => {
+    const browser = await puppeteer.launch({ headless: true });
+    try {
+        const page = await browser.newPage();
+        await page.setViewport({ width: 600, height: 300, deviceScaleFactor: 1 });
+        await page.setContent(`
+            <style>
+                body { margin: 0; background: #fff; }
+                div { position: absolute; font: bold 24px sans-serif; white-space: nowrap; }
+                #same { left: 10px; top: 10px; color: #fff; }
+                #legible { left: 300px; top: 10px; color: #000; }
+                #light-box { left: 10px; top: 60px; width: 250px; height: 40px; background: #ccc; }
+                #light { position: static; color: #fff; }
+                #notice { left: 300px; top: 60px; width: 200px; height: 30px; background: #333; overflow: visible; }
+                #spill { position: static; color: #fff; white-space: normal; }
+                #button { left: 10px; top: 150px; width: 250px; height: 40px; background: #000; }
+                #button-text { position: static; color: #fff; }
+                #popup { left: 0; top: 140px; width: 120px; height: 60px; background: #fff; }
+                #placeholder { left: 300px; top: 150px; color: transparent; }
+                #power { left: 300px; top: 220px; font-size: 48px; }
+                #unit { display: inline; position: static; font-size: 24px; white-space: pre; }
+                #under-image { left: 10px; top: 240px; color: #000; }
+                #image { left: 10px; top: 235px; width: 80px; height: 40px; }
+            </style>
+            <div id="same">Power switch is off</div>
+            <div id="legible">Available</div>
+            <div id="light-box"><div id="light">Light gray</div></div>
+            <div id="notice"><div id="spill">Reading the card, hold it</div></div>
+            <div id="button"><div id="button-text">Behind popup</div></div>
+            <div id="popup"></div>
+            <div id="placeholder">Placeholder</div>
+            <div id="power">38<div id="unit"> kW</div></div>
+            <div id="under-image">Under image</div>
+            <img id="image" style="position: absolute" src="data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='80' height='40'><rect width='80' height='40'/></svg>")}">
+        `);
+        await page.waitForFunction(() => document.getElementById('image').complete);
+
+        const textlessScreenshot = await (async () => {
+            await page.evaluate(setTextHidden, true);
+            const capture = await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 300 } });
+            await page.evaluate(setTextHidden, false);
+            return capture;
+        })();
+        const screenshot = await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 300 } });
+        const report = await page.evaluate(measureLayout, {
+            screenshot: `data:image/png;base64,${Buffer.from(screenshot).toString('base64')}`,
+            textlessScreenshot: `data:image/png;base64,${Buffer.from(textlessScreenshot).toString('base64')}`,
+        });
+        const elementsById = new Map(report.elements.map((element) => [element.id, element]));
+        const invisible = report.findings.filter(({ type }) => type === 'text-invisible');
+        assert.deepEqual(invisible.map(({ elementIds }) => elementsById.get(elementIds[0]).locator).toSorted(), ['#same', '#spill']);
+        const spill = invisible.find(({ elementIds }) => elementsById.get(elementIds[0]).locator === '#spill');
+        assert.ok(spill.bounds.top > 75, 'only the second line, below the dark box, is invisible');
+        assert.ok(spill.invisibleGlyphPixelCount < spill.glyphPixelCount);
+
+        const withoutScreenshot = await page.evaluate(measureLayout);
+        assert.equal(withoutScreenshot.findings.filter(({ type }) => type === 'text-invisible').length, 0);
     } finally {
         await browser.close();
     }

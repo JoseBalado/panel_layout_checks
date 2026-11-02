@@ -1607,6 +1607,211 @@ export async function measureLayout(options = {}) {
         }
     }
 
+    const screenPixels = options.screenshot && (await readScreenshotPixels(options.screenshot));
+    const textlessPixels = options.textlessScreenshot && (await readScreenshotPixels(options.textlessScreenshot));
+    const glyphCanvas = document.createElement('canvas');
+    for (const text of screenPixels && textlessPixels ? textElements : []) {
+        // Text on image pixels of its own color is already a `text-icon-intersection` of the same text.
+        const imageContacts = findings
+            .filter(({ type, elementIds }) => type === 'text-icon-intersection' && elementIds[0] === text.id)
+            .map(({ bounds }) => bounds);
+        const inspection = inspectInvisibleGlyphs(text, screenPixels, textlessPixels, glyphCanvas, imageContacts);
+        if (inspection?.invisibleGlyphPixelCount > paintedPixelTolerance) {
+            findings.push({
+                id: `finding-${findings.length + 1}`,
+                type: 'text-invisible',
+                elementIds: [text.id],
+                bounds: inspection.bounds,
+                textColor: inspection.textColor,
+                invisibleGlyphPixelCount: inspection.invisibleGlyphPixelCount,
+                glyphPixelCount: inspection.glyphPixelCount,
+            });
+        }
+    }
+
+    async function readScreenshotPixels(source) {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0);
+        return { width: canvas.width, height: canvas.height, data: context.getImageData(0, 0, canvas.width, canvas.height).data };
+    }
+
+    function characterBoxes(element, style) {
+        const boxes = [];
+        const range = document.createRange();
+        let previous = ' ';
+        for (const node of element.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE) {
+                continue;
+            }
+            let offset = 0;
+            for (const character of node.textContent) {
+                const end = offset + character.length;
+                if (character.trim()) {
+                    const shown =
+                        style.textTransform === 'capitalize'
+                            ? /\p{L}/u.test(previous)
+                                ? character
+                                : character.toLocaleUpperCase()
+                            : transformedText(character, style);
+                    range.setStart(node, offset);
+                    range.setEnd(node, end);
+                    for (const rect of range.getClientRects()) {
+                        if (rect.width > 0 && rect.height > 0) {
+                            boxes.push({ character: shown, rect });
+                        }
+                    }
+                }
+                previous = character;
+                offset = end;
+            }
+        }
+        return boxes;
+    }
+
+    // Text drawn in its background's color (M31, M46). The capture is taken a second time with every text transparent;
+    // each character is rasterized at its own DOM box, and a glyph pixel counts when the screen shows the text color there
+    // and removing the text changes nothing within 1 px, so the background itself has the text color. Glyph pixels of
+    // another color (covered, dimmed, or anti-aliased), pixels under another painted element, and pixels in an image
+    // contact already reported for the text are skipped.
+    function inspectInvisibleGlyphs(text, screen, textless, canvas, imageContacts) {
+        const glyphAlphaThreshold = 192;
+        const colorTolerance = 40;
+        const changeTolerance = 32;
+        const padding = 4;
+        const textElement = document.querySelector(text.locator);
+        if (!textElement) {
+            return undefined;
+        }
+        const style = globalThis.getComputedStyle(textElement);
+        const color = parseColor(style.color);
+        // Transparent or background-clipped text paints nothing that the transparent capture could remove.
+        if (!color || color.alpha === 0 || parseColor(style.webkitTextFillColor)?.alpha === 0 || style.backgroundClip === 'text') {
+            return undefined;
+        }
+        const viewport = { left: 0, top: 0, right: Math.min(screen.width, textless.width), bottom: Math.min(screen.height, textless.height) };
+        const visible = text.clipBounds ? intersection(viewport, text.clipBounds) : viewport;
+        if (!visible) {
+            return undefined;
+        }
+        const isTextColored = (x, y) => {
+            const index = (y * screen.width + x) * 4;
+            return (
+                Math.abs(screen.data[index] - color.red) <= colorTolerance &&
+                Math.abs(screen.data[index + 1] - color.green) <= colorTolerance &&
+                Math.abs(screen.data[index + 2] - color.blue) <= colorTolerance
+            );
+        };
+        const changesNear = (x, y) => {
+            for (let ny = Math.max(0, y - 1); ny <= Math.min(viewport.bottom - 1, y + 1); ny += 1) {
+                for (let nx = Math.max(0, x - 1); nx <= Math.min(viewport.right - 1, x + 1); nx += 1) {
+                    const index = (ny * screen.width + nx) * 4;
+                    const textlessIndex = (ny * textless.width + nx) * 4;
+                    for (let channel = 0; channel < 3; channel += 1) {
+                        if (Math.abs(screen.data[index + channel] - textless.data[textlessIndex + channel]) > changeTolerance) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        };
+        const paintedAbove = new Map();
+        const isUnderPaintAt = (x, y) => {
+            const key = `${x >> 2},${y >> 2}`;
+            if (!paintedAbove.has(key)) {
+                paintedAbove.set(key, isUnderOtherPaint(textElement, x + 0.5, y + 0.5));
+            }
+            return paintedAbove.get(key);
+        };
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        let glyphPixelCount = 0;
+        let invisibleGlyphPixelCount = 0;
+        let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const { character, rect } of characterBoxes(textElement, style)) {
+            const originX = Math.floor(rect.left) - padding;
+            const originY = Math.floor(rect.top) - padding;
+            const width = Math.ceil(rect.right) + padding - originX;
+            const height = Math.ceil(rect.bottom) + padding - originY;
+            if (width > canvas.width || height > canvas.height) {
+                [canvas.width, canvas.height] = [Math.max(width, canvas.width), Math.max(height, canvas.height)];
+            }
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            context.fillStyle = '#000';
+            const metrics = context.measureText(character);
+            context.fillText(character, rect.left - originX, inkTopIn(rect, metrics) + metrics.actualBoundingBoxAscent - originY);
+            const mask = context.getImageData(0, 0, width, height).data;
+            for (let row = 0; row < height; row += 1) {
+                const y = originY + row;
+                if (y < visible.top || y >= visible.bottom) {
+                    continue;
+                }
+                for (let column = 0; column < width; column += 1) {
+                    const x = originX + column;
+                    if (x < visible.left || x >= visible.right || mask[(row * width + column) * 4 + 3] < glyphAlphaThreshold) {
+                        continue;
+                    }
+                    glyphPixelCount += 1;
+                    const onReportedImage = imageContacts.some(
+                        (contact) => x + 0.5 >= contact.left && x + 0.5 <= contact.right && y + 0.5 >= contact.top && y + 0.5 <= contact.bottom
+                    );
+                    if (onReportedImage || !isTextColored(x, y) || changesNear(x, y) || isUnderPaintAt(x, y)) {
+                        continue;
+                    }
+                    invisibleGlyphPixelCount += 1;
+                    [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x + 1), Math.max(bottom, y + 1)];
+                }
+            }
+        }
+        return {
+            textColor: `rgb(${color.red}, ${color.green}, ${color.blue})`,
+            glyphPixelCount,
+            invisibleGlyphPixelCount,
+            ...(invisibleGlyphPixelCount > 0 && {
+                bounds: boundsOf({ x: left, y: top, width: right - left, height: bottom - top, top, right, bottom, left }),
+            }),
+        };
+    }
+
+    // Anything painted between the point and the text: an image, canvas, or video, or an element with a background.
+    // Text that the hit test does not reach at the point, such as ink spilled outside its line boxes, counts as covered.
+    function isUnderOtherPaint(textElement, x, y) {
+        for (const candidate of document.elementsFromPoint(x, y)) {
+            if (candidate === textElement || candidate.contains(textElement)) {
+                return false;
+            }
+            if (textElement.contains(candidate)) {
+                continue;
+            }
+            const style = globalThis.getComputedStyle(candidate);
+            if (
+                candidate instanceof HTMLImageElement ||
+                candidate instanceof HTMLCanvasElement ||
+                candidate instanceof HTMLVideoElement ||
+                candidate instanceof SVGSVGElement ||
+                colorAlpha(style.backgroundColor) > 0 ||
+                style.backgroundImage !== 'none'
+            ) {
+                return true;
+            }
+        }
+        return true;
+    }
+
+    function parseColor(value) {
+        const channels = value?.match(/^rgba?\(([^)]+)\)$/)?.[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+        if (!channels || channels.length < 3 || channels.some(Number.isNaN)) {
+            return undefined;
+        }
+        return { red: channels[0], green: channels[1], blue: channels[2], alpha: channels[3] ?? 1 };
+    }
+
     return {
         elements: [
             ...textElements,
@@ -1619,6 +1824,26 @@ export async function measureLayout(options = {}) {
         findings,
         ignoredFindings,
     };
+}
+
+// Runs in the browser. Makes every text transparent for the second capture of `text-invisible`, or restores it.
+export function setTextHidden(hidden) {
+    document.getElementById('panel-layout-check-hide-text')?.remove();
+    if (!hidden) {
+        return;
+    }
+    const style = document.createElement('style');
+    style.id = 'panel-layout-check-hide-text';
+    style.textContent = `* {
+        color: transparent !important;
+        -webkit-text-fill-color: transparent !important;
+        -webkit-text-stroke-color: transparent !important;
+        text-shadow: none !important;
+        caret-color: transparent !important;
+        transition: none !important;
+    }
+    text, tspan { fill: transparent !important; stroke: transparent !important; }`;
+    document.head.append(style);
 }
 
 export function drawLayoutAnnotations(findings) {

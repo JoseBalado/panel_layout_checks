@@ -224,6 +224,24 @@ test('names the CSS box that covers text', () => {
     );
 });
 
+test('describes text drawn in the color around it', () => {
+    const report = createReport('en', [
+        {
+            type: 'text-invisible',
+            elementIds: ['text-1'],
+            textColor: 'rgb(255, 255, 255)',
+            invisibleGlyphPixelCount: 1767,
+            glyphPixelCount: 2174,
+        },
+    ]);
+    const markdown = renderLanguageFindings(report);
+
+    assert.match(
+        markdown,
+        /- `text-invisible`: text `Available` \(1767 of 2174 glyph pixels show the text color and do not change when the text is removed, text color `rgb\(255, 255, 255\)`\)\n/
+    );
+});
+
 test('names cut canvas text and the edges it is cut at', () => {
     const report = createReport('lt', [
         { type: 'canvas-text-clipping', elementIds: ['canvas-text-1'], cut: { left: 18, top: 3 } },
