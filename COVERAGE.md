@@ -12,13 +12,29 @@ Panel-ui declares 25 locales in `projects/packages/charger-config/src/locales.ts
 | --- | --- |
 | Configured for every matrix | English (`en`), Finnish (`fi`), Norwegian (`no`), Swedish (`se`), German (`de`), Italian (`it`), French (`fr`), Spanish (`es`), Dutch (`nl`), Russian (`ru`), Bulgarian (`bg`), Lithuanian (`lt`), Polish (`pl`), Romanian (`ro`), Hungarian (`hu`), Luxembourgish (`lb`), Danish (`da`), Catalan (`ca`), Icelandic (`is`), Slovak (`sk`), Estonian (`et`), Latvian (`lv`), Slovene (`sl`), Croatian (`hr`), Czech (`cs`) |
 
-Every scenario has a findings file with a current section for each of its configured languages (all 25 unless the scenario sets `matrixLanguages`). A baseline scenario without current findings for all 25 languages is unfinished analysis. `single-charging` and `single-ended` are non-simulated production baselines; `reference-charging` is a simulated Hungarian regression tied to its reviewed visual reference, not a production baseline. The latest complete rerun was on 2026-10-26: 93 scenarios, 1818 captures, 1081 reported findings. Q24 (2026-10-27) added 3 scenarios and 51 captures with 27 findings, and reran `single-ready`, `dual-ready`, and `triple-ready` for its detector change without a changed finding: 96 scenarios, 1869 captures, 1108 findings. Q25 added 1 scenario and capture without a finding, and Q26 5 scenarios and 53 captures with 16 findings: 102 scenarios, 1923 captures, 1124 findings. Q27 added 2 scenarios and 50 captures with 56 findings: 104 scenarios, 1973 captures, 1180 findings. Full-stack comparison results are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
+Every scenario has a findings file with a current section for each of its configured languages (all 25 unless the scenario sets `matrixLanguages`). A baseline scenario without current findings for all 25 languages is unfinished analysis. `single-charging` and `single-ended` are non-simulated production baselines; `reference-charging` is a simulated Hungarian regression tied to its reviewed visual reference, not a production baseline. The latest complete rerun was on 2026-10-26: 93 scenarios, 1818 captures, 1081 reported findings. Q24 (2026-10-27) added 3 scenarios and 51 captures with 27 findings, and reran `single-ready`, `dual-ready`, and `triple-ready` for its detector change without a changed finding: 96 scenarios, 1869 captures, 1108 findings. Q25 added 1 scenario and capture without a finding, and Q26 5 scenarios and 53 captures with 16 findings: 102 scenarios, 1923 captures, 1124 findings. Q27 added 2 scenarios and 50 captures with 56 findings: 104 scenarios, 1973 captures, 1180 findings. Q28a to Q33 added 36 scenarios and 828 captures with 306 findings: 140 scenarios, 2801 captures, 1486 findings (checked against `findings/*.md` in Q34, 2026-11-02). Full-stack comparison results are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
 ## Current analysis status
 
 Per-scenario finding counts are in the generated `findings/<scenario>.md` files (detector output, not a human-reviewed issue list), and every finding is classified in [FINDINGS_INVENTORY.md](FINDINGS_INVENTORY.md).
 
-**Missing translations are not detector findings. 51 of the 134 keys in panel-ui's `en.json` are missing from at least one language, and panel-ui shows English instead. 33 of them appear in English in our captures: in 31 `de` scenarios, also in `it`, `nl`, `bg`, `lt`, `hu`, and others, since Q22 the reservation status and note in every language but `fi`, and since Q26 the Eichrecht line in 16 languages. The full list is in "Translation gaps (M12)" in [FINDINGS_INVENTORY.md](FINDINGS_INVENTORY.md).**
+Totals through Q33, counted in Q34 (2026-11-02):
+
+| Item | Count |
+| --- | --- |
+| Scenarios (findings files) | 140 |
+| Scenarios with at least one finding | 68 |
+| Current captures (language sections) | 2801 |
+| Detector findings | 1486 |
+| `text-icon-intersection` | 612 |
+| `text-overflow` | 281 |
+| `image-overlap` | 254 |
+| `text-clipping` | 208 |
+| `text-covered` | 122 |
+| `canvas-text-clipping` | 8 |
+| `text-line-intersection` | 1 |
+
+**Missing translations are not detector findings. 51 of the 134 keys in panel-ui's `en.json` are missing from at least one language, and panel-ui shows English instead. 35 of them appear in English in our captures: in 55 `de` scenarios and 54 `it` scenarios, also in `lt` (31), `nl` (27), `bg` (25), `hu`, and others, since Q22 the reservation status and note in every language but `fi`, and since Q26 the Eichrecht line in 16 languages. The full list is in "Translation gaps (M12)" in [FINDINGS_INVENTORY.md](FINDINGS_INVENTORY.md).**
 
 These are detector findings, not automatic pass/fail results. Each non-stress pattern remains a candidate product issue until its annotated screenshot and image bounds are reviewed during the findings classification. Minor diacritic overflow that reaches no other element and shadow-only image contacts were visually confirmed invisible and are ignored by rule; they are counted in the findings Markdown and listed in the JSON reports.
 

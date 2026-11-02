@@ -15,7 +15,7 @@ Project documentation has three distinct roles:
 The latest automatic results for a tested scenario are generated under `findings/<scenario>.md`.
 A baseline scenario without that file has not completed a current analyzed capture. A baseline findings file is complete only when it contains a current section for all 25 configured languages. Targeted reference scenarios can declare a smaller `matrixLanguages` scope; `reference-charging` runs only in Hungarian because its reviewed visual target is Hungarian. Other scenarios use `matrixLanguages` when their step decided that fewer languages show everything (see "Language scope per step" in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md)).
 
-The latest complete rerun, on 2026-10-26, covered all 93 scenarios in 1818 captures. The next steps are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
+The latest complete rerun, on 2026-10-26, covered all 93 scenarios in 1818 captures. Through Q33 (counted in Q34, 2026-11-02) there are 140 scenarios, 2801 current captures, and 1486 detector findings, each classified in [FINDINGS_INVENTORY.md](FINDINGS_INVENTORY.md). The next steps are in [MAIN_SCREEN_ROADMAP.md](MAIN_SCREEN_ROADMAP.md).
 
 ## Requirements
 

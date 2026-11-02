@@ -16,9 +16,9 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q33 (2026-10-30): `single-charging` publication test (its mobile QR is now explicit; all 140 scenarios publish unchanged); `single-ended` `en` matches a session stopped on the single stack (0 differing pixels with the stack's values); a `REMOTE`-disabled single connector gives a retained unavailable charger status, 35 s of logo screen, then `CONNECTORS_UNAVAILABLE DISABLED REMOTE`. The 2026-10-02 `REMOTE`-only match came from a stale retained session of another connector (M47). See "Single-stack checks (Q33, 2026-10-30)" |
-| Next step | Q34, the first row of the work queue; no stack needed |
-| Findings | Grouped through Q33: D1 to D55 and M1 to M47 in FINDINGS_INVENTORY.md |
+| Last completed step | Q34 (2026-11-02), no capture: the D rows sum to the 1486 findings in `findings/*.md` (140 scenarios, 2801 captures), and the verdict totals match; COVERAGE.md and README.md give these totals. M12 recount: 2 more keys shown in English (35), `de` English in 55 scenarios. Meaning review of the 4 texts M38 had not seen (`Ended`, 3 simple notices): 5 rows `M38 (Q34)`. See "Final pass (Q34, 2026-11-02)" |
+| Next step | Q35, the first row of the work queue; no stack needed |
+| Findings | Grouped through Q34: D1 to D55 and M1 to M47 in FINDINGS_INVENTORY.md |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available |
 | Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the single stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. Q33 restored the config (91 topics). The single stack started for Q33 may still run; its sessmgr remembers Q33's fake `1/1` session until restarted, so restart it before any charger-status check |
 
@@ -37,7 +37,6 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q34 | Final pass: update COVERAGE.md, README, and FINDINGS_INVENTORY.md (grouped through Q33) with every finding not yet in it, and check its totals against `findings/*.md`. Translation meaning: align the capture reports' texts with `en` again and review only texts not reviewed in M38 (2026-10-28), with the same method; add the results to "Wrong meaning (M21, M37, M38)" | Coverage complete; inventory ready for the panel-ui team | Pending |
 | Q35 | Display messages (added in Q21): the modal in `en` with one UTF8 message and one with a title and actions; the reauthorization notice `same_identifier_to_show_message` on an RFID session in 25 languages | Findings reviewed and classified | Pending |
 | Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
 | Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |

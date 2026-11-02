@@ -2,12 +2,12 @@
 
 Classified detector findings (D rows), manual findings (M rows), translation and wording findings, root causes, and panel-ui layout patterns, for the panel-ui team. Evidence sections cited by name are in [ROADMAP_EVIDENCE.md](ROADMAP_EVIDENCE.md).
 
-## Summary (Q13, 2026-10-16, updated through Q33)
+## Summary (Q13, 2026-10-16, updated through Q34)
 
 
 Every reported detector finding in `findings/*.md` (1486 in 140 scenarios, 2801 captures, on 2026-10-30) and every manual finding from the evidence sections, each with one verdict. Detector findings were grouped by scenario, finding type, element, and image, with the translated text removed; each group's verdict comes from the earlier evidence sections named in the table. The only groups without an earlier verdict were the 400 V badge contacts and the Dutch low-opacity CCS2 contact; both were checked visually in this step.
 
-Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33. Q26 (2026-10-27) added 16 from the cost and Eichrecht scenarios: 13 repeat `single-charging` (D4, D5, D13, D16) and 3 form D44 and D45; its manual findings are M34 and M35. Q26b (2026-10-27) added no detector finding; its one manual finding is M36. Q27 (2026-10-28) added 56 from the choose-side scenarios: 6 repeat `triple-ready` (5 D18, 1 D23; corrected in Q31b, which found the D23 contact counted as D18) and 50 form D46 and D47; its one manual finding is M37. Q28a (2026-10-28) added 52 from the customer-image scenarios: 2 repeat `triple-ready` (D1) and 50 form D48 and D49; its manual findings are M39 and M40. Q28b (2026-10-29) added 10 from the screensaver scenarios as D50 to D52; it added no manual finding. Q28c (2026-10-29) added 26 from the authorize-to-stop, Info, and pricing customer-image scenarios, all repeating their base popup (25 D25, 1 D32); its one manual finding is M41, and it corrected M39 (`pricingImage` is scaled). Q29 (2026-10-29) added no detector finding from the 4 post-unplug and mobile-QR ended scenarios; its manual findings are M42 and M43. Q30a (2026-10-29) added 1 from the synthetic mirrored and simultaneous dual-charging scenarios as D53; its one manual finding is M44. Q30b (2026-10-29) added 217 from the synthetic mirrored and simultaneous triple-charging scenarios: 177 repeat `triple-ready` and `triple-charging` (100 D1, 63 D3, 11 D18, 3 D23) and 40 form D54 and D55; its one manual finding is M45. Q31a and Q31b (2026-10-30) fixed the triple payloads (`CHAdeMO` plug type, `SYSTEMSTATE` disable on a hardware failure) and reran all 455 triple captures: no finding was added or removed; only D15's 50 reason texts changed. Q32 (2026-10-30) added no detector finding from the 4 simple-notice scenarios (100 captures); its one manual finding is M46. Q33 (2026-10-30) reran only the `single-ended` and `single-maintenance` `en` captures; no finding changed, and its one manual finding is M47.
+Q13 classified the 635 findings of 36 scenarios and 876 captures. On 2026-10-22 the 88 findings added since then (Q15c to Q17) were grouped the same way, each with the verdict of its step's evidence section: 52 extend D4, D5, D13, and D16, and 36 form the new rows D25 to D28. Q18 added 8 findings as D29 to D32. Q20b and Q20c (2026-10-23) added 144: 142 repeat their base scenario (D6, D7, D17, D19, D20) and 2 form D33. Q22 (2026-10-23) added 2 as D34. Q22b reran the 6 `triple-*` scenarios with their left and right notes shown; no finding changed. Q23b (2026-10-26) added 202 from the error scenarios as D35 to D41, and its detector change (decorative images over text) added 2 to D24. Q24 (2026-10-27) added 27 from the factory-mode watermark as D42 and D43; its detector change (letter spacing in the ink box) changed no earlier finding. Q25 (2026-10-27) added no detector finding; its one manual finding is M33. Q26 (2026-10-27) added 16 from the cost and Eichrecht scenarios: 13 repeat `single-charging` (D4, D5, D13, D16) and 3 form D44 and D45; its manual findings are M34 and M35. Q26b (2026-10-27) added no detector finding; its one manual finding is M36. Q27 (2026-10-28) added 56 from the choose-side scenarios: 6 repeat `triple-ready` (5 D18, 1 D23; corrected in Q31b, which found the D23 contact counted as D18) and 50 form D46 and D47; its one manual finding is M37. Q28a (2026-10-28) added 52 from the customer-image scenarios: 2 repeat `triple-ready` (D1) and 50 form D48 and D49; its manual findings are M39 and M40. Q28b (2026-10-29) added 10 from the screensaver scenarios as D50 to D52; it added no manual finding. Q28c (2026-10-29) added 26 from the authorize-to-stop, Info, and pricing customer-image scenarios, all repeating their base popup (25 D25, 1 D32); its one manual finding is M41, and it corrected M39 (`pricingImage` is scaled). Q29 (2026-10-29) added no detector finding from the 4 post-unplug and mobile-QR ended scenarios; its manual findings are M42 and M43. Q30a (2026-10-29) added 1 from the synthetic mirrored and simultaneous dual-charging scenarios as D53; its one manual finding is M44. Q30b (2026-10-29) added 217 from the synthetic mirrored and simultaneous triple-charging scenarios: 177 repeat `triple-ready` and `triple-charging` (100 D1, 63 D3, 11 D18, 3 D23) and 40 form D54 and D55; its one manual finding is M45. Q31a and Q31b (2026-10-30) fixed the triple payloads (`CHAdeMO` plug type, `SYSTEMSTATE` disable on a hardware failure) and reran all 455 triple captures: no finding was added or removed; only D15's 50 reason texts changed. Q32 (2026-10-30) added no detector finding from the 4 simple-notice scenarios (100 captures); its one manual finding is M46. Q33 (2026-10-30) reran only the `single-ended` and `single-maintenance` `en` captures; no finding changed, and its one manual finding is M47. Q34 (2026-11-02) took no capture: the D rows sum to the 1486 findings of `findings/*.md`, and their verdicts to the totals below (D43 counts 19 cosmetic and 1 not visible); since Q31b's row check `findings/` only gained Q32's 4 files without a finding. Q34 added 2 keys to "Translation gaps (M12)" and 5 rows to M38.
 | Verdict | Meaning | Detector findings | At Q13 |
 | --- | --- | --- | --- |
 | Real, text hidden or unreadable | The driver loses information | 588 | 283 |
@@ -159,7 +159,7 @@ Every translation and wording finding in one place: the overview lists each M ro
 | M21 | History energy column `Teho` means power ("Wrong meaning" below) | `fi` |
 | M30 | End reason `Other` shown in English | All |
 | M37 | `Valige laadimiskaabel` means "choose the charging cable" ("Wrong meaning" below) | `et` |
-| M38 | Meaning review: 5 texts wrong in 3 to 22 languages each, 35 single texts ("Wrong meaning" below) | All 24 but `en` |
+| M38 | Meaning review: 5 texts wrong in 3 to 22 languages each, 40 single texts, 5 of them from Q34 ("Wrong meaning" below) | All 24 but `en` |
 | M42 | Ended-page mobile QR labelled with the hard-coded English `Scan for receipt`; the QR opens the mobile status page | All |
 
 ### Translation gaps (M12, 2026-10-22)
@@ -177,7 +177,9 @@ Method: every key of `panel/src/assets/localizations/en.json` (134 texts) was lo
 | `payment.bank_card` | `Bank card` | `bg` `de` `it` `lt` `nl` | The 5 EMV prompts |
 | `payment.reservation` | `Authorization hold` | `de` `it` `lt` `nl` | The 5 EMV prompts |
 | `instructions.hold_the_plug_steady` | `Hold the plug steady` | `de` `it` | `single-cable-detected` |
-| `states.charging_ended` | `Charging ended` | `de` `it` | `single-ended` and its variants, including the post-unplug pages (Q29) |
+| `instructions.ensure_cable_is_connected` | `Ensure cable is connected properly to the charger` | `bg` `de` `it` `lt` `nl` | `triple-locking-failed-ac` (Q23b; moved here in Q34) |
+| `components.leave_feedback` | `Leave feedback` | `de` `it` | `single-check-connection-ccs` (Q23b; moved here in Q34). Captured in `en` `de` `lb`, so `it` is not captured |
+| `states.charging_ended` | `Charging ended` | `de` `it` | `single-ended` and its variants, including the post-unplug pages (Q29), and `single-notice-disconnect-plug` (Q32) |
 | `components.charging_limits.*` (5 labels) | `Vehicle limits`, `Shared power`, `Charger max`, `Grid limits`, `Queued` | `de` `it` | `single-charging`, `single-charging-limit-*`, `single-auth-to-stop-*`, `popup-charging-details*` (canvas, Q16d) |
 | `components.pin_temp` | `Pin temperature:` | `bg` `de` `it` `lt` `nl` | `popup-charging-details*` |
 | `components.info.emv` | `Pay with credit/debit card` | `de` `it` `lt` `nl` | `popup-info` |
@@ -202,11 +204,28 @@ Missing, but not shown in any capture so far:
 | `endReason.RCM_BAD` | `bg` `de` `it` `lt` `nl` | Ended reasons, not captured |
 | `endReason.ProviderStoppedCharging` | `de` `it` `lt` `nl` | Ended reasons, not captured |
 | `instructions.show_card`, `show_card_or_rfid_tag` | 14 | Not inventoried yet |
-| `instructions.ensure_cable_is_connected` | `bg` `de` `it` `lt` `nl` | Not inventoried yet |
-| `instructions.keep_tag_over_reader`, `reading_tag`, `states.active_oppcharge`, `active_oppcharge_waiting`, `components.leave_feedback`, `buttons.soft-buttons.STOP`, `START` | `de` `it` | `STOP` is the same word in both; the others not captured |
+| `instructions.keep_tag_over_reader`, `reading_tag`, `states.active_oppcharge`, `active_oppcharge_waiting`, `buttons.soft-buttons.STOP`, `START` | `de` `it` | `STOP` is the same word in both; the others not captured |
 | `components.demand` | `bg` `de` `it` `lt` `nl` | Not used by any panel-ui template |
 
-Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys, Q26 `components.kWh_reading_informative`.
+Later steps (Q20 to Q26) will show some of the second table in English; record them in the first table when they do. Q18 moved the 9 pricing keys to the first table, Q19 `regulatory.total_energy`, Q22 the 2 reservation keys, Q26 `components.kWh_reading_informative`, Q34 `instructions.ensure_cable_is_connected` and `components.leave_feedback` (both shown since Q23b).
+
+Q34 recount (2026-11-02): the search was repeated over the 2801 current reports, each scenario only in its current languages and without `reference-charging`. The search string is the longest line of the English text without placeholders, so texts with a line break, such as M1's, are found too. The `Reservation` false match is left out as before; the reservation keys are counted from Q22's `fi` capture and pixel comparison. Result: 35 keys shown in English, the 33 of earlier steps plus the 2 moved in Q34. Scenarios that show at least one English text:
+
+| Language | Scenarios with English text |
+| --- | --- |
+| `de` | 55 |
+| `it` | 54 |
+| `lt` | 31 |
+| `nl` | 27 |
+| `bg` | 25 |
+| `hu` | 7 |
+| `es`, `ro` | 6 each |
+| `da`, `is`, `lb`, `no`, `pl`, `ru`, `se`, `sk` | 4 each: the pricing, regulatory, and Eichrecht popups or screens |
+| `ca`, `et` | 2 each |
+| `fr` | 1 (`popup-regulatory`) |
+| `cs`, `hr`, `lv`, `sl` | 0 |
+
+The counts leave out the reservation scenarios, which are captured only in `en` and `fi`, where every language but `fi` shows the English status and note.
 
 ### Wrong meaning (M21, M37, M38)
 
@@ -230,6 +249,7 @@ Texts that are translated but say something different from `en`. M21 (Q18) and M
 | --- | --- | --- | --- | --- | --- |
 | M38 | `bg` | `Charging` (connector status) | `Зает` | "Busy, occupied" | Medium |
 | M38 | `bg` | `Reading card / tag, keep over reader` | `Прочитане на карта…` | "Reading card"; keep over the reader is missing | Medium |
+| M38 (Q34) | `bg` | `Please disconnect plug` (simple notice) | `Моля, изключете адаптера.` | "Please disconnect the adapter": an adapter, not the plug | High |
 | M38 | `ca` | `Authenticate with tag or mobile app` | `Autentificació no vàlida. Si us plau, provi-ho de nou.` | "Invalid authentication. Please try again": the error replaces the prompt; `single-auth-prompt-rfid-mobile-ca` shows no other text | High |
 | M38 | `cs` | `Follow on mobile` | `Pokračujte na mobilu` | "Continue on mobile" | Medium |
 | M38 | `da` | `Charge` (history column) | `Oplader` | "Charger" | Medium |
@@ -240,6 +260,7 @@ Texts that are translated but say something different from `en`. M21 (Q18) and M
 | M38 | `fi` `fr` | `kWh reading is only informative` | `kWh lukema on informatiivinen`, `…est informative` | "Only" missing, which weakens the disclaimer | Medium |
 | M38 | `fr` | `Reading card / tag, keep over reader` | `…maintenez le lecteur en place` | "Keep the reader in place" | High |
 | M38 | `fr` `it` | `Stopping` | `Arrêter`, `Fermare` | "Stop", a command that reads like a button | Medium |
+| M38 (Q34) | `hu` | `Please choose a connector`, `Please start charging` (simple notices) | `Kérjem, válasszon csatlakozót`, `Kérjem, kezdje meg a töltést` | Typo: `Kérjem` ("shall I ask") for `Kérem` ("please"), which `Please disconnect plug` uses | High |
 | M38 | `is` | `Ensure cable is connected properly to the charger` | `…tengdur við bílinn` | "…connected to the car" | High |
 | M38 | `is` | `Waiting for vehicle... Retrying soon.` | `Biður eftir bílnum…` | Typo: `Biður` (asks) for `Bíður` (waits) | Medium |
 | M38 | `it` | `Waiting for vehicle... Retrying soon.` | `…Riprovare presto.` | "Try again soon": an instruction to the driver | High |
@@ -255,18 +276,32 @@ Texts that are translated but say something different from `en`. M21 (Q18) and M
 | M38 | `lv` | `RFID tag or card` | `RFID atzīme vai karte` | "RFID mark or card" | High |
 | M38 | `lv` | `Charger max` | `Lādētājs maks` | "Charger wallet": `maks` without a dot means wallet | Medium |
 | M38 | `lv` | `€ (EUR) Pricing` | `€ (EUR) Cenu noteikšana` | "Price setting", not a price list | Medium |
+| M38 (Q34) | `lv` | `Ended` (connector status, screensaver top bar) | `Beigās` | "At the end", a position in time, not a finished state | Medium |
+| M38 (Q34) | `no` | `Please disconnect plug` (simple notice) | `Vennligst koble fra lader` | "Please disconnect the charger" | Medium |
 | M38 | `pl` | `Authenticate with mobile app or pay with card` | `Autoryzacja z aplikacją mobilną lub kartą` | "Pay" missing; the card can read as the RFID card | Medium |
 | M38 | `ro` | `Timeout communicating with EV` | `Pauză de comunicare cu EV` | "Communication break" | High |
 | M38 | `ru` | `Pin temperature:` | `Температура датчика` | "Sensor temperature" | High |
+| M38 (Q34) | `se` | `Please choose a connector`, `Please disconnect plug` (simple notices) | `Vänligen välj laddningshandske`, `Vänligen lösgör laddningshandsken` | "Choose charging glove", "detach the charging glove": `handske` means glove | High |
 | M38 | `sk` | `Authenticate with tag or pay with card`, `Authenticate with tag, mobile app or pay with card` | `Overenie kartou alebo platba kartou`, `Overenie kartou, cez mobilnú aplikáciou alebo platba kartou` | "Card … or pay with card": the tag is gone | High |
 | M38 | `sk` | `RFID tag or card` | `RFID karta` | "RFID card": tags not mentioned | Medium |
 | M38 | `sl` | `Reading card / tag, keep over reader` | `Bralna kartica / oznaka, imejte pred čitalnikom` | "Reader card / tag": a kind of card, not "reading" | High |
 | M38 | `sl` | `Charge` (history column) | `Napolni` | "Charge!", a command | Medium |
 | M38 | `sl` | `Shared power` | `Skupna moč` | Usually "total power" | Medium |
 
-Possible, not counted: `Grid limits` as "network" (`nl` `Netwerklimieten`, `da` `Netværksbegrænset`); `da` `Max kraft` and `Delt kraft` ("force" rather than electrical power); the history `Time` column as elapsed time (`es` `Tiempo`, `fr` and `ca` `Temps`, `it` `Tempo`), next to `Duration`; `Charger max` as plain "maximum power" (`ru` `максимальная мощность`, `bg` `Максимална мощност`); `hr` `Tvornički rad` ("factory work") for `Factory mode`; `is` VAT line with two translations merged into one sentence.
+Possible, not counted: `Grid limits` as "network" (`nl` `Netwerklimieten`, `da` `Netværksbegrænset`); `da` `Max kraft` and `Delt kraft` ("force" rather than electrical power); the history `Time` column as elapsed time (`es` `Tiempo`, `fr` and `ca` `Temps`, `it` `Tempo`), next to `Duration`; `Charger max` as plain "maximum power" (`ru` `максимальная мощность`, `bg` `Максимална мощност`); `hr` `Tvornički rad` ("factory work") for `Factory mode`; `is` VAT line with two translations merged into one sentence. From Q34: `fi` `Irroita liitin` (`Irroita` for the imperative `Irrota`, still understood); `no` `Vennligst velg en tilkobling` ("a connection") for `Please choose a connector`; `et` `Valige laadimiskaabel` and `lt` `Pasirinkite krovimo laidą` ("choose the charging cable") for `Please choose a connector`, the same `et` text as M37; `es` `desconecte el enchufe`, where `enchufe` can read as the wall socket.
 
 Method: the rendered texts of every capture report in `output/reports/` (1999 reports, every scenario captured through Q27) were aligned with `en` by scenario and DOM locator. That gave 80 translatable texts per language, leaving out numbers, codes, station data, and native language names. Four language-model reviewers, one per language family, compared each text with `en` and reported only changes of meaning, not style. The localization files were not read, and keys that no capture shows were not reviewed. High is reviewer confidence 7 to 10, Medium is 6. A native speaker has not checked them yet.
+
+Q34 (2026-11-02) reviewed the texts M38 did not, with the same method. The reports of all 140 scenarios were aligned with `en` by scenario and DOM locator; every pair of English text, language, and shown text (digits masked) that occurs in the 104 scenarios M38 covered was left out, and so were texts identical in every language. 4 English texts remained, 96 translations:
+
+| English | Where | First scenario |
+| --- | --- | --- |
+| `Ended` | Connector status in the screensaver top bar | `triple-screensaver-all-ended` (Q28b) |
+| `Please choose a connector` | Simple notice | `dual-notice-choose-connector` (Q32) |
+| `Please disconnect plug` | Simple notice | `single-notice-disconnect-plug` (Q32) |
+| `Please start charging` | Simple notice | `single-notice-start-charging` (Q32) |
+
+Four reviewers, one per language family (`de` `nl` `lb` `da` `no` `se` `is`; `fr` `it` `es` `ca` `ro`; `ru` `bg` `pl` `cs` `sk` `sl` `hr` `lt` `lv`; `fi` `et` `hu`), gave the 5 rows marked `M38 (Q34)` and the 5 Q34 items under "Possible, not counted" (confidence 3 to 5). Two more, rated harmless (2 and 3), are not listed: `is` adds "from the car" to `Please disconnect plug`, and `lt` `Įkrovimas baigtas` ("charging ended") for `Ended`. The fourth notice text, `Reading card / tag, keep over reader`, was already reviewed in M38.
 
 ## Root causes
 

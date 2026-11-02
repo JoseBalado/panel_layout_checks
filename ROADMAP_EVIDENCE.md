@@ -2841,6 +2841,58 @@ Consequences:
 | `dual-unavailable` (2026-10-05) | Not affected: the other connector stays available, so the charger status is legitimately available |
 | Procedure | Before a charger-status check on a stack, list foreign retained sessions: `mosquitto_sub -t 'kempower/+/+/session' --retained-only -W 2 -F '%t'` |
 
+### Final pass (Q34, 2026-11-02)
+
+No capture was taken: the step reads the existing reports in `output/reports/` and the committed `findings/*.md`. Language scope therefore does not apply. The broker was not touched.
+
+#### Inventory totals against `findings/*.md`
+
+| Check | Work | Result |
+| --- | --- | --- |
+| Finding lines | Count `- \`<type>\`:` lines in `findings/*.md` | 1486 in 68 of 140 files; 2801 language sections |
+| Per type | Group the same lines by finding type | 612 `text-icon-intersection`, 281 `text-overflow`, 254 `image-overlap`, 208 `text-clipping`, 122 `text-covered`, 8 `canvas-text-clipping`, 1 `text-line-intersection`; 612 + 281 + 254 + 208 + 122 + 8 + 1 = 1486 |
+| D rows | Sum the Count column of D1 to D55 | 1486, equal to the finding lines |
+| Verdicts | Sum the rows by the first words of their verdict | Hidden 588, clipped 264, collision 68 (D14 counts here), stress 10 as in the summary. Cosmetic rows sum to 380 and not-visible rows to 176; D43 splits 19 cosmetic and 1 not visible, so 380 − 1 = 379 and 176 + 1 = 177, the summary's totals |
+| Row counts | `git diff 656644f HEAD -- findings/` (Q31b, the last row check, to now) | Only Q32's 4 notice files, without a finding; no row count can have changed |
+| M rows | List the M numbers in the inventory and in this file | M1 to M47 in both |
+| Scenarios in COVERAGE.md | Each `findings/` name, in full or as a `-suffix` or `*` family | All 140 listed |
+
+COVERAGE.md and README.md gave totals only through Q27 and Q22; both now give 140 scenarios, 2801 captures, and 1486 findings, and COVERAGE.md a table by finding type.
+
+#### Translation gaps recount (M12)
+
+The M12 search was repeated over the 2801 current reports (each scenario only in the languages of its findings file; `reference-charging` left out). Missing keys come from panel-ui's localization files (`charger-node-mono`, last changed 2026-06-11): 51 of the 134 texts are missing from at least one language, as in M12. Search string: the longest line of the English text without placeholders, so texts with a line break are found too.
+
+| Key | Shown in English | Already in the "Shown" table | Change |
+| --- | --- | --- | --- |
+| `instructions.ensure_cable_is_connected` | `bg` `de` `it` `lt` `nl` in `triple-locking-failed-ac` | No; noted in Q23b's evidence only | Moved to the "Shown" table |
+| `components.leave_feedback` | `de` in `single-check-connection-ccs` (captured in `en` `de` `lb`; `it` also lacks the key) | No; noted in Q23b's evidence only | Moved to the "Shown" table |
+| `states.charging_ended` | `de` `it` also in `single-notice-disconnect-plug` (the notice over the ended screen) | Yes | Q32's scenario added to "Seen in" |
+| `instructions.reservation_text` | Matched `(ReservationTokenMismatch)` in `single-auth-invalid` | False match known from M12 | Left out |
+
+Result: 35 keys shown in English (33 + 2). Scenarios with English text: `de` 55, `it` 54, `lt` 31, `nl` 27, `bg` 25, `hu` 7, `es` and `ro` 6, 8 languages 4, `ca` and `et` 2, `fr` 1. The earlier COVERAGE.md figure, 31 `de` scenarios, dated from before Q28a.
+
+#### Translation meaning: texts not reviewed in M38
+
+M38 (commit `fda1eae`, after Q27) covered the 104 scenarios that existed then; no text list was saved, so the reviewed set was rebuilt from the current reports of those 104 scenarios (1997 reports; M38 had 1999). That gave 90 English texts translated in at least one language, close to M38's 80 once numbers and native language names are left out.
+
+| Step | Work | Result |
+| --- | --- | --- |
+| 1 | Align each scenario's texts with its `en` report by DOM locator and element type | Pairs of English text, language, shown text |
+| 2 | Mask digits, so `19%` and `20%` count as one text | |
+| 3 | Leave out every pair that occurs in the 104 M38 scenarios | Only texts of the 36 later scenarios remain |
+| 4 | Leave out texts identical in every language (codes, names, station data, `Scan for receipt`, which is M42) | 4 English texts, 96 translations |
+| 5 | Four language-model reviewers, one per family, as in M38; meaning changes only, confidence 1 to 10; localization files not read | 14 reports |
+
+| English | First scenario | Reported |
+| --- | --- | --- |
+| `Ended` (screensaver top bar) | `triple-screensaver-all-ended` (Q28b) | `lv` `Beigās` "at the end" (6); `lt` `Įkrovimas baigtas` "charging ended" (2, harmless) |
+| `Please choose a connector` | `dual-notice-choose-connector` (Q32) | `se` `laddningshandske` "charging glove" (7); `hu` `Kérjem` typo for `Kérem` (8); `no` `tilkobling` "connection" (4); `et` `laadimiskaabel`, `lt` `krovimo laidą` "charging cable" (3 each) |
+| `Please disconnect plug` | `single-notice-disconnect-plug` (Q32) | `bg` `адаптера` "the adapter" (8); `se` `laddningshandsken` "the charging glove" (7); `no` `koble fra lader` "disconnect the charger" (6); `fi` `Irroita` typo for `Irrota` (5); `es` `enchufe` can read as the wall socket (3); `is` adds "from the car" (3, harmless) |
+| `Please start charging` | `single-notice-start-charging` (Q32) | `hu` `Kérjem` typo (8) |
+
+Classified with M38's thresholds (High 7 to 10, Medium 6, lower "Possible, not counted"): 5 rows `M38 (Q34)` in "Wrong meaning" (`bg`, `hu`, `lv`, `no`, `se`; High 3, Medium 2), 5 items under "Possible, not counted", 2 harmless reports left out. Q32's passing notes (`se` `laddningshandske`, `bg` `адаптера`) are now classified. The `et` text for `Please choose a connector` is the one M37 confirmed for `choose_the_charging_side`; as a connector name it got confidence 3 and is not counted.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
