@@ -105,9 +105,33 @@ output/reports/<scenario>-<language>.json
 findings/<scenario>.md
 ```
 
-The clean and annotated screenshots and detailed JSON reports are gitignored. The scenario Markdown file is source-controlled and contains one generated section per successfully analyzed language. A later capture replaces only that language section, including replacing stale findings with `No automatic findings.` It contains detector output only; human review can be recorded separately if a durable review ledger becomes useful.
+The clean and annotated screenshots and detailed JSON reports are gitignored. The scenario Markdown file is source-controlled and contains one generated section per successfully analyzed language. A later capture replaces only that language section, including replacing stale findings with `No automatic findings.` It contains detector output only; see "Reviewing a rerun" for how the committed files serve as the reviewed baseline.
 
 A successful analyzed rerun overwrites the clean PNG for that scenario and language. It writes the annotated PNG only when there are findings and deletes any older annotated PNG otherwise; the findings Markdown then links the clean screenshot.
+
+## Reviewing a rerun
+
+The committed `findings/*.md` files are the reviewed baseline. After a rerun, git shows only what differs from the last commit, so unchanged findings need no second look.
+
+| What you want | How |
+| --- | --- |
+| Which scenarios changed | VS Code Source Control panel lists only the changed `findings/*.md` files; or `git diff --stat findings/` |
+| What changed | Open the file's diff. A green finding line is new, a red one is gone, and a changed number (for example `1189` -> `1500` painted pixels) shows as one red and one green line |
+| Nothing changed | No `findings/` file is listed |
+| See the picture | The changed language section links its annotated screenshot (or the clean one when it has no findings) |
+| Run again before reviewing | The diff is still against the last commit, so it shows the same changes plus any new ones |
+| Accept the result | Commit `findings/` after the review; it becomes the next baseline |
+
+Worked example:
+
+| Step | Action | Diff of `findings/triple-charging.md` |
+| --- | --- | --- |
+| 1 | Commit the reviewed state | Empty |
+| 2 | Rerun `triple-charging`; the `de` heading now overflows | The `de` section loses `No automatic findings.` (red) and gains a `text-overflow` line (green) |
+| 3 | Rerun again without committing | Same diff as step 2 |
+| 4 | Review the `de` annotated screenshot, then commit | Empty |
+
+Commit `findings/` only after reviewing: committing unreviewed results makes them the baseline and removes them from the diff. `git diff <older commit> -- findings/` compares with any earlier baseline.
 
 ## Language review sheets
 

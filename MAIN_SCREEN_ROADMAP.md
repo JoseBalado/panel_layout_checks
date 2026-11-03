@@ -16,8 +16,8 @@ Replace this section at the end of every step; do not append to it.
 
 | Item | State |
 | --- | --- |
-| Last completed step | Q24b (2026-11-02): new detector finding `text-invisible` for text drawn in its background's color, from a second capture with every text transparent. All 2877 captures rerun: no earlier finding changed, 37 added (D57 = M31 in 25 languages, D58 = M46 in its 11, 1 in D24's stress fixture). Q35's 76 captures were also rerun at the session start and matched its commit. See "Text drawn in its background's color (Q24b, 2026-11-02)" |
-| Next step | None scheduled: the remaining rows (Q5g, Q5h) are optional; the user decides whether to schedule one |
+| Last completed step | Q5g and Q5h dropped (2026-11-03): no review ledger and no pixel baseline. After a rerun, `git diff findings/` against the last commit shows only new, gone, and changed findings (README "Reviewing a rerun"). See "Review ledger and approved baseline dropped (Q5g, Q5h, 2026-11-03)". The step before it was Q24b (`text-invisible`) |
+| Next step | None: the work queue is empty; the user decides what comes next |
 | Findings | Grouped through Q24b: D1 to D58 and M1 to M50 in FINDINGS_INVENTORY.md; 1562 detector findings in 144 scenarios, 2877 captures |
 | Working mode | Stop after every completed step; the user decides whether to continue in the same session. Review with the individual PNGs; `npm run review:sheets` stays available. In Q35, background matrix jobs were restarted by the runtime after the turn ended and overlapped later captures: before any capture, check that no `src/matrix.js` or `src/screenshot.js` process is still running (`ps -eo pid,args`). Q24b wrapped its background run in `mkdir output/<name>.lock || exit 1` and `rmdir` at the end, so a restarted job refuses to start. A full matrix now takes about 5.6 hours |
 | Broker | Captures overwrite retained `kempower/config/*`. If a local stack runs, wrap captures with `node src/fullstack.js backup` and `restore`. The broker holds the single stack's retained `kempower/chargerstatus` (`available: true`), which every capture relies on; no step may clear it. Every retained `kempower/+/+/displayMessage` holds NCM's empty `{"messages":[]}`, which the display-message scenarios restore. No local stack was running in Q35 or Q24b, and the full Q24b rerun left `kempower/chargerstatus` and every `displayMessage` as described; if Q33's single stack is started again, restart its sessmgr before any charger-status check (it remembered Q33's fake `1/1` session) |
@@ -37,8 +37,7 @@ Rules for every step:
 
 | Step | Work | Pass condition | Status |
 | --- | --- | --- | --- |
-| Q5g | Review ledger for detector findings: verdict per group (scenario, finding type, image, languages, text) with a size limit, seeded from earlier decisions; findings Markdown labels verdicts and a summary lists `PENDING` groups | Earlier verdicts survive a rerun; a new language, text, image, or larger size makes a group `PENDING` | Optional, not scheduled (2026-10-12) |
-| Q5h | Approved baseline: fingerprints of reviewed captures in git, animated regions masked; after a rerun only changed captures get new sheets | A rerun with no pixel change produces nothing to review | Optional, not scheduled (2026-10-12) |
+| None | The queue is empty | | |
 
 ### Language scope per step (user, 2026-10-23)
 

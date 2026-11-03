@@ -2977,6 +2977,27 @@ No near-white `Not visible` finding multiplied: dark text on light pixels never 
 
 Code: `src/layout.js` (`setTextHidden`, `inspectInvisibleGlyphs`, `characterBoxes`, `isUnderOtherPaint`), `src/screenshot.js` (`captureWithoutText`), `src/findings.js`, tests in `test/layout.test.js` and `test/findings.test.js`, README finding-type table.
 
+### Review ledger and approved baseline dropped (Q5g, Q5h, 2026-11-03)
+
+No capture; the broker was not touched. The user's need for future reruns: see only new findings, nothing that stayed the same.
+
+| Option | What it would add | Decision |
+| --- | --- | --- |
+| Q5g review ledger | 204 groups (scenario, type, DOM locator, image file name; counted from the 1562 current findings), each with a D row verdict and a size limit; labels in `findings/*.md` and a `PENDING` list | Dropped: more than needed |
+| "New since baseline" report | `output/new-findings.md` with new, grown, and gone findings against the committed `findings/*.md` | Dropped: `git diff findings/` already shows the same |
+| `git diff findings/` against the last commit | Nothing to build; the committed findings files are the reviewed baseline | Chosen; README "Reviewing a rerun" |
+| Q5h approved pixel baseline | Shows screens that look different without a detector finding; needs masks for animations, the clock, and the demo label | Dropped: a moved icon or text that matters gives a new or removed finding and annotated screenshot, which is enough |
+
+| Rerun result | Seen in the diff |
+| --- | --- |
+| Nothing changed | No `findings/` file changed |
+| New finding | Green line; the language section links the new annotated screenshot |
+| Finding gone | Red line; the section links the clean screenshot |
+| Size changed (for example `1189` -> `1500` painted pixels) | One red and one green line |
+| Second rerun before a commit | Same diff, plus any further changes |
+
+The explanation sheet `output/q5g-examples.png` (D1 note under the Type2 plug; `triple-charging` heading overflow in `nl` `ru` `hu` `lb`) was built from existing screenshots by the throwaway `output/q5g-examples.mjs`; the group count came from `output/q5g-groups.mjs`.
+
 ## Early notes (2026-10-05 to 2026-10-07)
 
 The new scenarios use `authorizationRequired: true` in `scenarios.json`, which drops the operator authorization playlist positions and publishes `TariffCostCtrlr` and the tariff explicitly (`src/scenario.js`). A matrix run takes about 6 s per capture; panel-ui is started automatically if it is not running.
