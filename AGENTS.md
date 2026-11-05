@@ -4,7 +4,7 @@ Guidance for AI coding assistants working in this repository.
 
 ## What this repo is
 
-Layout checks for the Kempower charger panel UI. It renders the real Angular panel-ui with synthetic MQTT input, captures 1024 x 600 screenshots in 25 languages, and reports text clipping, overflow, and text/image intersections.
+Layout checks for the Kempower charger panel UI. It renders the real Angular panel-ui with synthetic MQTT input, captures 1024 x 600 screenshots in 25 languages, and reports text clipping, overflow, text/image and text/line intersections, covered or invisible text, image/image overlaps, and image-loading failures.
 
 | File | Role |
 | --- | --- |

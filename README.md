@@ -2,7 +2,7 @@
 
 This tool renders the real Kempower Angular panel with controlled MQTT input and captures 1024 x 600 screenshots for layout testing. Recorded panel-state fixtures are transformed into reproducible scenarios, so common panel states can be checked without starting the full charger stack.
 
-The tool detects text clipping, suspicious text/image intersections, and image-loading failures. Its output is evidence for review, not an automatic product pass/fail decision.
+The tool detects text clipping and overflow, text that collides with images, lines, or covering boxes, invisible text, images painted over other images, and image-loading failures (see [Layout detector](#layout-detector)). Its output is evidence for review, not an automatic product pass/fail decision.
 
 Project documentation has three distinct roles:
 
@@ -135,7 +135,7 @@ Commit `findings/` only after reviewing: committing unreviewed results makes the
 
 ## Language review sheets
 
-The detector only sees text against images. Problems that look the same in every language (an image over another image, a missing icon) and problems it was never built for (a fallback font) need a human look. To make that possible without opening every PNG:
+The detector reports only the findings in [Layout detector](#layout-detector). Problems it was never built for (a missing or wrong icon, a fallback font) and contacts of canvas text with other text and images need a human look. To make that possible without opening every PNG:
 
 ```bash
 npm run review:sheets                                # every scenario, from the existing clean captures
